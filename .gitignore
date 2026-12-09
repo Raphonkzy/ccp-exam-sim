@@ -91,3 +91,7 @@ scratch/
 
 # Translation batch work files
 scripts/out/translate/
+
+# Local planning docs and AI workspace (not part of the project)
+.kiro/
+REKOMENDASI_PERBAIKAN.md
