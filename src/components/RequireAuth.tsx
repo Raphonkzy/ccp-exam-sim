@@ -1,4 +1,4 @@
-﻿import { Navigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 
 /** Redirects to / if user is not logged in */
