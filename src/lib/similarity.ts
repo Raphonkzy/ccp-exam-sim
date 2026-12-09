@@ -20,6 +20,34 @@ function bigrams(text: string): Map<string, number> {
   return m
 }
 
+/** Precomputed token set and bigram counts for one text (lets callers cache work across comparisons). */
+export interface Features {
+  tokens: Set<string>
+  bigrams: Map<string, number>
+  bigramTotal: number
+}
+
+export function features(text: string): Features {
+  const bg = bigrams(text)
+  let bigramTotal = 0
+  for (const v of bg.values()) bigramTotal += v
+  return { tokens: tokens(text), bigrams: bg, bigramTotal }
+}
+
+export function similarityOfFeatures(fa: Features, fb: Features): number {
+  let jac = 0
+  if (fa.tokens.size && fb.tokens.size) {
+    let inter = 0
+    for (const t of fa.tokens) if (fb.tokens.has(t)) inter++
+    jac = inter / (fa.tokens.size + fb.tokens.size - inter)
+  }
+  const total = fa.bigramTotal + fb.bigramTotal
+  let inter = 0
+  for (const [k, v] of fa.bigrams) inter += Math.min(v, fb.bigrams.get(k) ?? 0)
+  const dc = total ? (2 * inter) / total : 0
+  return Math.max(jac, dc)
+}
+
 export function jaccard(a: string, b: string): number {
   const ta = tokens(a)
   const tb = tokens(b)

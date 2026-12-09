@@ -151,7 +151,7 @@ export const PALETTES: Palette[] = [
       '--border-subtle': '#d6e2d3',
       '--text': '#1b321c',
       '--text-secondary': '#28482a',
-      '--muted': '#5c735d',
+      '--muted': '#4f6650',
       '--placeholder': '#7f9680',
       '--ring': '#274e2a',
       '--accent': '#84cc16',
@@ -203,7 +203,7 @@ export const PALETTES: Palette[] = [
       '--border-subtle': '#e2e8f0',
       '--text': '#0f172a',
       '--text-secondary': '#1e293b',
-      '--muted': '#64748b',
+      '--muted': '#4f5d72',
       '--placeholder': '#94a3b8',
       '--ring': '#0284c7',
       '--accent': '#0284c7',
@@ -411,7 +411,7 @@ export const PALETTES: Palette[] = [
       '--border-subtle': '#d8e4dd',
       '--text': '#132a22',
       '--text-secondary': '#204236',
-      '--muted': '#567367',
+      '--muted': '#4a665a',
       '--placeholder': '#799489',
       '--ring': '#059669',
       '--accent': '#059669',
@@ -651,6 +651,7 @@ export function applyPalette(paletteId?: string) {
   if (typeof document === 'undefined') return
   const root = document.documentElement
   root.setAttribute('data-palette', p.id)
+  root.setAttribute('data-theme', p.isDark ? 'dark' : 'light')
   root.style.colorScheme = p.isDark ? 'dark' : 'light'
   for (const [key, val] of Object.entries(p.vars)) {
     root.style.setProperty(key, val)

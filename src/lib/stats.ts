@@ -1,31 +1,12 @@
 import type { AppData } from '../types/progress'
-import { allQuestions } from './questionService'
+import { domainOf, indexById } from './questionIndex'
 import { DOMAINS } from './scoring'
-
-export function dayKey(ts: number): string {
-  const d = new Date(ts)
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
-}
-
-export function computeStreak(data: AppData, now = Date.now()): number {
-  const days = new Set<string>()
-  for (const recs of Object.values(data.answers)) for (const r of recs) days.add(dayKey(r.ts))
-  let streak = 0
-  let cursor = now
-  // allow the streak to continue if the last study day was yesterday
-  if (!days.has(dayKey(cursor))) cursor -= 86400000
-  while (days.has(dayKey(cursor))) {
-    streak++
-    cursor -= 86400000
-  }
-  return streak
-}
 
 export function latestWrongIds(data: AppData): string[] {
   return Object.entries(data.answers)
     .filter(([, recs]) => recs.length > 0 && !recs[recs.length - 1].correct)
     .map(([id]) => id)
-    .filter((id) => allQuestions.some((q) => q.id === id))
+    .filter((id) => indexById.has(id))
 }
 
 export function wrongCount(data: AppData, qid: string): number {
@@ -43,9 +24,9 @@ export function domainAccuracy(data: AppData): DomainAccuracy[] {
   return DOMAINS.map((d) => {
     let correct = 0
     let total = 0
-    for (const q of allQuestions) {
-      if (q.domain !== d) continue
-      for (const r of data.answers[q.id] ?? []) {
+    for (const [qid, recs] of Object.entries(data.answers)) {
+      if (domainOf(qid) !== d) continue
+      for (const r of recs) {
         total++
         if (r.correct) correct++
       }
@@ -58,8 +39,8 @@ export function overall(data: AppData) {
   let correct = 0
   let total = 0
   let answeredUnique = 0
-  for (const q of allQuestions) {
-    const recs = data.answers[q.id] ?? []
+  for (const [qid, recs] of Object.entries(data.answers)) {
+    if (!indexById.has(qid)) continue
     if (recs.length) answeredUnique++
     for (const r of recs) {
       total++

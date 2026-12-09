@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PALETTES, getPalette, type Palette } from '../lib/palettes'
-import { useApp } from '../context/AppContext'
+import { useApp } from '../context/useApp'
 
 export default function PaletteStudio() {
   const { data, setSettings } = useApp()
@@ -33,46 +33,46 @@ export default function PaletteStudio() {
   return (
     <div className="grid gap-8 max-w-6xl mx-auto pb-12">
       {/* Page Header */}
-      <div className="fade-up flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 text-xs font-mono font-semibold text-[var(--color-forest-ink)] mb-2">
             <span className="h-2 w-2 rounded-full bg-[var(--accent)] animate-pulse" />
             12 Handcrafted Editorial Schemes
           </div>
           <h1 className="h1 text-[var(--color-forest-ink)]">Color Palette Studio</h1>
-          <p className="text-sm text-[var(--color-forest-ink)]/75 mt-1 max-w-2xl">
+          <p className="text-sm text-[var(--text-secondary)] mt-1 max-w-2xl">
             Choose from 12 distinct color palettes designed for long study sessions, high contrast, and editorial elegance. Palettes apply instantly across all pages and persist automatically.
           </p>
         </div>
 
         {/* Current Active Indicator & Reset */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="card !p-3 flex items-center gap-3 bg-[var(--surface)] border-[var(--border)] shadow-xs">
+          <div className="card !p-3 flex items-center gap-3 bg-[var(--surface)] border-[var(--border)]">
             <div className="flex -space-x-1">
               <span
-                className="h-5 w-5 rounded-full border border-black/15 shadow-2xs"
+                className="h-5 w-5 rounded-full border border-black/15"
                 style={{ backgroundColor: activePalette.swatches.bg }}
                 title="Background"
               />
               <span
-                className="h-5 w-5 rounded-full border border-black/15 shadow-2xs"
+                className="h-5 w-5 rounded-full border border-black/15"
                 style={{ backgroundColor: activePalette.swatches.surface }}
                 title="Surface"
               />
               <span
-                className="h-5 w-5 rounded-full border border-black/15 shadow-2xs"
+                className="h-5 w-5 rounded-full border border-black/15"
                 style={{ backgroundColor: activePalette.swatches.accent }}
                 title="Accent"
               />
               <span
-                className="h-5 w-5 rounded-full border border-black/15 shadow-2xs"
+                className="h-5 w-5 rounded-full border border-black/15"
                 style={{ backgroundColor: activePalette.swatches.text }}
                 title="Text"
               />
             </div>
             <div className="text-xs">
               <div className="font-bold text-[var(--color-forest-ink)] leading-tight">{activePalette.name}</div>
-              <div className="text-[11px] text-[var(--color-forest-ink)]/60 font-mono">Current Theme</div>
+              <div className="text-xs text-[var(--muted)] font-mono">Current Theme</div>
             </div>
           </div>
 
@@ -80,7 +80,7 @@ export default function PaletteStudio() {
             <button
               type="button"
               onClick={() => handleSelectPalette(PALETTES[0])}
-              className="btn btn-outline text-xs !py-2 !px-3 font-semibold"
+              className="btn btn-outline !px-3 font-semibold"
               title="Reset to default Oxford Navy & Gilded Amber"
             >
               Reset Default
@@ -94,7 +94,7 @@ export default function PaletteStudio() {
         <div
           role="status"
           aria-live="polite"
-          className="fade-up rounded-lg border border-[var(--border-strong)] bg-[var(--surface-highlight)] px-4 py-2.5 text-xs font-semibold text-[var(--color-forest-ink)] flex items-center justify-between shadow-sm"
+          className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface-highlight)] px-4 py-2.5 text-xs font-semibold text-[var(--color-forest-ink)] flex items-center justify-between"
         >
           <div className="flex items-center gap-2">
             <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -104,7 +104,7 @@ export default function PaletteStudio() {
               Applied <strong>{justApplied}</strong> across all exam and practice interfaces.
             </span>
           </div>
-          <span className="font-mono text-[10px] uppercase opacity-75">Saved to browser</span>
+          <span className="text-sm text-[var(--muted)]">Saved to browser</span>
         </div>
       )}
 
@@ -118,8 +118,8 @@ export default function PaletteStudio() {
             onClick={() => setFilter('all')}
             className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
               filter === 'all'
-                ? 'bg-[var(--color-forest-ink)] text-[var(--color-cream-paper)] shadow-2xs'
-                : 'text-[var(--color-forest-ink)]/70 hover:bg-[var(--surface-2)]'
+                ? 'bg-[var(--color-forest-ink)] text-[var(--color-cream-paper)]'
+                : 'text-[var(--muted)] hover:bg-[var(--surface-2)]'
             }`}
           >
             All Themes ({PALETTES.length})
@@ -131,12 +131,12 @@ export default function PaletteStudio() {
             onClick={() => setFilter('light')}
             className={`rounded-full px-3 py-1 text-xs font-semibold transition-all flex items-center gap-1.5 ${
               filter === 'light'
-                ? 'bg-[var(--color-forest-ink)] text-[var(--color-cream-paper)] shadow-2xs'
-                : 'text-[var(--color-forest-ink)]/70 hover:bg-[var(--surface-2)]'
+                ? 'bg-[var(--color-forest-ink)] text-[var(--color-cream-paper)]'
+                : 'text-[var(--muted)] hover:bg-[var(--surface-2)]'
             }`}
           >
             <span>Light & Warm</span>
-            <span className="text-[10px] font-mono px-1 rounded-full bg-black/10 dark:bg-white/15">
+            <span className="text-xs font-mono px-1 rounded-full bg-black/10 dark:bg-white/15">
               {lightCount}
             </span>
           </button>
@@ -147,18 +147,18 @@ export default function PaletteStudio() {
             onClick={() => setFilter('dark')}
             className={`rounded-full px-3 py-1 text-xs font-semibold transition-all flex items-center gap-1.5 ${
               filter === 'dark'
-                ? 'bg-[var(--color-forest-ink)] text-[var(--color-cream-paper)] shadow-2xs'
-                : 'text-[var(--color-forest-ink)]/70 hover:bg-[var(--surface-2)]'
+                ? 'bg-[var(--color-forest-ink)] text-[var(--color-cream-paper)]'
+                : 'text-[var(--muted)] hover:bg-[var(--surface-2)]'
             }`}
           >
             <span>Dark & Console</span>
-            <span className="text-[10px] font-mono px-1 rounded-full bg-black/10 dark:bg-white/15">
+            <span className="text-xs font-mono px-1 rounded-full bg-black/10 dark:bg-white/15">
               {darkCount}
             </span>
           </button>
         </div>
 
-        <div className="hidden sm:block text-xs font-mono text-[var(--color-forest-ink)]/60">
+        <div className="hidden sm:block text-xs font-mono text-[var(--muted)]">
           Click any card to apply
         </div>
       </div>
@@ -187,7 +187,7 @@ export default function PaletteStudio() {
             >
               {/* Active Badge */}
               {isActive && (
-                <div className="absolute -top-2.5 right-4 rounded-full bg-[var(--color-forest-ink)] text-[var(--color-cream-paper)] px-2.5 py-0.5 text-[10px] font-bold font-mono tracking-wider uppercase shadow-xs flex items-center gap-1 z-10">
+                <div className="absolute -top-2.5 right-4 rounded-full bg-[var(--color-forest-ink)] text-[var(--color-cream-paper)] px-2.5 py-0.5 text-xs font-bold font-mono flex items-center gap-1 z-10">
                   <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
@@ -202,13 +202,13 @@ export default function PaletteStudio() {
                     <h2 className="text-base font-bold font-display text-[var(--color-forest-ink)] group-hover:text-[var(--primary)] transition-colors">
                       {p.name}
                     </h2>
-                    <span className="inline-block mt-0.5 text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--surface-2)] text-[var(--color-forest-ink)]/80 border border-[var(--border)]">
+                    <span className="inline-block mt-0.5 text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--surface-2)] text-[var(--text-secondary)] border border-[var(--border)]">
                       {p.tag}
                     </span>
                   </div>
 
                   <span
-                    className="shrink-0 text-xs px-2 py-0.5 rounded-full border border-[var(--border)] font-mono text-[var(--color-forest-ink)]/70"
+                    className="shrink-0 text-xs px-2 py-0.5 rounded-full border border-[var(--border)] font-mono text-[var(--muted)]"
                     title={p.isDark ? 'Dark Mode' : 'Light Mode'}
                   >
                     {p.isDark ? 'Dark' : 'Light'}
@@ -216,43 +216,43 @@ export default function PaletteStudio() {
                 </div>
 
                 {/* Description */}
-                <p className="text-xs text-[var(--color-forest-ink)]/75 line-clamp-2 mb-4 leading-relaxed">
+                <p className="text-xs text-[var(--text-secondary)] line-clamp-2 mb-4 leading-relaxed">
                   {p.description}
                 </p>
 
                 {/* Swatches Visual Bar */}
                 <div className="mb-4">
-                  <div className="text-[11px] font-mono font-semibold uppercase text-[var(--color-forest-ink)]/60 mb-1.5">
+                  <div className="text-sm font-semibold text-[var(--muted)] mb-1.5">
                     Palette Swatches
                   </div>
                   <div className="grid grid-cols-4 gap-2">
                     <div className="flex flex-col items-center gap-1">
                       <div
-                        className="h-8 w-full rounded-md border border-black/15 shadow-2xs"
+                        className="h-8 w-full rounded-md border border-black/15"
                         style={{ backgroundColor: p.swatches.bg }}
                       />
-                      <span className="text-[10px] font-mono text-[var(--color-forest-ink)]/65">Bg</span>
+                      <span className="text-xs font-mono text-[var(--muted)]">Bg</span>
                     </div>
                     <div className="flex flex-col items-center gap-1">
                       <div
-                        className="h-8 w-full rounded-md border border-black/15 shadow-2xs"
+                        className="h-8 w-full rounded-md border border-black/15"
                         style={{ backgroundColor: p.swatches.surface }}
                       />
-                      <span className="text-[10px] font-mono text-[var(--color-forest-ink)]/65">Card</span>
+                      <span className="text-xs font-mono text-[var(--muted)]">Card</span>
                     </div>
                     <div className="flex flex-col items-center gap-1">
                       <div
-                        className="h-8 w-full rounded-md border border-black/15 shadow-2xs"
+                        className="h-8 w-full rounded-md border border-black/15"
                         style={{ backgroundColor: p.swatches.accent }}
                       />
-                      <span className="text-[10px] font-mono text-[var(--color-forest-ink)]/65">Accent</span>
+                      <span className="text-xs font-mono text-[var(--muted)]">Accent</span>
                     </div>
                     <div className="flex flex-col items-center gap-1">
                       <div
-                        className="h-8 w-full rounded-md border border-black/15 shadow-2xs"
+                        className="h-8 w-full rounded-md border border-black/15"
                         style={{ backgroundColor: p.swatches.text }}
                       />
-                      <span className="text-[10px] font-mono text-[var(--color-forest-ink)]/65">Ink</span>
+                      <span className="text-xs font-mono text-[var(--muted)]">Ink</span>
                     </div>
                   </div>
                 </div>
@@ -268,7 +268,7 @@ export default function PaletteStudio() {
                 >
                   <div className="flex items-center justify-between mb-1.5">
                     <span
-                      className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded"
+                      className="text-xs font-mono font-bold px-1.5 py-0.2 rounded"
                       style={{
                         backgroundColor: p.swatches.accent,
                         color: p.vars['--color-forest-ink'] ?? p.swatches.text,
@@ -277,7 +277,7 @@ export default function PaletteStudio() {
                       CLF-C02
                     </span>
                     <span
-                      className="text-[9px] font-mono opacity-65"
+                      className="text-xs font-mono opacity-65"
                       style={{ color: p.swatches.text }}
                     >
                       Q 1 of 65
@@ -285,7 +285,7 @@ export default function PaletteStudio() {
                   </div>
 
                   <div
-                    className="rounded border p-1.5 mb-1.5 text-[10px] font-medium leading-tight line-clamp-1"
+                    className="rounded border p-1.5 mb-1.5 text-xs font-medium leading-tight line-clamp-1"
                     style={{
                       backgroundColor: p.swatches.surface,
                       borderColor: p.vars['--border'] ?? '#ccc',
@@ -297,7 +297,7 @@ export default function PaletteStudio() {
 
                   <div className="flex items-center gap-1.5">
                     <div
-                      className="flex-1 rounded px-2 py-0.5 text-[9px] font-semibold text-center border truncate"
+                      className="flex-1 rounded px-2 py-0.5 text-xs font-semibold text-center border truncate"
                       style={{
                         backgroundColor: p.swatches.accent,
                         borderColor: p.vars['--primary'] ?? p.swatches.text,
@@ -307,7 +307,7 @@ export default function PaletteStudio() {
                       B. AWS Lambda
                     </div>
                     <div
-                      className="rounded px-2 py-0.5 text-[9px] font-bold text-center border"
+                      className="rounded px-2 py-0.5 text-xs font-bold text-center border"
                       style={{
                         backgroundColor: p.vars['--primary'] ?? p.swatches.text,
                         borderColor: p.vars['--primary'] ?? p.swatches.text,
@@ -322,7 +322,7 @@ export default function PaletteStudio() {
 
               {/* Bottom Action Button */}
               <div className="mt-4 pt-3 border-t border-[var(--border)] flex items-center justify-between">
-                <span className="text-[11px] font-mono text-[var(--color-forest-ink)]/65">
+                <span className="text-xs font-mono text-[var(--muted)]">
                   {p.isDark ? 'Dark theme' : 'Light theme'}
                 </span>
 
@@ -354,14 +354,14 @@ export default function PaletteStudio() {
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border)] pb-4 mb-6">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-forest-ink)]/70 mb-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[var(--muted)] mb-1">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
               Live Interactive Playground
             </div>
             <h2 id="sandbox-heading" className="h2 text-[var(--color-forest-ink)]">
               Interactive Component Preview in &quot;{activePalette.name}&quot;
             </h2>
-            <p className="text-xs text-[var(--color-forest-ink)]/75 mt-0.5">
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
               Interact with buttons, options, and chips below to see how this theme renders real CCP exam components.
             </p>
           </div>
@@ -376,10 +376,10 @@ export default function PaletteStudio() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Question Preview Area (2 cols) */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
               <div className="flex items-center justify-between gap-3 mb-3">
-                <span className="chip chip-primary !text-[11px]">Domain 3: Technology</span>
-                <span className="text-xs font-mono text-[var(--color-forest-ink)]/70">Question 42 of 65</span>
+                <span className="chip chip-primary !text-xs">Domain 3: Technology</span>
+                <span className="text-xs font-mono text-[var(--muted)]">Question 42 of 65</span>
               </div>
 
               <h3 className="text-base font-bold text-[var(--color-forest-ink)] mb-4 leading-snug">
@@ -414,7 +414,7 @@ export default function PaletteStudio() {
                       <span className="letter">{opt.id}</span>
                       <span className="flex-1 text-sm">{opt.text}</span>
                       {isSelected && !demoAnswerSubmitted && (
-                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-forest-ink)]">
+                        <span className="text-xs font-mono font-bold text-[var(--color-forest-ink)]">
                           Selected
                         </span>
                       )}
@@ -429,7 +429,7 @@ export default function PaletteStudio() {
                   <button
                     type="button"
                     onClick={() => setDemoAnswerSubmitted((v) => !v)}
-                    className="btn btn-primary !text-xs !py-1.5 !px-4"
+                    className="btn btn-primary !px-4"
                   >
                     {demoAnswerSubmitted ? 'Reset Question' : 'Check Answer'}
                   </button>
@@ -439,22 +439,22 @@ export default function PaletteStudio() {
                       setSelectedDemoOption('B')
                       setDemoAnswerSubmitted(false)
                     }}
-                    className="btn btn-outline !text-xs !py-1.5 !px-3"
+                    className="btn btn-outline !px-3"
                   >
                     Clear Selection
                   </button>
                 </div>
 
-                <div className="text-xs font-mono text-[var(--color-forest-ink)]/70">
+                <div className="text-xs font-mono text-[var(--muted)]">
                   Try selecting different options
                 </div>
               </div>
 
               {/* Explanation Box */}
               {demoAnswerSubmitted && (
-                <div className="fade-up mt-4 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-highlight)]/40 p-3.5 text-xs text-[var(--color-forest-ink)] leading-relaxed">
+                <div className="mt-4 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-highlight)]/40 p-3.5 text-xs text-[var(--color-forest-ink)] leading-relaxed">
                   <div className="font-bold flex items-center gap-1.5 mb-1 text-[var(--color-forest-ink)]">
-                    <span className="chip chip-good !py-0.5 !px-2 !text-[10px]">CORRECT</span>
+                    <span className="chip chip-good !py-0.5 !px-2 !text-xs">CORRECT</span>
                     AWS Lambda runs code without provisioning servers.
                   </div>
                   <p className="opacity-85">
@@ -469,27 +469,27 @@ export default function PaletteStudio() {
           <div className="space-y-4">
             <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
               <div>
-                <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-forest-ink)]/70 mb-2">
+                <h4 className="text-xs font-mono font-bold text-[var(--muted)] mb-2">
                   Action Buttons
                 </h4>
                 <div className="flex flex-col gap-2">
-                  <button type="button" className="btn btn-primary w-full text-xs">
+                  <button type="button" className="btn btn-primary w-full">
                     Primary CTA (.btn-primary)
                   </button>
-                  <button type="button" className="btn btn-accent w-full text-xs">
+                  <button type="button" className="btn btn-accent w-full">
                     Highlighter Accent (.btn-accent)
                   </button>
-                  <button type="button" className="btn btn-outline w-full text-xs">
+                  <button type="button" className="btn btn-outline w-full">
                     Outline Button (.btn-outline)
                   </button>
-                  <button type="button" className="btn btn-ghost w-full text-xs">
+                  <button type="button" className="btn btn-ghost w-full">
                     Ghost Secondary (.btn-ghost)
                   </button>
                 </div>
               </div>
 
               <div className="pt-3 border-t border-[var(--border)]">
-                <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-forest-ink)]/70 mb-2">
+                <h4 className="text-xs font-mono font-bold text-[var(--muted)] mb-2">
                   Status & Feedback Chips
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
@@ -501,7 +501,7 @@ export default function PaletteStudio() {
               </div>
 
               <div className="pt-3 border-t border-[var(--border)]">
-                <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-forest-ink)]/70 mb-2">
+                <h4 className="text-xs font-mono font-bold text-[var(--muted)] mb-2">
                   Typography Sample
                 </h4>
                 <div className="space-y-1.5 text-xs text-[var(--color-forest-ink)]">
@@ -509,7 +509,7 @@ export default function PaletteStudio() {
                   <p className="leading-snug">
                     Inter body text with <mark className="highlight">highlighted emphasis</mark> on key AWS architectural concepts.
                   </p>
-                  <code className="inline-block font-mono text-[11px] bg-[var(--surface-2)] border border-[var(--border)] px-1.5 py-0.5 rounded">
+                  <code className="inline-block font-mono text-xs bg-[var(--surface-2)] border border-[var(--border)] px-1.5 py-0.5 rounded">
                     arn:aws:iam::123456789012:role/admin
                   </code>
                 </div>
@@ -522,10 +522,10 @@ export default function PaletteStudio() {
                 Ready to study in this theme?
               </div>
               <div className="flex items-center justify-center gap-2 mt-2">
-                <Link to="/practice" className="btn btn-primary !text-xs !py-1 !px-3 font-semibold no-underline">
+                <Link to="/practice" className="btn btn-primary !px-3 font-semibold no-underline">
                   Start Practice
                 </Link>
-                <Link to="/exam" className="btn btn-outline !text-xs !py-1 !px-3 font-semibold no-underline">
+                <Link to="/exam" className="btn btn-outline !px-3 font-semibold no-underline">
                   Exam Sim
                 </Link>
               </div>

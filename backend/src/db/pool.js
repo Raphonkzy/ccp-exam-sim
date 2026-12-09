@@ -16,6 +16,29 @@ export async function query(text, params) {
   }
 }
 
+/**
+ * Run fn(client) inside a single transaction. Commits on success, rolls back
+ * and rethrows on error, and always releases the client.
+ */
+export async function withTransaction(fn) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await fn(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (err) {
+    try {
+      await client.query('ROLLBACK');
+    } catch (rollbackErr) {
+      console.error('[db] rollback failed:', rollbackErr.message);
+    }
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 export async function initDb() {
   try {
     // 1. Ensure username column exists on users table
@@ -44,6 +67,11 @@ export async function initDb() {
         settings    JSONB NOT NULL DEFAULT '{}',
         updated_at  TIMESTAMPTZ DEFAULT now()
       );
+    `);
+
+    // 4b. flash_reviews column (clf02-learning-features)
+    await query(`
+      ALTER TABLE user_progress ADD COLUMN IF NOT EXISTS flash_reviews JSONB NOT NULL DEFAULT '{}';
     `);
 
     // 5. Ensure site_visitors table exists

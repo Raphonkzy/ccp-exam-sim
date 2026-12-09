@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 
 const VISITOR_ID_KEY = 'clf02_vid'
 const HEARTBEAT_INTERVAL_MS = 45000 // 45 seconds
@@ -53,7 +53,7 @@ async function sendPing(path: string, isPageView: boolean, referrer?: string) {
 export function useVisitorTracker() {
   const { user } = useAuth()
   const location = useLocation()
-  const lastPingTime = useRef<number>(Date.now())
+  const lastPingTime = useRef<number>(0)
   const prevPath = useRef<string>('')
 
   const isAdmin = user?.role === 'admin'

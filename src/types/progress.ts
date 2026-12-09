@@ -8,6 +8,10 @@ export interface Settings {
   showEnglish: boolean
   theme: ThemeSetting
   palette?: string
+  /** Daily answer target, integer 0-200 (0 disables the goal) */
+  dailyGoal: number
+  /** Show Indonesian translation alongside the question */
+  showIndonesian: boolean
 }
 
 export interface AnswerRecord {
@@ -15,6 +19,11 @@ export interface AnswerRecord {
   selected: string[]
   correct: boolean
   mode: SessionMode
+}
+
+export interface FlashRecord {
+  ts: number
+  knew: boolean
 }
 
 export interface DomainStat {
@@ -64,6 +73,7 @@ export interface AppData {
   version: 1
   settings: Settings
   answers: Record<string, AnswerRecord[]>
+  flashReviews: Record<string, FlashRecord[]>
   bookmarks: string[]
   confusing: string[]
   sessions: Session[]

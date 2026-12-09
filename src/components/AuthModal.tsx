@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { useAuth } from '../context/AuthContext'
-import { useApp } from '../context/AppContext'
+import { useAuth } from '../context/useAuth'
+import { useApp } from '../context/useApp'
 import { loadData } from '../lib/storage'
-import { allQuestions } from '../lib/questionService'
+import { indexCounts } from '../lib/questionIndex'
 
 export type AuthMode = 'login' | 'register' | 'forgot' | 'reset'
 type Mode = AuthMode
@@ -134,7 +134,7 @@ export function AuthModal({ open, onClose, initialMode = 'login' }: AuthModalPro
     } else if (result.token) {
       setGeneratedToken(result.token)
     } else {
-      setInfo('Reset token generated. Check with your admin.')
+      setInfo('If that email is registered, a reset link has been sent. Check your inbox.')
     }
   }
 
@@ -180,16 +180,16 @@ export function AuthModal({ open, onClose, initialMode = 'login' }: AuthModalPro
       aria-labelledby="auth-modal-title"
     >
       <div
-        className="absolute inset-0 bg-[#1a3300]/30 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/45"
         onClick={handleClose}
         aria-hidden="true"
       />
 
-      <div className="relative w-full max-w-sm max-h-[92vh] overflow-y-auto rounded-2xl border border-[#b6b6b6] bg-[#fcfaf5] p-5 sm:p-6 shadow-xl no-scrollbar">
+      <div className="relative w-full max-w-sm max-h-[92vh] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 shadow-xl no-scrollbar">
         <button
           type="button"
           onClick={handleClose}
-          className="absolute right-4 top-4 grid h-7 w-7 place-items-center rounded-full text-[#1a3300]/50 hover:bg-[#1a3300]/08 hover:text-[#1a3300] transition-colors"
+          className="absolute right-4 top-4 grid h-7 w-7 place-items-center rounded-full text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--color-forest-ink)] transition-colors"
           aria-label="Close"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-4 w-4">
@@ -198,16 +198,16 @@ export function AuthModal({ open, onClose, initialMode = 'login' }: AuthModalPro
         </button>
 
         <div className="mb-5 flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-[6px] bg-[#ffe95c] border border-[#1a3300]/25 font-mono font-black text-xs text-[#1a3300]">
+          <span className="grid h-8 w-8 place-items-center rounded-[6px] bg-[var(--color-forest-ink)] font-mono font-bold text-xs text-[var(--color-cream-paper)]">
             aws
           </span>
-          <span className="text-sm font-bold text-[#1a3300]">Practitioner CLF-C02</span>
+          <span className="text-sm font-bold text-[var(--color-forest-ink)]">Practitioner CLF-C02</span>
         </div>
 
-        <h2 id="auth-modal-title" className="mb-1 text-xl font-extrabold tracking-tight text-[#1a3300]">
+        <h2 id="auth-modal-title" className="mb-1 text-xl font-extrabold tracking-tight text-[var(--color-forest-ink)]">
           {titles[mode]}
         </h2>
-        <p className="mb-5 text-xs text-[#1a3300]/60">{subtitles[mode]}</p>
+        <p className="mb-5 text-xs text-[var(--muted)]">{subtitles[mode]}</p>
 
         {mode === 'login' && (
           <form onSubmit={handleLoginSubmit} className="space-y-3" noValidate>
@@ -219,14 +219,14 @@ export function AuthModal({ open, onClose, initialMode = 'login' }: AuthModalPro
             {error && <ErrorBox msg={error} />}
 
             {showRegisterHint && (
-              <div className="flex items-center justify-between rounded-lg bg-[#ffe95c]/40 border border-[#ffe95c] px-3 py-2 text-xs text-[#1a3300]">
+              <div className="flex items-center justify-between rounded-lg bg-[var(--surface-2)] border border-[var(--border)] px-3 py-2 text-xs text-[var(--color-forest-ink)]">
                 <span>Need to create a new account?</span>
                 <button
                   type="button"
                   onClick={() => goTo('register')}
-                  className="font-bold underline underline-offset-2 hover:text-black ml-2 whitespace-nowrap"
+                  className="font-bold underline underline-offset-2 hover:text-[var(--text)] ml-2 whitespace-nowrap"
                 >
-                  Register here →
+                  Register here
                 </button>
               </div>
             )}
@@ -235,7 +235,7 @@ export function AuthModal({ open, onClose, initialMode = 'login' }: AuthModalPro
               {loading ? 'Signing in…' : 'Sign in'}
             </button>
 
-            <div className="flex items-center justify-between pt-1 text-xs text-[#1a3300]/60">
+            <div className="flex items-center justify-between pt-1 text-xs text-[var(--muted)]">
               <span>No account? <TextBtn onClick={() => goTo('register')}>Register</TextBtn></span>
               <TextBtn onClick={() => goTo('forgot')}>Forgot password?</TextBtn>
             </div>
@@ -244,8 +244,8 @@ export function AuthModal({ open, onClose, initialMode = 'login' }: AuthModalPro
 
         {mode === 'register' && (
           <form onSubmit={handleRegisterSubmit} className="space-y-3" noValidate>
-            <div className="rounded-xl border border-[#b6b6b6]/50 bg-white/70 p-3 text-xs space-y-1.5 text-[#1a3300]/80">
-              <div className="font-mono font-bold text-[10px] uppercase tracking-wider text-[#1a3300]">Account Features</div>
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/70 p-3 text-xs space-y-1.5 text-[var(--muted)]">
+              <div className="font-mono font-bold text-xs text-[var(--color-forest-ink)]">Account Features</div>
               <div className="flex items-start gap-1.5">
                 <span className="font-bold text-emerald-700">✓</span>
                 <span><strong>Save progress online:</strong> sync your exam scores across devices</span>
@@ -256,7 +256,7 @@ export function AuthModal({ open, onClose, initialMode = 'login' }: AuthModalPro
               </div>
               <div className="flex items-start gap-1.5">
                 <span className="font-bold text-emerald-700">✓</span>
-                <span><strong>Browse & bookmark:</strong> quick access to all {allQuestions.length} questions</span>
+                <span><strong>Browse & bookmark:</strong> quick access to all {indexCounts.total} questions</span>
               </div>
             </div>
 
@@ -275,7 +275,7 @@ export function AuthModal({ open, onClose, initialMode = 'login' }: AuthModalPro
               {loading ? 'Creating account…' : 'Create account'}
             </button>
 
-            <p className="pt-1 text-center text-xs text-[#1a3300]/60">
+            <p className="pt-1 text-center text-xs text-[var(--muted)]">
               Already have an account? <TextBtn onClick={() => goTo('login')}>Sign in</TextBtn>
             </p>
           </form>
@@ -291,20 +291,20 @@ export function AuthModal({ open, onClose, initialMode = 'login' }: AuthModalPro
 
             {/* Homelab: show the token directly (no email server needed) */}
             {generatedToken && (
-              <div className="space-y-2 rounded-lg border border-[#ffe95c] bg-[#ffe95c]/20 p-3">
-                <p className="text-xs font-semibold text-[#1a3300]">Your reset token (copy it):</p>
+              <div className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
+                <p className="text-xs font-semibold text-[var(--color-forest-ink)]">Your reset token (copy it):</p>
                 <div className="flex items-center gap-2">
-                  <code className="flex-1 break-all rounded bg-white/80 px-2 py-1.5 text-[10px] font-mono text-[#1a3300] border border-[#b6b6b6]">
+                  <code className="flex-1 break-all rounded bg-[var(--surface)]/80 px-2 py-1.5 text-xs font-mono text-[var(--color-forest-ink)] border border-[var(--border)]">
                     {generatedToken}
                   </code>
                   <button type="button" onClick={copyToken}
-                    className="flex-shrink-0 rounded-md border border-[#b6b6b6] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#1a3300] hover:bg-[#ffe95c]/30 transition-colors">
+                    className="flex-shrink-0 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-forest-ink)] hover:bg-[var(--surface-2)] transition-colors">
                     {tokenCopied ? '✓' : 'Copy'}
                   </button>
                 </div>
                 <button type="button" onClick={() => goTo('reset')}
-                  className="w-full text-center text-xs font-semibold text-[#1a3300] underline underline-offset-2">
-                  Use this token to reset password →
+                  className="w-full text-center text-xs font-semibold text-[var(--color-forest-ink)] underline underline-offset-2">
+                  Use this token to reset password
                 </button>
               </div>
             )}
@@ -315,7 +315,7 @@ export function AuthModal({ open, onClose, initialMode = 'login' }: AuthModalPro
               </button>
             )}
 
-            <p className="pt-1 text-center text-xs text-[#1a3300]/60">
+            <p className="pt-1 text-center text-xs text-[var(--muted)]">
               Remembered it? <TextBtn onClick={() => goTo('login')}>Back to sign in</TextBtn>
             </p>
           </form>
@@ -335,7 +335,7 @@ export function AuthModal({ open, onClose, initialMode = 'login' }: AuthModalPro
               {loading ? 'Resetting…' : 'Reset password'}
             </button>
 
-            <p className="pt-1 text-center text-xs text-[#1a3300]/60">
+            <p className="pt-1 text-center text-xs text-[var(--muted)]">
               <TextBtn onClick={() => goTo('forgot')}>← Back</TextBtn>
             </p>
           </form>
@@ -353,11 +353,11 @@ function Field({ id, label, type, autoComplete, value, onChange, placeholder }: 
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-xs font-semibold text-[#1a3300]/80">{label}</label>
+      <label htmlFor={id} className="mb-1 block text-xs font-semibold text-[var(--muted)]">{label}</label>
       <input
         id={id} type={type} autoComplete={autoComplete} required
         value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-        className="w-full rounded-lg border border-[#b6b6b6] bg-white px-3 py-2 text-sm text-[#1a3300] placeholder:text-[#1a3300]/35 focus:border-[#1a3300] focus:outline-none focus:ring-2 focus:ring-[#ffe95c]/60 transition-all"
+        className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--color-forest-ink)] placeholder:text-[var(--muted)] focus:border-[var(--border-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/30 transition-all"
       />
     </div>
   )
@@ -371,14 +371,14 @@ function ErrorBox({ msg }: { msg: string }) {
 
 function InfoBox({ msg }: { msg: string }) {
   return (
-    <p className="rounded-lg bg-[#d1fae5] border border-green-200 px-3 py-2 text-xs font-medium text-green-800">{msg}</p>
+    <p className="rounded-lg bg-[var(--good-bg)] border border-green-200 px-3 py-2 text-xs font-medium text-green-800">{msg}</p>
   )
 }
 
 function TextBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick}
-      className="font-semibold text-[#1a3300] underline underline-offset-2 hover:text-[#1a3300]/70 transition-colors">
+      className="font-semibold text-[var(--color-forest-ink)] underline underline-offset-2 hover:text-[var(--muted)] transition-colors">
       {children}
     </button>
   )

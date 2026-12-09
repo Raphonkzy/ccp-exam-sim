@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useApp } from '../context/AppContext'
+import { useApp } from '../context/useApp'
 import { useT } from '../i18n'
 import { QuestionCard } from './QuestionCard'
 import { ReviewPanel } from './ReviewPanel'
@@ -25,12 +25,12 @@ export function ReviewItem({ question, selected, index, total, defaultOpen = fal
   return (
     <div className="review-item w-full">
       <div className="mb-2 flex flex-wrap items-center gap-2">
-        <button type="button" className="btn btn-sm !rounded-full text-xs font-semibold" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <button type="button" className="btn btn-sm" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {open ? (hideLabel ?? t('results.hideReview')) : (showLabel ?? t('results.showReview'))}
         </button>
-        {extra && <span className="chip !text-[11px]">{extra}</span>}
+        {extra && <span className="chip">{extra}</span>}
         {bookmarked && (
-          <span className="chip chip-primary !text-[11px] inline-flex items-center gap-1" aria-label={t('review.bookmarked')}>
+          <span className="chip chip-primary inline-flex items-center gap-1" aria-label={t('review.bookmarked')}>
             <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 20 20" aria-hidden="true">
               <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z" />
             </svg>
@@ -51,5 +51,5 @@ export function ReviewItem({ question, selected, index, total, defaultOpen = fal
 }
 
 function PreviewLine({ question }: { question: Question }) {
-  return <p className="muted line-clamp-2 text-sm">{question.question}</p>
+  return <p className="line-clamp-2 text-base text-[var(--text-secondary)]">{question.question}</p>
 }

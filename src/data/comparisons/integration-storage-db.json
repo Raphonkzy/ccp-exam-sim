@@ -1,0 +1,795 @@
+[
+  {
+    "id": "sqs-sns-eventbridge",
+    "title": "SQS vs SNS vs EventBridge",
+    "summary": "Three services that decouple application parts. SQS holds messages in a queue, SNS pushes one message to many subscribers, EventBridge routes events by rules.",
+    "services": [
+      {
+        "name": "Amazon SQS",
+        "role": "Queue that holds messages",
+        "tagline": "A managed queue. Messages wait until a consumer pulls and processes them.",
+        "keywords": [
+          "queue",
+          "buffer",
+          "decouple",
+          "FIFO"
+        ],
+        "useWhen": [
+          "Back end cannot keep up, so requests must wait safely",
+          "Messages must be processed in order, exactly once (FIFO)",
+          "Sender and processor must scale on their own"
+        ]
+      },
+      {
+        "name": "Amazon SNS",
+        "role": "One message to many receivers",
+        "tagline": "Pub/sub. A message published to a topic is pushed to every subscriber (fanout).",
+        "keywords": [
+          "fanout",
+          "publish",
+          "subscribers",
+          "email or SMS"
+        ],
+        "useWhen": [
+          "One event must notify many receivers at once",
+          "A CloudWatch alarm must email or text the on-call team",
+          "Mobile push or SMS to users"
+        ]
+      },
+      {
+        "name": "Amazon EventBridge",
+        "role": "Routes events by rule",
+        "tagline": "A serverless event bus. Rules match events and send them to targets.",
+        "keywords": [
+          "event bus",
+          "rule",
+          "schedule",
+          "SaaS events"
+        ],
+        "useWhen": [
+          "An AWS service event (EC2 stopped) must trigger Lambda",
+          "Receive events from a SaaS app without polling",
+          "Run a function on a schedule (cron or rate)"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Model",
+        "values": {
+          "Amazon SQS": "Pull: consumers poll the queue",
+          "Amazon SNS": "Push: sent to subscribers on publish",
+          "Amazon EventBridge": "Event-driven: rules route to targets"
+        }
+      },
+      {
+        "label": "Stores messages",
+        "values": {
+          "Amazon SQS": "Yes, up to 14 days",
+          "Amazon SNS": "No, delivered in real time",
+          "Amazon EventBridge": "Classic bus does not store events"
+        }
+      },
+      {
+        "label": "Receivers",
+        "values": {
+          "Amazon SQS": "Consumers, such as EC2 or Lambda",
+          "Amazon SNS": "HTTP/S, email, SMS, push, Lambda, SQS",
+          "Amazon EventBridge": "AWS services, Lambda, other accounts"
+        }
+      },
+      {
+        "label": "Ordering",
+        "values": {
+          "Amazon SQS": "FIFO queue keeps order, exactly once",
+          "Amazon SNS": "FIFO topic keeps order",
+          "Amazon EventBridge": "Classic bus: no ordering guarantee"
+        }
+      },
+      {
+        "label": "Filtering",
+        "values": {
+          "Amazon SQS": "None; pair with SNS filtering",
+          "Amazon SNS": "Filter policy on message attributes",
+          "Amazon EventBridge": "Event pattern matching on content"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "A web tier sends orders faster than the back end can process them, and no order may be lost.",
+        "answer": "Amazon SQS",
+        "why": "SQS stores messages in the queue until the back end pulls and processes them."
+      },
+      {
+        "prompt": "One order event must notify email, SMS, and a Lambda function at the same time.",
+        "answer": "Amazon SNS",
+        "why": "SNS pushes a single published message to every subscriber of the topic (fanout)."
+      },
+      {
+        "prompt": "A Lambda function must run whenever an EC2 instance changes to stopped.",
+        "answer": "Amazon EventBridge",
+        "why": "An EventBridge rule matches the AWS service event and routes it to Lambda."
+      },
+      {
+        "prompt": "Payments must be processed in the exact order sent, once each.",
+        "answer": "Amazon SQS",
+        "why": "An SQS FIFO queue guarantees order and exactly-once processing."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "SNS keeps messages until they are processed.",
+        "fact": "SNS only pushes messages in real time. SQS holds them until a consumer is ready."
+      },
+      {
+        "myth": "An SQS standard queue guarantees order and no duplicates.",
+        "fact": "Standard queues give best-effort ordering and at-least-once delivery. Use FIFO for strict order."
+      },
+      {
+        "myth": "SQS pushes messages to consumers.",
+        "fact": "Consumers poll SQS to pull messages."
+      },
+      {
+        "myth": "SNS runs functions on a schedule.",
+        "fact": "Schedules and AWS service events with rules are EventBridge."
+      }
+    ],
+    "tips": [
+      "Queue, buffer, or wait = SQS. One message to many, email, SMS = SNS. AWS or SaaS event, schedule = EventBridge.",
+      "Exact order and once only = SQS FIFO, not standard.",
+      "SNS plus SQS is common: SNS fans out to several queues."
+    ],
+    "relatedQuestionIds": [
+      "d3-0169",
+      "d3-0247",
+      "d3-0250",
+      "d3-0249",
+      "d3-0251",
+      "d3-0264",
+      "d3-0289",
+      "d3-0393"
+    ],
+    "sources": [
+      {
+        "title": "Amazon SQS, Amazon SNS, or Amazon EventBridge? (AWS Decision Guide)",
+        "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/sns-or-sqs-or-eventbridge.html"
+      },
+      {
+        "title": "Amazon SQS queue types",
+        "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-queue-types.html"
+      },
+      {
+        "title": "What Is Amazon EventBridge?",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html"
+      }
+    ],
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "s3-storage-classes",
+    "title": "Amazon S3 storage classes",
+    "summary": "All S3 classes have the same durability (11 nines). They differ in cost, AZ count, minimum duration, retrieval fee, and access speed.",
+    "services": [
+      {
+        "name": "S3 Standard",
+        "role": "Default, frequent access",
+        "tagline": "The default class for frequently accessed data, with millisecond access.",
+        "keywords": [
+          "frequently accessed",
+          "low latency",
+          "default"
+        ],
+        "useWhen": [
+          "Frequently used data, such as static website assets",
+          "Access pattern is steady and low latency is needed"
+        ]
+      },
+      {
+        "name": "S3 Intelligent-Tiering",
+        "role": "Auto-moves by access pattern",
+        "tagline": "Moves objects between access tiers automatically, with no retrieval fees.",
+        "keywords": [
+          "unknown access pattern",
+          "unpredictable",
+          "changing"
+        ],
+        "useWhen": [
+          "Access pattern is unknown or changes",
+          "Automatic savings with no retrieval fees"
+        ]
+      },
+      {
+        "name": "S3 Standard-IA",
+        "role": "Infrequent, multi-AZ",
+        "tagline": "Millisecond access for rarely read data, stored in 3 or more AZs.",
+        "keywords": [
+          "infrequently accessed",
+          "backup",
+          "millisecond"
+        ],
+        "useWhen": [
+          "Read about once a month but needed in milliseconds",
+          "Only copy, cannot be re-created, must survive AZ loss"
+        ]
+      },
+      {
+        "name": "S3 One Zone-IA",
+        "role": "Infrequent, one AZ, cheaper",
+        "tagline": "Like Standard-IA but in a single AZ. Cheaper, but data is lost if the AZ fails.",
+        "keywords": [
+          "re-creatable",
+          "single AZ",
+          "secondary copy"
+        ],
+        "useWhen": [
+          "Rarely read data that can be re-created, such as thumbnails",
+          "Secondary copy or replica with lower resilience needs"
+        ]
+      },
+      {
+        "name": "S3 Glacier Instant Retrieval",
+        "role": "Archive with instant access",
+        "tagline": "Archive read about once a quarter that still returns in milliseconds.",
+        "keywords": [
+          "archive",
+          "quarterly",
+          "instant access"
+        ],
+        "useWhen": [
+          "Archive read about once a quarter, needed instantly",
+          "Medical images or media opened on demand"
+        ]
+      },
+      {
+        "name": "S3 Glacier Flexible Retrieval",
+        "role": "Archive, wait minutes to hours",
+        "tagline": "Archive read once or twice a year. Objects must be restored first.",
+        "keywords": [
+          "archive",
+          "restore",
+          "disaster recovery"
+        ],
+        "useWhen": [
+          "Archives and backups that do not need instant access",
+          "Waiting a few hours is fine"
+        ]
+      },
+      {
+        "name": "S3 Glacier Deep Archive",
+        "role": "Lowest cost, long-term archive",
+        "tagline": "The lowest-cost AWS storage for archives read less than once a year.",
+        "keywords": [
+          "lowest cost",
+          "long-term retention",
+          "compliance"
+        ],
+        "useWhen": [
+          "Keep data for years for compliance, almost never read",
+          "Waiting many hours to get data is fine"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Access pattern",
+        "values": {
+          "S3 Standard": "Frequent",
+          "S3 Intelligent-Tiering": "Unknown or changing",
+          "S3 Standard-IA": "About monthly",
+          "S3 One Zone-IA": "Monthly, re-creatable",
+          "S3 Glacier Instant Retrieval": "About quarterly",
+          "S3 Glacier Flexible Retrieval": "1-2 times a year",
+          "S3 Glacier Deep Archive": "Under 1 time a year"
+        }
+      },
+      {
+        "label": "Access time",
+        "values": {
+          "S3 Standard": "Milliseconds",
+          "S3 Intelligent-Tiering": "Milliseconds",
+          "S3 Standard-IA": "Milliseconds",
+          "S3 One Zone-IA": "Milliseconds",
+          "S3 Glacier Instant Retrieval": "Milliseconds",
+          "S3 Glacier Flexible Retrieval": "Minutes to 12 hours",
+          "S3 Glacier Deep Archive": "9 to 48 hours"
+        }
+      },
+      {
+        "label": "Min duration",
+        "values": {
+          "S3 Standard": "None",
+          "S3 Intelligent-Tiering": "None",
+          "S3 Standard-IA": "30 days",
+          "S3 One Zone-IA": "30 days",
+          "S3 Glacier Instant Retrieval": "90 days",
+          "S3 Glacier Flexible Retrieval": "90 days",
+          "S3 Glacier Deep Archive": "180 days"
+        }
+      },
+      {
+        "label": "AZs",
+        "values": {
+          "S3 Standard": "3+ AZs",
+          "S3 Intelligent-Tiering": "3+ AZs",
+          "S3 Standard-IA": "3+ AZs",
+          "S3 One Zone-IA": "1 AZ",
+          "S3 Glacier Instant Retrieval": "3+ AZs",
+          "S3 Glacier Flexible Retrieval": "3+ AZs",
+          "S3 Glacier Deep Archive": "3+ AZs"
+        }
+      },
+      {
+        "label": "Availability",
+        "values": {
+          "S3 Standard": "99.99%",
+          "S3 Intelligent-Tiering": "99.9%",
+          "S3 Standard-IA": "99.9%",
+          "S3 One Zone-IA": "99.5%",
+          "S3 Glacier Instant Retrieval": "99.9%",
+          "S3 Glacier Flexible Retrieval": "99.99%",
+          "S3 Glacier Deep Archive": "99.99%"
+        }
+      },
+      {
+        "label": "Retrieval fee",
+        "values": {
+          "S3 Standard": "None",
+          "S3 Intelligent-Tiering": "None",
+          "S3 Standard-IA": "Per GB",
+          "S3 One Zone-IA": "Per GB",
+          "S3 Glacier Instant Retrieval": "Per GB",
+          "S3 Glacier Flexible Retrieval": "Per GB",
+          "S3 Glacier Deep Archive": "Per GB"
+        }
+      },
+      {
+        "label": "Durability",
+        "values": {
+          "S3 Standard": "11 nines",
+          "S3 Intelligent-Tiering": "11 nines",
+          "S3 Standard-IA": "11 nines",
+          "S3 One Zone-IA": "11 nines",
+          "S3 Glacier Instant Retrieval": "11 nines",
+          "S3 Glacier Flexible Retrieval": "11 nines",
+          "S3 Glacier Deep Archive": "11 nines"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "A website serves images that users request all day, and they must load in milliseconds.",
+        "answer": "S3 Standard",
+        "why": "Frequently accessed data with millisecond access is the job of S3 Standard."
+      },
+      {
+        "prompt": "A dataset has an unknown and changing access pattern, and the team wants savings with no retrieval fees.",
+        "answer": "S3 Intelligent-Tiering",
+        "why": "Intelligent-Tiering moves objects between tiers automatically and charges no retrieval fees."
+      },
+      {
+        "prompt": "Backups are read about once a month, must open in milliseconds, and must survive the loss of an AZ.",
+        "answer": "S3 Standard-IA",
+        "why": "Standard-IA stores data in 3 or more AZs with millisecond access at a lower storage cost."
+      },
+      {
+        "prompt": "Thumbnails that can be re-created from the originals are rarely read.",
+        "answer": "S3 One Zone-IA",
+        "why": "One Zone-IA is cheaper because it uses one AZ, which is fine for re-creatable data."
+      },
+      {
+        "prompt": "Backups are restored a few times a year, and a wait of up to 5 hours is acceptable.",
+        "answer": "S3 Glacier Flexible Retrieval",
+        "why": "Flexible Retrieval is an archive class that must be restored first, in minutes to hours."
+      },
+      {
+        "prompt": "Compliance data is kept for years, almost never read, at the lowest possible cost.",
+        "answer": "S3 Glacier Deep Archive",
+        "why": "Deep Archive is the lowest-cost class and takes the longest to retrieve."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "One Zone-IA has lower durability than Standard-IA.",
+        "fact": "Durability is the same. One Zone-IA uses one AZ, so availability is lower and an AZ failure loses data."
+      },
+      {
+        "myth": "Every Glacier class must be restored before reading.",
+        "fact": "Glacier Instant Retrieval gives millisecond access. Only Flexible Retrieval and Deep Archive need a restore."
+      },
+      {
+        "myth": "IA and Glacier classes have no fees when data is read.",
+        "fact": "They charge per-GB retrieval fees and have minimum durations. Only Intelligent-Tiering has no retrieval fee."
+      },
+      {
+        "myth": "Intelligent-Tiering is free of extra charges.",
+        "fact": "It has no retrieval fee, but it charges a per-object monitoring and automation fee."
+      }
+    ],
+    "tips": [
+      "Unknown or changing access = Intelligent-Tiering.",
+      "Re-creatable and rarely read = One Zone-IA. Not re-creatable, rarely read = Standard-IA.",
+      "Archive by wait time: milliseconds = Instant Retrieval, hours = Flexible Retrieval, longest and cheapest = Deep Archive."
+    ],
+    "relatedQuestionIds": [
+      "d3-0112",
+      "d4-0072",
+      "d4-0116",
+      "d3-0020",
+      "d3-0206",
+      "d3-0365",
+      "d4-0115",
+      "d4-0170"
+    ],
+    "sources": [
+      {
+        "title": "Understanding and managing Amazon S3 storage classes (tabel Comparing the Amazon S3 storage classes)",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+      },
+      {
+        "title": "Understanding S3 Glacier storage classes for long-term data storage",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/glacier-storage-classes.html"
+      },
+      {
+        "title": "Amazon S3 storage classes",
+        "url": "https://aws.amazon.com/s3/storage-classes/"
+      }
+    ],
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "ebs-efs-s3",
+    "title": "EBS vs EFS vs S3",
+    "summary": "Three storage types with different access. EBS is a disk for one EC2 instance, EFS is a shared NFS file system, and S3 stores objects through an API.",
+    "services": [
+      {
+        "name": "Amazon EBS",
+        "role": "Disk for an EC2 instance",
+        "tagline": "Block storage. A volume attached to an EC2 instance and used like a local drive.",
+        "keywords": [
+          "block storage",
+          "volume",
+          "boot disk",
+          "snapshot"
+        ],
+        "useWhen": [
+          "An EC2 instance needs a low-latency disk for the OS, app, or database",
+          "Back up a volume with snapshots",
+          "Amazon RDS uses it for DB instance storage"
+        ]
+      },
+      {
+        "name": "Amazon EFS",
+        "role": "Shared file system",
+        "tagline": "Elastic file storage. A shared NFS file system that many instances mount at once.",
+        "keywords": [
+          "shared file system",
+          "NFS",
+          "Linux",
+          "mount"
+        ],
+        "useWhen": [
+          "Many Linux EC2 instances, even across AZs, share the same files",
+          "A shared file system that grows and shrinks on its own"
+        ]
+      },
+      {
+        "name": "Amazon S3",
+        "role": "Objects in buckets",
+        "tagline": "Object storage. Objects live in buckets and are reached over an HTTP API, with unlimited capacity.",
+        "keywords": [
+          "object storage",
+          "bucket",
+          "URL",
+          "static website"
+        ],
+        "useWhen": [
+          "Serve images, videos, and website assets by URL",
+          "Backups, archives, and data lakes with very high durability",
+          "No disks or capacity to manage"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Storage type",
+        "values": {
+          "Amazon EBS": "Block",
+          "Amazon EFS": "File (NFS)",
+          "Amazon S3": "Object (in a bucket)"
+        }
+      },
+      {
+        "label": "How it is accessed",
+        "values": {
+          "Amazon EBS": "Attached to an EC2 instance",
+          "Amazon EFS": "Mounted with NFS",
+          "Amazon S3": "HTTP/HTTPS API, not mounted"
+        }
+      },
+      {
+        "label": "Shared access",
+        "values": {
+          "Amazon EBS": "One instance (Multi-Attach for io1, io2)",
+          "Amazon EFS": "Yes, many instances at once",
+          "Amazon S3": "Yes, many clients over the API"
+        }
+      },
+      {
+        "label": "Scope",
+        "values": {
+          "Amazon EBS": "One AZ, snapshots for backup",
+          "Amazon EFS": "Regional: many AZs; One Zone: 1 AZ",
+          "Amazon S3": "11 nines, 3+ AZs by default"
+        }
+      },
+      {
+        "label": "Capacity",
+        "values": {
+          "Amazon EBS": "You set the size",
+          "Amazon EFS": "Grows and shrinks automatically",
+          "Amazon S3": "Any amount of data"
+        }
+      },
+      {
+        "label": "Client OS",
+        "values": {
+          "Amazon EBS": "Follows the EC2 instance",
+          "Amazon EFS": "Linux only, not Windows",
+          "Amazon S3": "Any, it uses an API"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "An EC2 instance needs a fast disk to host its operating system and a database.",
+        "answer": "Amazon EBS",
+        "why": "EBS is block storage attached to one instance and used like a local drive."
+      },
+      {
+        "prompt": "Several Linux EC2 instances in different AZs must read and write the same files at once.",
+        "answer": "Amazon EFS",
+        "why": "EFS is a shared NFS file system that many instances can mount together."
+      },
+      {
+        "prompt": "A company wants to serve product images by URL and keep long-term backups with no disks to manage.",
+        "answer": "Amazon S3",
+        "why": "S3 stores objects in buckets reached over an HTTP API with unlimited capacity."
+      },
+      {
+        "prompt": "An application needs point-in-time backups of its disk volume through snapshots.",
+        "answer": "Amazon EBS",
+        "why": "Snapshots are the backup method for EBS volumes."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "An EBS volume can be shared by many instances like a file system.",
+        "fact": "EBS attaches to one instance. Use EFS for a shared file system."
+      },
+      {
+        "myth": "EBS data is stored across the whole Region.",
+        "fact": "An EBS volume lives in one AZ, and data is replicated inside that AZ."
+      },
+      {
+        "myth": "EFS works with Windows EC2 instances.",
+        "fact": "EFS uses NFS for Linux. It does not support Windows-based EC2 instances."
+      },
+      {
+        "myth": "S3 is a file system you mount like a disk.",
+        "fact": "S3 is object storage reached through an API."
+      },
+      {
+        "myth": "Amazon RDS stores its data in S3.",
+        "fact": "An Amazon RDS DB instance uses Amazon EBS."
+      }
+    ],
+    "tips": [
+      "Disk for one instance or database = EBS. Shared NFS for Linux = EFS. Objects, URL, backup, archive = S3.",
+      "Several servers writing the same files at once = EFS, not EBS."
+    ],
+    "relatedQuestionIds": [
+      "d3-0019",
+      "d3-0101",
+      "d2-0286",
+      "d3-0045",
+      "d3-0104",
+      "d3-0158",
+      "d3-0233",
+      "d3-0266"
+    ],
+    "sources": [
+      {
+        "title": "Choosing an AWS storage service (AWS Decision Guide)",
+        "url": "https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-storage-service.html"
+      },
+      {
+        "title": "What is Amazon Elastic Block Store?",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html"
+      },
+      {
+        "title": "What is Amazon Elastic File System?",
+        "url": "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html"
+      },
+      {
+        "title": "What is Amazon S3?",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+      },
+      {
+        "title": "What is Amazon Relational Database Service (Amazon RDS)?",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+      }
+    ],
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "rds-aurora-dynamodb",
+    "title": "RDS vs Aurora vs DynamoDB",
+    "summary": "RDS and Aurora are managed relational (SQL) databases. DynamoDB is a serverless NoSQL key-value and document database.",
+    "services": [
+      {
+        "name": "Amazon RDS",
+        "role": "Managed SQL, many engines",
+        "tagline": "A managed relational database for MySQL, PostgreSQL, MariaDB, SQL Server, Oracle, and Db2.",
+        "keywords": [
+          "relational",
+          "SQL Server",
+          "Oracle",
+          "joins"
+        ],
+        "useWhen": [
+          "The app needs SQL, joins, or complex transactions",
+          "Move an on-premises database and let AWS manage backups and patching",
+          "Needs SQL Server, Oracle, MariaDB, or Db2"
+        ]
+      },
+      {
+        "name": "Amazon Aurora",
+        "role": "Faster MySQL or PostgreSQL",
+        "tagline": "A managed relational engine compatible with MySQL and PostgreSQL, with storage across multiple AZs.",
+        "keywords": [
+          "MySQL-compatible",
+          "PostgreSQL-compatible",
+          "read replicas",
+          "high performance"
+        ],
+        "useWhen": [
+          "MySQL or PostgreSQL with higher performance and availability",
+          "Many read replicas and automatic failover"
+        ]
+      },
+      {
+        "name": "Amazon DynamoDB",
+        "role": "Serverless NoSQL",
+        "tagline": "A serverless NoSQL database with single-digit millisecond latency at any scale.",
+        "keywords": [
+          "NoSQL",
+          "key-value",
+          "serverless",
+          "single-digit millisecond"
+        ],
+        "useWhen": [
+          "Key-value or document data at very large scale",
+          "No servers or database software to manage",
+          "Shopping carts, game state, user profiles"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Data model",
+        "values": {
+          "Amazon RDS": "Relational (SQL), joins",
+          "Amazon Aurora": "Relational (SQL), MySQL or PostgreSQL",
+          "Amazon DynamoDB": "NoSQL: key-value, document, no JOIN"
+        }
+      },
+      {
+        "label": "Engines",
+        "values": {
+          "Amazon RDS": "Db2, MariaDB, SQL Server, MySQL, Oracle, PostgreSQL",
+          "Amazon Aurora": "Aurora MySQL or PostgreSQL-compatible",
+          "Amazon DynamoDB": "No SQL engine, use the DynamoDB API"
+        }
+      },
+      {
+        "label": "Management",
+        "values": {
+          "Amazon RDS": "Managed, you pick DB instance class",
+          "Amazon Aurora": "Managed through RDS, cluster-scale",
+          "Amazon DynamoDB": "Serverless, no servers or maintenance window"
+        }
+      },
+      {
+        "label": "Availability",
+        "values": {
+          "Amazon RDS": "Multi-AZ standby, read replicas",
+          "Amazon Aurora": "Storage across AZs, up to 15 replicas",
+          "Amazon DynamoDB": "3 AZs, 99.99% SLA; global tables 99.999%"
+        }
+      },
+      {
+        "label": "Scaling",
+        "values": {
+          "Amazon RDS": "Scale up the instance class, add read replicas",
+          "Amazon Aurora": "Storage grows automatically, add replicas",
+          "Amazon DynamoDB": "On-demand mode scales up and down"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "A company migrates an on-premises SQL Server database and wants AWS to handle backups and patching.",
+        "answer": "Amazon RDS",
+        "why": "RDS runs SQL Server as a managed relational database."
+      },
+      {
+        "prompt": "A MySQL-compatible database needs higher performance, up to 15 read replicas, and automatic failover.",
+        "answer": "Amazon Aurora",
+        "why": "Aurora offers up to 15 Aurora Replicas and automatic failover on storage across multiple AZs."
+      },
+      {
+        "prompt": "A game needs a serverless key-value store with single-digit millisecond latency at any scale.",
+        "answer": "Amazon DynamoDB",
+        "why": "DynamoDB is a serverless NoSQL database with single-digit millisecond latency."
+      },
+      {
+        "prompt": "An application needs complex SQL queries with joins on structured data.",
+        "answer": "Amazon RDS",
+        "why": "RDS is relational and supports SQL joins and complex transactions."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "DynamoDB is relational and supports joins.",
+        "fact": "DynamoDB is NoSQL and has no JOIN operator."
+      },
+      {
+        "myth": "RDS is serverless, so there is no server to choose.",
+        "fact": "With RDS you still pick a DB instance class. DynamoDB is the one with no servers."
+      },
+      {
+        "myth": "Aurora supports SQL Server and Oracle.",
+        "fact": "Aurora is compatible only with MySQL and PostgreSQL. Other engines are on RDS."
+      },
+      {
+        "myth": "RDS runs only MySQL.",
+        "fact": "RDS supports Db2, MariaDB, SQL Server, MySQL, Oracle, and PostgreSQL."
+      }
+    ],
+    "tips": [
+      "NoSQL, key-value, or serverless = DynamoDB. Joins, complex transactions, SQL Server, Oracle = RDS.",
+      "MySQL or PostgreSQL compatible with higher performance and replicas = Aurora.",
+      "Aurora is part of the RDS family. Questions separate it by performance and storage design."
+    ],
+    "relatedQuestionIds": [
+      "d3-0083",
+      "d3-0344",
+      "d3-0358",
+      "d3-0055",
+      "d3-0120",
+      "d3-0023",
+      "d3-0074",
+      "d3-0153"
+    ],
+    "sources": [
+      {
+        "title": "What is Amazon Relational Database Service (Amazon RDS)?",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html"
+      },
+      {
+        "title": "What is Amazon Aurora?",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html"
+      },
+      {
+        "title": "Amazon Aurora DB clusters",
+        "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.html"
+      },
+      {
+        "title": "What is Amazon DynamoDB?",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
+      }
+    ],
+    "verifiedAt": "2026-12-08"
+  }
+]

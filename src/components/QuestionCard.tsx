@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useT } from '../i18n'
 import { localize } from '../lib/questionService'
+import { DomainTag } from './DomainTag'
 import type { Question } from '../types/question'
 import type { DictKey } from '../i18n/en'
 
@@ -47,22 +48,22 @@ export function QuestionCard({ question: q, selected, onChange, reveal = false, 
   const typeKey: DictKey = multiple ? 'type.multiple' : 'type.single'
 
   return (
-    <section aria-labelledby={`q-${q.id}`} className="card fade-up">
+    <section aria-labelledby={`q-${q.id}`} className="card">
       <div className="mb-3.5 flex flex-wrap items-center gap-2">
         {index !== undefined && total !== undefined && (
-          <span className="chip chip-primary !text-[11px] font-bold">
+          <span className="chip chip-primary font-mono">
             {t('question.number', { i: index, n: total })}
           </span>
         )}
-        <span className="chip !text-[11px] font-semibold">{t(`domain.short.${q.domain}` as DictKey)}</span>
-        <span className="chip !text-[11px] font-semibold">{t(`difficulty.${q.difficulty}` as DictKey)}</span>
+        <span className="chip !py-0.5"><DomainTag domain={q.domain} /></span>
+        <span className="chip">{t(`difficulty.${q.difficulty}` as DictKey)}</span>
       </div>
 
-      <h2 id={`q-${q.id}`} className="text-base sm:text-lg font-semibold leading-relaxed text-[var(--color-forest-ink)]">
+      <h2 id={`q-${q.id}`} className="q-stem">
         {loc.question}
       </h2>
 
-      <p className="mt-3.5 text-xs font-semibold text-[var(--color-forest-ink)]/70 font-mono" id={`hint-${q.id}`}>
+      <p className="mt-4 text-sm font-semibold text-[var(--muted)]" id={`hint-${q.id}`}>
         {t(typeKey, { n: need })}
         {!reveal && onChange ? ` · ${t('question.selectHint')}` : ''}
       </p>
@@ -89,9 +90,9 @@ export function QuestionCard({ question: q, selected, onChange, reveal = false, 
             >
               <span className="letter" aria-hidden="true">{o.id}</span>
               <span className="min-w-0 flex-1">
-                <span className="block leading-snug text-sm sm:text-base font-normal">{o.text}</span>
+                <span className="block">{o.text}</span>
                 {reveal && (isRight || isSel) && (
-                  <span className="mt-1.5 block text-xs font-bold uppercase tracking-wider">
+                  <span className="mt-1.5 block text-sm font-bold">
                     {isRight ? t('review.optionRight') : t('review.optionWrong')}
                     {isSel ? ` · ${t('review.yourPick')}` : ''}
                   </span>

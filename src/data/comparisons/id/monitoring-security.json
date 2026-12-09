@@ -1,0 +1,430 @@
+[
+  {
+    "id": "cloudtrail-cloudwatch-config",
+    "title": "CloudTrail vs CloudWatch vs Config",
+    "summary": "Tiga layanan pemantauan yang mirip di pilihan jawaban. Masing-masing menjawab pertanyaan berbeda tentang akun Anda.",
+    "services": [
+      {
+        "name": "AWS CloudTrail",
+        "role": "Siapa melakukan apa, dan kapan",
+        "tagline": "Mencatat API call dari user, role, dan layanan AWS sebagai event.",
+        "keywords": [
+          "API calls",
+          "who made the change",
+          "user activity",
+          "audit trail"
+        ],
+        "useWhen": [
+          "Mencari IAM user yang menghentikan instance",
+          "Mengaudit aksi dari console, CLI, dan SDK",
+          "Menyimpan riwayat aktivitas akun di S3"
+        ]
+      },
+      {
+        "name": "Amazon CloudWatch",
+        "role": "Seberapa sehat dan sibuk",
+        "tagline": "Mengumpulkan metrik dan log, menampilkan dashboard, dan memicu alarm saat melewati ambang.",
+        "keywords": [
+          "CPU utilization",
+          "alarm",
+          "metrics",
+          "dashboard",
+          "logs"
+        ],
+        "useWhen": [
+          "Peringatan saat CPU di atas 80%",
+          "Memantau kinerja secara real time",
+          "Mengumpulkan dan mencari log aplikasi"
+        ]
+      },
+      {
+        "name": "AWS Config",
+        "role": "Seperti apa konfigurasinya, dan apakah patuh",
+        "tagline": "Mencatat konfigurasi resource dari waktu ke waktu dan mengeceknya terhadap aturan.",
+        "keywords": [
+          "configuration history",
+          "compliance",
+          "Config rules",
+          "resource changes"
+        ],
+        "useWhen": [
+          "Melihat konfigurasi security group minggu lalu",
+          "Menandai resource yang melanggar aturan",
+          "Melacak hubungan antar resource"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Yang dicatat",
+        "values": {
+          "AWS CloudTrail": "API call sebagai event",
+          "Amazon CloudWatch": "Metrik, log, dan alarm",
+          "AWS Config": "Konfigurasi resource dan perubahannya"
+        }
+      },
+      {
+        "label": "Menjawab pertanyaan",
+        "values": {
+          "AWS CloudTrail": "Siapa melakukannya, kapan, dari mana?",
+          "Amazon CloudWatch": "Apakah sehat saat ini?",
+          "AWS Config": "Bagaimana pengaturannya, dan apakah patuh?"
+        }
+      },
+      {
+        "label": "Riwayat bawaan",
+        "values": {
+          "AWS CloudTrail": "90 hari management events, aktif otomatis",
+          "Amazon CloudWatch": "Menyimpan metrik dan log yang dikirim",
+          "AWS Config": "Riwayat dikirim ke S3 bucket pilihan Anda"
+        }
+      },
+      {
+        "label": "Bertindak otomatis",
+        "values": {
+          "AWS CloudTrail": "Tidak, hanya mencatat (EventBridge bisa bereaksi)",
+          "Amazon CloudWatch": "Ya, alarm memberi notifikasi atau memicu aksi",
+          "AWS Config": "Menandai resource yang tidak patuh"
+        }
+      },
+      {
+        "label": "Biaya",
+        "values": {
+          "AWS CloudTrail": "Event history gratis; salinan trail pertama gratis",
+          "Amazon CloudWatch": "Bayar metrik, log, dan alarm yang dipakai",
+          "AWS Config": "Per configuration item dan evaluasi rule"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "Sebuah EC2 instance produksi dihentikan semalam. Tim harus tahu IAM user mana yang melakukannya.",
+        "answer": "AWS CloudTrail",
+        "why": "Menghentikan instance adalah API call, dan CloudTrail mencatat setiap API call beserta identitas pemanggilnya."
+      },
+      {
+        "prompt": "Tim operasional ingin email saat CPU sebuah instance di atas 80% selama 10 menit.",
+        "answer": "Amazon CloudWatch",
+        "why": "CPU adalah metrik, dan CloudWatch alarm memantau metrik terhadap ambang lalu mengirim notifikasi."
+      },
+      {
+        "prompt": "Tim keamanan perlu tahu konfigurasi sebuah security group dua minggu lalu.",
+        "answer": "AWS Config",
+        "why": "Config menyimpan riwayat konfigurasi resource, sehingga pengaturan pada waktu tertentu di masa lalu bisa dilihat."
+      },
+      {
+        "prompt": "Perusahaan harus menandai setiap S3 bucket yang mengizinkan akses baca publik.",
+        "answer": "AWS Config",
+        "why": "Config rules mengevaluasi pengaturan resource dan menandai yang melanggar sebagai noncompliant."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "CloudWatch menunjukkan siapa yang menghentikan instance.",
+        "fact": "CloudWatch hanya menunjukkan CPU turun. Catatan siapa yang memanggil StopInstances ada di CloudTrail."
+      },
+      {
+        "myth": "CloudTrail menunjukkan apakah resource patuh.",
+        "fact": "CloudTrail mencatat aksi. Riwayat konfigurasi dan pengecekan kepatuhan adalah AWS Config."
+      },
+      {
+        "myth": "AWS Config memantau kinerja.",
+        "fact": "Config melacak pengaturan, bukan beban. Kinerja dan utilisasi adalah metrik CloudWatch."
+      }
+    ],
+    "tips": [
+      "Cara mengingat: CloudTrail = siapa pelakunya, CloudWatch = bagaimana kondisinya, Config = bagaimana pengaturannya.",
+      "Soal \"Select TWO\" untuk API call dan perubahan resource biasanya CloudTrail dan Config."
+    ]
+  },
+  {
+    "id": "security-groups-network-acls",
+    "title": "Security Groups vs Network ACLs",
+    "summary": "Dua firewall VPC yang mirip di pilihan jawaban. Security group menjaga instance. Network ACL menjaga subnet.",
+    "services": [
+      {
+        "name": "Security Groups",
+        "role": "Firewall instance, hanya allow rules",
+        "tagline": "Virtual firewall stateful pada instance (network interface) yang hanya berisi allow rules.",
+        "keywords": [
+          "instance level",
+          "stateful",
+          "allow rules",
+          "inbound rules"
+        ],
+        "useWhen": [
+          "Mengontrol traffic masuk dan keluar EC2 instance",
+          "Mengizinkan response traffic tanpa rule tambahan",
+          "Mengizinkan tier web mengakses tier database"
+        ]
+      },
+      {
+        "name": "Network ACLs",
+        "role": "Firewall subnet, allow dan deny rules",
+        "tagline": "Filter stateless pada subnet yang mendukung allow rules dan deny rules.",
+        "keywords": [
+          "subnet level",
+          "stateless",
+          "deny rule",
+          "block IP address"
+        ],
+        "useWhen": [
+          "Menolak traffic dari satu rentang IP secara eksplisit",
+          "Satu kontrol kasar untuk semua instance di subnet",
+          "Menambah lapisan di atas security group"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Level kerja",
+        "values": {
+          "Security Groups": "Instance (network interface)",
+          "Network ACLs": "Subnet"
+        }
+      },
+      {
+        "label": "Stateful atau stateless",
+        "values": {
+          "Security Groups": "Stateful: response otomatis diizinkan",
+          "Network ACLs": "Stateless: response perlu rule eksplisit"
+        }
+      },
+      {
+        "label": "Jenis rule",
+        "values": {
+          "Security Groups": "Hanya allow rules",
+          "Network ACLs": "Allow dan deny rules"
+        }
+      },
+      {
+        "label": "Evaluasi rule",
+        "values": {
+          "Security Groups": "Semua rule dicek bersama",
+          "Network ACLs": "Urut nomor; yang cocok pertama dipakai"
+        }
+      },
+      {
+        "label": "Perilaku default",
+        "values": {
+          "Security Groups": "Default group: inbound dari dirinya, semua outbound",
+          "Network ACLs": "Default ACL mengizinkan semua inbound dan outbound"
+        }
+      },
+      {
+        "label": "Biaya",
+        "values": {
+          "Security Groups": "Tanpa biaya tambahan",
+          "Network ACLs": "Tanpa biaya tambahan"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "Web server harus menerima HTTPS dan balasannya keluar tanpa rule outbound tambahan.",
+        "answer": "Security Groups",
+        "why": "Security group bersifat stateful, jadi response untuk request yang diizinkan otomatis diizinkan."
+      },
+      {
+        "prompt": "Tim harus memblokir satu rentang IP berbahaya agar tidak mencapai semua instance di sebuah subnet.",
+        "answer": "Network ACLs",
+        "why": "Network ACL mendukung deny rule eksplisit di level subnet, sedangkan security group tidak bisa deny."
+      },
+      {
+        "prompt": "Tier database hanya boleh menerima traffic dari instance tier web.",
+        "answer": "Security Groups",
+        "why": "Rule security group bisa memakai security group lain sebagai sumber, cocok untuk akses antar tier."
+      },
+      {
+        "prompt": "Auditor meminta kontrol stateless di level subnet selain firewall instance.",
+        "answer": "Network ACLs",
+        "why": "Network ACL bersifat stateless dan berlaku untuk seluruh subnet, sebagai lapisan di atas security group."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "Security group bisa menolak satu alamat IP.",
+        "fact": "Security group hanya punya allow rules. Deny eksplisit dilakukan dengan network ACL."
+      },
+      {
+        "myth": "Network ACL stateful, jadi balasan lolos otomatis.",
+        "fact": "Network ACL stateless. Traffic balasan butuh rule eksplisit sendiri."
+      },
+      {
+        "myth": "Network ACL dipasang pada instance.",
+        "fact": "Network ACL dikaitkan ke subnet. Satu subnet hanya punya satu network ACL pada satu waktu."
+      }
+    ],
+    "tips": [
+      "Cara mengingat: \"instance, stateful, allow only\" = security group. \"Subnet, stateless, deny\" = network ACL.",
+      "AWS menjadikan security group kontrol utama dan network ACL guard rail sekunder."
+    ]
+  },
+  {
+    "id": "shield-waf-guardduty-inspector",
+    "title": "Shield vs WAF vs GuardDuty vs Inspector",
+    "summary": "Empat layanan keamanan dengan empat tugas berbeda: menahan DDoS, menyaring request web, mendeteksi ancaman, dan memindai kerentanan.",
+    "services": [
+      {
+        "name": "AWS Shield",
+        "role": "Perlindungan DDoS",
+        "tagline": "Melindungi dari serangan DDoS. Standard otomatis dan gratis. Advanced adalah langganan berbayar.",
+        "keywords": [
+          "DDoS",
+          "Shield Response Team",
+          "cost protection"
+        ],
+        "useWhen": [
+          "Soal menyebut serangan DDoS",
+          "Perlu akses Shield Response Team (Shield Advanced)",
+          "Perlu perlindungan DDoS dasar tanpa biaya tambahan"
+        ]
+      },
+      {
+        "name": "AWS WAF",
+        "role": "Menyaring request web",
+        "tagline": "Web application firewall yang menyaring request HTTP(S) dengan rules yang Anda tentukan.",
+        "keywords": [
+          "SQL injection",
+          "cross-site scripting",
+          "web ACL",
+          "block IP addresses"
+        ],
+        "useWhen": [
+          "Memblokir SQL injection atau cross-site scripting",
+          "Mengizinkan atau memblokir berdasarkan IP atau isi request",
+          "Aplikasi di belakang CloudFront, ALB, atau API Gateway"
+        ]
+      },
+      {
+        "name": "Amazon GuardDuty",
+        "role": "Mendeteksi ancaman dan aktivitas aneh",
+        "tagline": "Deteksi ancaman yang menganalisis log dan data akun untuk menemukan aktivitas mencurigakan.",
+        "keywords": [
+          "malicious IP",
+          "threat detection",
+          "compromised credentials",
+          "unusual API calls"
+        ],
+        "useWhen": [
+          "Peringatan saat instance menghubungi IP berbahaya",
+          "Mendeteksi kredensial AWS yang dicuri",
+          "Mendeteksi aktivitas cryptomining atau malware"
+        ]
+      },
+      {
+        "name": "Amazon Inspector",
+        "role": "Memindai kerentanan",
+        "tagline": "Memindai workload otomatis untuk kerentanan software dan paparan jaringan yang tidak disengaja.",
+        "keywords": [
+          "vulnerabilities",
+          "CVE",
+          "scan EC2",
+          "network exposure"
+        ],
+        "useWhen": [
+          "Mendaftar EC2 instance dengan package rentan (CVE)",
+          "Memindai container image di Amazon ECR",
+          "Memindai fungsi Lambda untuk kelemahan software"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Fokus utama",
+        "values": {
+          "AWS Shield": "Serangan DDoS",
+          "AWS WAF": "Request web ke aplikasi (layer 7)",
+          "Amazon GuardDuty": "Ancaman dan aktivitas mencurigakan",
+          "Amazon Inspector": "Kerentanan software dan paparan jaringan"
+        }
+      },
+      {
+        "label": "Bekerja pada",
+        "values": {
+          "AWS Shield": "Route 53, CloudFront, Global Accelerator",
+          "AWS WAF": "CloudFront, ALB, API Gateway REST API",
+          "Amazon GuardDuty": "Event CloudTrail, VPC flow logs, DNS logs",
+          "Amazon Inspector": "EC2, image ECR, fungsi Lambda"
+        }
+      },
+      {
+        "label": "Tindakannya",
+        "values": {
+          "AWS Shield": "Mendeteksi dan memitigasi serangan",
+          "AWS WAF": "Mengizinkan atau memblokir request lewat rule",
+          "Amazon GuardDuty": "Menghasilkan findings tentang ancaman",
+          "Amazon Inspector": "Menghasilkan findings dengan saran perbaikan"
+        }
+      },
+      {
+        "label": "Model biaya",
+        "values": {
+          "AWS Shield": "Standard gratis; Advanced langganan berbayar",
+          "AWS WAF": "Bayar sesuai pemakaian, per request diinspeksi",
+          "Amazon GuardDuty": "Bayar per data dianalisis; uji coba gratis 30 hari",
+          "Amazon Inspector": "Bayar per resource yang dipindai"
+        }
+      },
+      {
+        "label": "Kata kunci khas",
+        "values": {
+          "AWS Shield": "DDoS",
+          "AWS WAF": "SQL injection, web ACL",
+          "Amazon GuardDuty": "Malicious IP, threat detection",
+          "Amazon Inspector": "Vulnerabilities, CVE"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "Perusahaan ingin perlindungan DDoS tanpa biaya tambahan untuk semua resource AWS-nya.",
+        "answer": "AWS Shield",
+        "why": "Shield Standard aktif otomatis untuk setiap pelanggan dan tanpa biaya tambahan."
+      },
+      {
+        "prompt": "Aplikasi web di belakang CloudFront harus memblokir request yang berisi pola SQL injection.",
+        "answer": "AWS WAF",
+        "why": "AWS WAF menyaring request HTTP(S) dengan rules, misalnya pola yang cocok dengan SQL injection."
+      },
+      {
+        "prompt": "Tim keamanan ingin peringatan saat EC2 instance berkomunikasi dengan IP berbahaya yang dikenal.",
+        "answer": "Amazon GuardDuty",
+        "why": "GuardDuty menganalisis log seperti VPC flow logs dan DNS logs untuk menemukan aktivitas mencurigakan dan membuat findings."
+      },
+      {
+        "prompt": "Tim perlu daftar EC2 instance yang punya package software dengan CVE yang dikenal.",
+        "answer": "Amazon Inspector",
+        "why": "Amazon Inspector memindai workload otomatis dan melaporkan kerentanan software beserta saran perbaikan."
+      },
+      {
+        "prompt": "Perusahaan ingin Shield Response Team dan cost protection saat serangan DDoS.",
+        "answer": "AWS Shield",
+        "why": "Keduanya fitur Shield Advanced, dan tim juga butuh Business atau Enterprise Support."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "AWS WAF melindungi dari semua serangan DDoS.",
+        "fact": "WAF menyaring request web lewat rules. Perlindungan DDoS adalah AWS Shield, WAF bisa melengkapi di layer 7."
+      },
+      {
+        "myth": "GuardDuty memindai instance untuk software rentan.",
+        "fact": "GuardDuty mendeteksi ancaman dan aktivitas mencurigakan. Pemindaian kerentanan adalah Amazon Inspector."
+      },
+      {
+        "myth": "Inspector mendeteksi koneksi ke IP berbahaya.",
+        "fact": "Itu deteksi ancaman milik GuardDuty. Inspector mencari kerentanan software dan paparan jaringan."
+      },
+      {
+        "myth": "Perlu Shield Advanced agar ada perlindungan DDoS.",
+        "fact": "Shield Standard otomatis dan gratis untuk semua pelanggan AWS."
+      }
+    ],
+    "tips": [
+      "Cara mengingat: DDoS = Shield, SQL injection atau XSS = WAF, ancaman = GuardDuty, CVE = Inspector.",
+      "Ahli AWS 24/7 atau cost protection saat lonjakan DDoS mengarah ke Shield Advanced.",
+      "Akses Shield Response Team juga butuh Business Support atau Enterprise Support."
+    ]
+  }
+]

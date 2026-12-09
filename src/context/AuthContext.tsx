@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { AuthCtx } from './authCtx'
 
 export interface AuthUser {
   id: string
@@ -7,17 +8,7 @@ export interface AuthUser {
   role: 'user' | 'admin'
 }
 
-interface AuthContextValue {
-  user: AuthUser | null
-  loading: boolean
-  login: (identifier: string, password: string) => Promise<{ error?: string; notFound?: boolean }>
-  logout: () => Promise<void>
-  register: (username: string, email: string, password: string) => Promise<{ error?: string }>
-  requestReset: (email: string) => Promise<{ error?: string; token?: string }>
-  resetPassword: (token: string, password: string) => Promise<{ error?: string }>
-}
 
-const AuthCtx = createContext<AuthContextValue | null>(null)
 
 const API = '/api'
 
@@ -58,7 +49,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const data = await safeJson(r)
     if (!r.ok) {
       const msg = (data.error as string) ?? 'Login failed'
-      const notFound = data.code === 'USER_NOT_FOUND' || r.status === 404
+      // Login errors are generic (INVALID_CREDENTIALS); no "account not found" hint
+      const notFound = false
       return { error: msg, notFound }
     }
     setUser(data.user as AuthUser)
@@ -132,9 +124,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>
 }
 
-export function useAuth(): AuthContextValue {
-  const v = useContext(AuthCtx)
-  if (!v) throw new Error('useAuth must be used inside AuthProvider')
-  return v
-}
 

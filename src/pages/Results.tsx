@@ -1,16 +1,16 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { useApp } from '../context/AppContext'
-import { useAuth } from '../context/AuthContext'
+import { useApp } from '../context/useApp'
+import { useAuth } from '../context/useAuth'
 import { AuthModal } from '../components/AuthModal'
 import { useT } from '../i18n'
 import { DomainChart } from '../components/DomainChart'
 import { ReviewItem } from '../components/ReviewItem'
-import { getQuestion } from '../lib/questionService'
+import { ErrorState, LoadingState } from '../components/LoadState'
+import { useQuestions } from '../hooks/useQuestions'
 import { isCorrect, PASS_SCORE } from '../lib/scoring'
 import { formatDuration } from '../lib/stats'
 import { newId } from '../lib/examBuilder'
-import type { Question } from '../types/question'
 import type { Session } from '../types/progress'
 
 type Tab = 'wrong' | 'flagged' | 'all'
@@ -27,13 +27,14 @@ export default function Results() {
   const stateSession = (location.state as { session?: Session } | null)?.session
   const session = data.sessions.find((s) => s.id === id) ?? stateSession
 
-  const questions = useMemo(() => {
-    const ids =
+  const ids = useMemo(
+    () =>
       session?.questionIds && session.questionIds.length > 0
         ? session.questionIds
-        : Object.keys(session?.selections ?? {})
-    return ids.map(getQuestion).filter((q): q is Question => !!q)
-  }, [session])
+        : Object.keys(session?.selections ?? {}),
+    [session],
+  )
+  const { status, questions, error, retry } = useQuestions({ ids })
 
   if (!session) {
     return (
@@ -43,6 +44,9 @@ export default function Results() {
       </div>
     )
   }
+
+  if (status === 'loading') return <LoadingState />
+  if (status === 'error') return <ErrorState onRetry={retry} error={error} />
 
   const wrong = questions.filter((q) => !isCorrect(q, session.selections[q.id] ?? []))
   const flagged = questions.filter((q) => session.flagged.includes(q.id))
@@ -60,12 +64,12 @@ export default function Results() {
 
   return (
     <div className="grid gap-6">
-      <div className="fade-up flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="chip mb-2 !text-[11px] font-mono font-semibold">{t(isExam ? 'results.mode.exam' : 'results.mode.practice')} · {new Date(session.finishedAt).toLocaleString()}</p>
+          <p className="chip mb-2 !text-xs font-mono font-semibold">{t(isExam ? 'results.mode.exam' : 'results.mode.practice')} · {new Date(session.finishedAt).toLocaleString()}</p>
           <h1 className="h1 text-[var(--color-forest-ink)]">{isExam ? t('results.title') : t('results.practiceSummary')}</h1>
         </div>
-        <Link to="/history" className="btn btn-sm text-xs no-underline">{t('results.backHistory')}</Link>
+        <Link to="/history" className="btn btn-sm no-underline">{t('results.backHistory')}</Link>
       </div>
 
       <section className="card grid gap-6 md:grid-cols-[auto_1fr] md:items-center" aria-label={t('results.title')}>
@@ -78,7 +82,7 @@ export default function Results() {
           <div className="grid h-36 w-36 place-items-center rounded-full text-center bg-[var(--surface-cream)] border border-[var(--color-pencil-gray)]/40">
             <div>
               <div className="text-4xl font-extrabold tabular-nums text-[var(--color-forest-ink)]" style={{ fontFamily: 'var(--font-display)' }}>{isExam ? session.estScore : `${pct}%`}</div>
-              <div className="text-xs text-[var(--color-forest-ink)]/70 font-mono">{isExam ? t('results.estimatedScore') : t('results.correct', { c: session.correctCount, n: session.total })}</div>
+              <div className="text-xs text-[var(--muted)] font-mono">{isExam ? t('results.estimatedScore') : t('results.correct', { c: session.correctCount, n: session.total })}</div>
             </div>
           </div>
         </div>
@@ -89,15 +93,15 @@ export default function Results() {
             </p>
           )}
           <p className="mt-3 text-lg font-semibold text-[var(--color-forest-ink)]">{t('results.correct', { c: session.correctCount, n: session.total })}</p>
-          <p className="text-sm text-[var(--color-forest-ink)]/70">{t('results.duration', { time: formatDuration(session.durationSec) })}</p>
+          <p className="text-sm text-[var(--muted)]">{t('results.duration', { time: formatDuration(session.durationSec) })}</p>
           {isExam && (
             <>
               <div className="relative mt-4 h-2.5 rounded-full overflow-hidden bg-[var(--surface-2)] border border-[var(--color-pencil-gray)]/50" aria-hidden="true">
                 <div className="h-full rounded-full" style={{ width: `${scorePct}%`, background: 'var(--color-forest-ink)' }} />
                 <div className="absolute top-0 h-full w-0.5 bg-[var(--color-forest-ink)]" style={{ left: `${passLinePct}%` }} />
               </div>
-              <p className="text-xs text-[var(--color-forest-ink)]/70 mt-1 font-mono">Scale: 100 to 1000 (Pass: {PASS_SCORE})</p>
-              <p className="mt-3 rounded-lg border border-[var(--color-pencil-gray)]/50 p-3 text-xs text-[var(--color-forest-ink)]/80 leading-relaxed" role="note">{t('results.disclaimer')}</p>
+              <p className="text-xs text-[var(--muted)] mt-1 font-mono">Scale: 100 to 1000 (Pass: {PASS_SCORE})</p>
+              <p className="mt-3 rounded-lg border border-[var(--color-pencil-gray)]/50 p-3 text-xs text-[var(--text-secondary)] leading-relaxed" role="note">{t('results.disclaimer')}</p>
             </>
           )}
           {wrong.length > 0 && (
@@ -117,24 +121,18 @@ export default function Results() {
               }}
             >
               <span>{t('results.retryWrong')} ({wrong.length})</span>
-              <span className="font-mono">→</span>
             </button>
           )}
         </div>
       </section>
 
       {!user && (
-        <section className="card flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-[1.5px] border-[var(--color-pencil-gray)] bg-[#fbf9f3]">
+        <section className="card flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--surface-2)]">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="rounded-full bg-[#ffe95c] border border-[#1a3300]/25 px-2 py-0.5 text-[10px] font-mono font-bold text-[#1a3300]">
-                SAVE RESULT
-              </span>
-              <span className="text-sm font-bold text-[var(--color-forest-ink)]">
-                Save your progress online & track score trends
-              </span>
-            </div>
-            <p className="text-xs text-[var(--color-forest-ink)]/75">
+            <h2 className="mb-1 text-base font-bold text-[var(--color-forest-ink)]">
+              Save this result and track your score over time
+            </h2>
+            <p className="text-sm text-[var(--text-secondary)]">
               Sign in or create an account to save your exam history online, track recurring mistakes, and review detailed answer breakdowns anytime.
             </p>
           </div>
@@ -142,16 +140,16 @@ export default function Results() {
             <button
               type="button"
               onClick={() => setAuthModal({ open: true, mode: 'login' })}
-              className="btn-outline !h-8 !py-1 !px-3 !text-xs font-semibold whitespace-nowrap bg-white/70 flex-1 sm:flex-initial text-center"
+              className="btn-outline !px-3 font-semibold whitespace-nowrap flex-1 sm:flex-initial text-center"
             >
               Sign In
             </button>
             <button
               type="button"
               onClick={() => setAuthModal({ open: true, mode: 'register' })}
-              className="btn-primary !h-8 !py-1 !px-3.5 !text-xs font-semibold whitespace-nowrap flex-1 sm:flex-initial text-center"
+              className="btn-primary !px-3.5 font-semibold whitespace-nowrap flex-1 sm:flex-initial text-center"
             >
-              Create Free Account →
+              Create Free Account
             </button>
           </div>
         </section>

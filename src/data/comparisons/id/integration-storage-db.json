@@ -1,0 +1,683 @@
+[
+  {
+    "id": "sqs-sns-eventbridge",
+    "title": "SQS vs SNS vs EventBridge",
+    "summary": "Tiga layanan untuk memisahkan bagian aplikasi. SQS menahan pesan di antrean, SNS mendorong satu pesan ke banyak subscriber, EventBridge mengarahkan event lewat rule.",
+    "services": [
+      {
+        "name": "Amazon SQS",
+        "role": "Antrean yang menahan pesan",
+        "tagline": "Antrean terkelola. Pesan menunggu sampai consumer mengambil dan memprosesnya.",
+        "keywords": [
+          "queue",
+          "buffer",
+          "decouple",
+          "FIFO"
+        ],
+        "useWhen": [
+          "Back end tidak sanggup mengikuti, jadi permintaan harus menunggu dengan aman",
+          "Pesan harus diproses berurutan dan sekali saja (FIFO)",
+          "Pengirim dan pemroses harus bisa diskalakan sendiri-sendiri"
+        ]
+      },
+      {
+        "name": "Amazon SNS",
+        "role": "Satu pesan ke banyak penerima",
+        "tagline": "Pub/sub. Pesan yang dipublikasikan ke topic didorong ke semua subscriber (fanout).",
+        "keywords": [
+          "fanout",
+          "publish",
+          "subscribers",
+          "email or SMS"
+        ],
+        "useWhen": [
+          "Satu event harus memberi tahu banyak penerima sekaligus",
+          "Alarm CloudWatch harus mengirim email atau SMS ke tim on-call",
+          "Mobile push atau SMS ke pengguna"
+        ]
+      },
+      {
+        "name": "Amazon EventBridge",
+        "role": "Mengarahkan event lewat rule",
+        "tagline": "Event bus serverless. Rule mencocokkan event lalu mengirimnya ke target.",
+        "keywords": [
+          "event bus",
+          "rule",
+          "schedule",
+          "SaaS events"
+        ],
+        "useWhen": [
+          "Event layanan AWS (EC2 stopped) harus memicu Lambda",
+          "Menerima event dari aplikasi SaaS tanpa polling",
+          "Menjalankan fungsi sesuai jadwal (cron atau rate)"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Model",
+        "values": {
+          "Amazon SQS": "Pull: consumer melakukan polling",
+          "Amazon SNS": "Push: dikirim ke subscriber saat publish",
+          "Amazon EventBridge": "Berbasis event: rule ke target"
+        }
+      },
+      {
+        "label": "Menyimpan pesan",
+        "values": {
+          "Amazon SQS": "Ya, hingga 14 hari",
+          "Amazon SNS": "Tidak, dikirim real time",
+          "Amazon EventBridge": "Event bus klasik tidak menyimpan event"
+        }
+      },
+      {
+        "label": "Penerima",
+        "values": {
+          "Amazon SQS": "Consumer, misalnya EC2 atau Lambda",
+          "Amazon SNS": "HTTP/S, email, SMS, push, Lambda, SQS",
+          "Amazon EventBridge": "Layanan AWS, Lambda, akun lain"
+        }
+      },
+      {
+        "label": "Urutan",
+        "values": {
+          "Amazon SQS": "FIFO queue: berurutan, sekali proses",
+          "Amazon SNS": "FIFO topic: berurutan",
+          "Amazon EventBridge": "Bus klasik: urutan tidak dijamin"
+        }
+      },
+      {
+        "label": "Penyaringan",
+        "values": {
+          "Amazon SQS": "Tidak ada; gabungkan dengan filter SNS",
+          "Amazon SNS": "Filter policy pada atribut pesan",
+          "Amazon EventBridge": "Pencocokan pola pada isi event"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "Web tier mengirim pesanan lebih cepat daripada yang bisa diproses back end, dan tidak boleh ada pesanan hilang.",
+        "answer": "Amazon SQS",
+        "why": "SQS menyimpan pesan di antrean sampai back end mengambil dan memprosesnya."
+      },
+      {
+        "prompt": "Satu event pesanan harus memberi tahu email, SMS, dan fungsi Lambda pada saat yang sama.",
+        "answer": "Amazon SNS",
+        "why": "SNS mendorong satu pesan yang dipublikasikan ke semua subscriber topic (fanout)."
+      },
+      {
+        "prompt": "Fungsi Lambda harus berjalan setiap kali EC2 instance berubah menjadi stopped.",
+        "answer": "Amazon EventBridge",
+        "why": "Rule EventBridge mencocokkan event layanan AWS dan mengarahkannya ke Lambda."
+      },
+      {
+        "prompt": "Pembayaran harus diproses sesuai urutan kirim, masing-masing sekali.",
+        "answer": "Amazon SQS",
+        "why": "SQS FIFO queue menjamin urutan dan pemrosesan sekali."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "SNS menyimpan pesan sampai diproses.",
+        "fact": "SNS hanya mendorong pesan secara real time. SQS yang menahan pesan sampai consumer siap."
+      },
+      {
+        "myth": "SQS standard queue menjamin urutan dan tanpa duplikat.",
+        "fact": "Standard queue hanya best-effort ordering dengan at-least-once delivery. Urutan ketat butuh FIFO."
+      },
+      {
+        "myth": "SQS mendorong pesan ke consumer.",
+        "fact": "Consumer yang melakukan polling untuk mengambil pesan dari SQS."
+      },
+      {
+        "myth": "SNS menjalankan fungsi sesuai jadwal.",
+        "fact": "Jadwal dan event layanan AWS lewat rule adalah tugas EventBridge."
+      }
+    ],
+    "tips": [
+      "Queue, buffer, atau menunggu = SQS. Satu pesan ke banyak, email, SMS = SNS. Event AWS atau SaaS, jadwal = EventBridge.",
+      "Urutan tepat dan sekali proses = SQS FIFO, bukan standard.",
+      "SNS dan SQS sering dipasangkan: SNS mem-fanout ke beberapa antrean."
+    ]
+  },
+  {
+    "id": "s3-storage-classes",
+    "title": "Kelas penyimpanan Amazon S3",
+    "summary": "Semua kelas S3 punya durability yang sama (11 nines). Bedanya ada di biaya, jumlah AZ, durasi simpan minimum, biaya retrieval, dan kecepatan akses.",
+    "services": [
+      {
+        "name": "S3 Standard",
+        "role": "Default, sering diakses",
+        "tagline": "Kelas default untuk data yang sering diakses, dengan akses milidetik.",
+        "keywords": [
+          "frequently accessed",
+          "low latency",
+          "default"
+        ],
+        "useWhen": [
+          "Data sering dipakai, misalnya aset statis situs web",
+          "Pola akses stabil dan butuh latensi rendah"
+        ]
+      },
+      {
+        "name": "S3 Intelligent-Tiering",
+        "role": "Pindah otomatis sesuai pola akses",
+        "tagline": "Memindahkan objek antar tier akses secara otomatis, tanpa biaya retrieval.",
+        "keywords": [
+          "unknown access pattern",
+          "unpredictable",
+          "changing"
+        ],
+        "useWhen": [
+          "Pola akses tidak diketahui atau berubah-ubah",
+          "Hemat otomatis tanpa biaya retrieval"
+        ]
+      },
+      {
+        "name": "S3 Standard-IA",
+        "role": "Jarang diakses, multi-AZ",
+        "tagline": "Akses milidetik untuk data yang jarang dibaca, disimpan di 3 AZ atau lebih.",
+        "keywords": [
+          "infrequently accessed",
+          "backup",
+          "millisecond"
+        ],
+        "useWhen": [
+          "Dibaca sekitar sebulan sekali tetapi butuh milidetik",
+          "Satu-satunya salinan, tidak bisa dibuat ulang, harus tahan kehilangan AZ"
+        ]
+      },
+      {
+        "name": "S3 One Zone-IA",
+        "role": "Jarang diakses, satu AZ, lebih murah",
+        "tagline": "Seperti Standard-IA tetapi di satu AZ. Lebih murah, tetapi data hilang jika AZ gagal.",
+        "keywords": [
+          "re-creatable",
+          "single AZ",
+          "secondary copy"
+        ],
+        "useWhen": [
+          "Data jarang dibaca yang bisa dibuat ulang, misalnya thumbnail",
+          "Salinan kedua atau replika dengan kebutuhan ketahanan lebih rendah"
+        ]
+      },
+      {
+        "name": "S3 Glacier Instant Retrieval",
+        "role": "Arsip dengan akses instan",
+        "tagline": "Arsip yang dibaca sekitar sekali per kuartal tetapi tetap kembali dalam milidetik.",
+        "keywords": [
+          "archive",
+          "quarterly",
+          "instant access"
+        ],
+        "useWhen": [
+          "Arsip dibaca sekitar sekali per kuartal, butuh seketika",
+          "Gambar medis atau media yang dibuka sesuai permintaan"
+        ]
+      },
+      {
+        "name": "S3 Glacier Flexible Retrieval",
+        "role": "Arsip, tunggu menit sampai jam",
+        "tagline": "Arsip yang dibaca sekali atau dua kali setahun. Objek harus di-restore dulu.",
+        "keywords": [
+          "archive",
+          "restore",
+          "disaster recovery"
+        ],
+        "useWhen": [
+          "Arsip dan backup yang tidak butuh akses instan",
+          "Menunggu beberapa jam tidak masalah"
+        ]
+      },
+      {
+        "name": "S3 Glacier Deep Archive",
+        "role": "Biaya terendah, arsip jangka panjang",
+        "tagline": "Penyimpanan AWS berbiaya terendah untuk arsip yang dibaca kurang dari setahun sekali.",
+        "keywords": [
+          "lowest cost",
+          "long-term retention",
+          "compliance"
+        ],
+        "useWhen": [
+          "Menyimpan data bertahun-tahun untuk kepatuhan, hampir tidak dibaca",
+          "Menunggu berjam-jam untuk mengambil data tidak masalah"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Pola akses",
+        "values": {
+          "S3 Standard": "Sering",
+          "S3 Intelligent-Tiering": "Tidak diketahui atau berubah",
+          "S3 Standard-IA": "Sekitar bulanan",
+          "S3 One Zone-IA": "Bulanan, bisa dibuat ulang",
+          "S3 Glacier Instant Retrieval": "Sekitar kuartalan",
+          "S3 Glacier Flexible Retrieval": "1-2 kali setahun",
+          "S3 Glacier Deep Archive": "Kurang dari 1 kali setahun"
+        }
+      },
+      {
+        "label": "Waktu akses",
+        "values": {
+          "S3 Standard": "Milidetik",
+          "S3 Intelligent-Tiering": "Milidetik",
+          "S3 Standard-IA": "Milidetik",
+          "S3 One Zone-IA": "Milidetik",
+          "S3 Glacier Instant Retrieval": "Milidetik",
+          "S3 Glacier Flexible Retrieval": "Menit sampai 12 jam",
+          "S3 Glacier Deep Archive": "9 sampai 48 jam"
+        }
+      },
+      {
+        "label": "Durasi minimum",
+        "values": {
+          "S3 Standard": "Tidak ada",
+          "S3 Intelligent-Tiering": "Tidak ada",
+          "S3 Standard-IA": "30 hari",
+          "S3 One Zone-IA": "30 hari",
+          "S3 Glacier Instant Retrieval": "90 hari",
+          "S3 Glacier Flexible Retrieval": "90 hari",
+          "S3 Glacier Deep Archive": "180 hari"
+        }
+      },
+      {
+        "label": "AZ",
+        "values": {
+          "S3 Standard": "3+ AZ",
+          "S3 Intelligent-Tiering": "3+ AZ",
+          "S3 Standard-IA": "3+ AZ",
+          "S3 One Zone-IA": "1 AZ",
+          "S3 Glacier Instant Retrieval": "3+ AZ",
+          "S3 Glacier Flexible Retrieval": "3+ AZ",
+          "S3 Glacier Deep Archive": "3+ AZ"
+        }
+      },
+      {
+        "label": "Availability",
+        "values": {
+          "S3 Standard": "99,99%",
+          "S3 Intelligent-Tiering": "99,9%",
+          "S3 Standard-IA": "99,9%",
+          "S3 One Zone-IA": "99,5%",
+          "S3 Glacier Instant Retrieval": "99,9%",
+          "S3 Glacier Flexible Retrieval": "99,99%",
+          "S3 Glacier Deep Archive": "99,99%"
+        }
+      },
+      {
+        "label": "Biaya retrieval",
+        "values": {
+          "S3 Standard": "Tidak ada",
+          "S3 Intelligent-Tiering": "Tidak ada",
+          "S3 Standard-IA": "Per GB",
+          "S3 One Zone-IA": "Per GB",
+          "S3 Glacier Instant Retrieval": "Per GB",
+          "S3 Glacier Flexible Retrieval": "Per GB",
+          "S3 Glacier Deep Archive": "Per GB"
+        }
+      },
+      {
+        "label": "Durability",
+        "values": {
+          "S3 Standard": "11 nines",
+          "S3 Intelligent-Tiering": "11 nines",
+          "S3 Standard-IA": "11 nines",
+          "S3 One Zone-IA": "11 nines",
+          "S3 Glacier Instant Retrieval": "11 nines",
+          "S3 Glacier Flexible Retrieval": "11 nines",
+          "S3 Glacier Deep Archive": "11 nines"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "Sebuah situs web menyajikan gambar yang diminta pengguna sepanjang hari dan harus dimuat dalam milidetik.",
+        "answer": "S3 Standard",
+        "why": "Data yang sering diakses dengan akses milidetik adalah tugas S3 Standard."
+      },
+      {
+        "prompt": "Sebuah dataset punya pola akses yang tidak diketahui dan berubah-ubah, dan tim ingin hemat tanpa biaya retrieval.",
+        "answer": "S3 Intelligent-Tiering",
+        "why": "Intelligent-Tiering memindahkan objek antar tier secara otomatis dan tanpa biaya retrieval."
+      },
+      {
+        "prompt": "Backup dibaca sekitar sebulan sekali, harus terbuka dalam milidetik, dan harus tahan kehilangan satu AZ.",
+        "answer": "S3 Standard-IA",
+        "why": "Standard-IA menyimpan data di 3 AZ atau lebih dengan akses milidetik dan biaya simpan lebih rendah."
+      },
+      {
+        "prompt": "Thumbnail yang bisa dibuat ulang dari gambar asli jarang dibaca.",
+        "answer": "S3 One Zone-IA",
+        "why": "One Zone-IA lebih murah karena memakai satu AZ, cukup untuk data yang bisa dibuat ulang."
+      },
+      {
+        "prompt": "Backup di-restore beberapa kali setahun, dan menunggu hingga 5 jam bisa diterima.",
+        "answer": "S3 Glacier Flexible Retrieval",
+        "why": "Flexible Retrieval adalah kelas arsip yang harus di-restore dulu, dalam menit sampai jam."
+      },
+      {
+        "prompt": "Data kepatuhan disimpan bertahun-tahun, hampir tidak dibaca, dengan biaya serendah mungkin.",
+        "answer": "S3 Glacier Deep Archive",
+        "why": "Deep Archive adalah kelas berbiaya terendah dan paling lama diambil."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "One Zone-IA punya durability lebih rendah daripada Standard-IA.",
+        "fact": "Durability sama. One Zone-IA memakai satu AZ, jadi availability lebih rendah dan data hilang jika AZ gagal."
+      },
+      {
+        "myth": "Semua kelas Glacier harus di-restore sebelum dibaca.",
+        "fact": "Glacier Instant Retrieval memberi akses milidetik. Hanya Flexible Retrieval dan Deep Archive yang perlu restore."
+      },
+      {
+        "myth": "Kelas IA dan Glacier tanpa biaya saat data dibaca.",
+        "fact": "Keduanya mengenakan biaya retrieval per GB dan punya durasi minimum. Hanya Intelligent-Tiering tanpa biaya retrieval."
+      },
+      {
+        "myth": "Intelligent-Tiering bebas biaya tambahan.",
+        "fact": "Tidak ada biaya retrieval, tetapi ada biaya monitoring dan otomatisasi per objek."
+      }
+    ],
+    "tips": [
+      "Pola akses tidak diketahui atau berubah = Intelligent-Tiering.",
+      "Bisa dibuat ulang dan jarang dibaca = One Zone-IA. Tidak bisa dibuat ulang, jarang dibaca = Standard-IA.",
+      "Arsip menurut waktu tunggu: milidetik = Instant Retrieval, jam = Flexible Retrieval, terlama dan termurah = Deep Archive."
+    ]
+  },
+  {
+    "id": "ebs-efs-s3",
+    "title": "EBS vs EFS vs S3",
+    "summary": "Tiga jenis penyimpanan dengan cara akses berbeda. EBS adalah disk untuk satu instance EC2, EFS adalah file system NFS bersama, dan S3 menyimpan objek lewat API.",
+    "services": [
+      {
+        "name": "Amazon EBS",
+        "role": "Disk untuk instance EC2",
+        "tagline": "Block storage. Volume yang dipasang ke instance EC2 dan dipakai seperti hard drive lokal.",
+        "keywords": [
+          "block storage",
+          "volume",
+          "boot disk",
+          "snapshot"
+        ],
+        "useWhen": [
+          "Instance EC2 butuh disk berlatensi rendah untuk OS, aplikasi, atau database",
+          "Backup volume lewat snapshot",
+          "Amazon RDS memakainya untuk penyimpanan DB instance"
+        ]
+      },
+      {
+        "name": "Amazon EFS",
+        "role": "File system bersama",
+        "tagline": "File storage elastis. File system NFS bersama yang di-mount banyak instance sekaligus.",
+        "keywords": [
+          "shared file system",
+          "NFS",
+          "Linux",
+          "mount"
+        ],
+        "useWhen": [
+          "Banyak instance EC2 Linux, bahkan lintas AZ, memakai file yang sama",
+          "File system bersama yang tumbuh dan menyusut otomatis"
+        ]
+      },
+      {
+        "name": "Amazon S3",
+        "role": "Objek di bucket",
+        "tagline": "Object storage. Objek disimpan di bucket dan diakses lewat API HTTP, dengan kapasitas tak terbatas.",
+        "keywords": [
+          "object storage",
+          "bucket",
+          "URL",
+          "static website"
+        ],
+        "useWhen": [
+          "Menyajikan gambar, video, dan aset situs web lewat URL",
+          "Backup, arsip, dan data lake dengan durability sangat tinggi",
+          "Tanpa disk atau kapasitas yang perlu dikelola"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Jenis penyimpanan",
+        "values": {
+          "Amazon EBS": "Block",
+          "Amazon EFS": "File (NFS)",
+          "Amazon S3": "Object (dalam bucket)"
+        }
+      },
+      {
+        "label": "Cara akses",
+        "values": {
+          "Amazon EBS": "Dipasang ke instance EC2",
+          "Amazon EFS": "Di-mount lewat NFS",
+          "Amazon S3": "API HTTP/HTTPS, tidak di-mount"
+        }
+      },
+      {
+        "label": "Akses bersama",
+        "values": {
+          "Amazon EBS": "Satu instance (Multi-Attach untuk io1, io2)",
+          "Amazon EFS": "Ya, banyak instance sekaligus",
+          "Amazon S3": "Ya, banyak klien lewat API"
+        }
+      },
+      {
+        "label": "Cakupan",
+        "values": {
+          "Amazon EBS": "Satu AZ, backup lewat snapshot",
+          "Amazon EFS": "Regional: banyak AZ; One Zone: 1 AZ",
+          "Amazon S3": "11 nines, 3+ AZ secara default"
+        }
+      },
+      {
+        "label": "Kapasitas",
+        "values": {
+          "Amazon EBS": "Anda menentukan ukuran",
+          "Amazon EFS": "Tumbuh dan menyusut otomatis",
+          "Amazon S3": "Data berapa pun"
+        }
+      },
+      {
+        "label": "OS klien",
+        "values": {
+          "Amazon EBS": "Mengikuti instance EC2",
+          "Amazon EFS": "Hanya Linux, bukan Windows",
+          "Amazon S3": "Bebas, karena lewat API"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "Sebuah instance EC2 butuh disk cepat untuk menjalankan sistem operasi dan database.",
+        "answer": "Amazon EBS",
+        "why": "EBS adalah block storage yang dipasang ke satu instance dan dipakai seperti drive lokal."
+      },
+      {
+        "prompt": "Beberapa instance EC2 Linux di AZ berbeda harus membaca dan menulis file yang sama secara bersamaan.",
+        "answer": "Amazon EFS",
+        "why": "EFS adalah file system NFS bersama yang bisa di-mount banyak instance sekaligus."
+      },
+      {
+        "prompt": "Perusahaan ingin menyajikan gambar produk lewat URL dan menyimpan backup jangka panjang tanpa mengelola disk.",
+        "answer": "Amazon S3",
+        "why": "S3 menyimpan objek di bucket yang diakses lewat API HTTP dengan kapasitas tak terbatas."
+      },
+      {
+        "prompt": "Sebuah aplikasi butuh backup point-in-time untuk volume disknya lewat snapshot.",
+        "answer": "Amazon EBS",
+        "why": "Snapshot adalah cara backup untuk volume EBS."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "Volume EBS bisa dipakai banyak instance seperti file system.",
+        "fact": "EBS dipasang ke satu instance. Untuk file system bersama pakai EFS."
+      },
+      {
+        "myth": "Data EBS tersimpan di seluruh Region.",
+        "fact": "Volume EBS berada di satu AZ, dan data direplikasi di dalam AZ itu."
+      },
+      {
+        "myth": "EFS bisa dipakai oleh instance EC2 Windows.",
+        "fact": "EFS memakai NFS untuk Linux. EFS tidak mendukung instance EC2 berbasis Windows."
+      },
+      {
+        "myth": "S3 adalah file system yang di-mount seperti disk.",
+        "fact": "S3 adalah object storage yang diakses lewat API."
+      },
+      {
+        "myth": "Amazon RDS menyimpan datanya di S3.",
+        "fact": "DB instance Amazon RDS memakai Amazon EBS."
+      }
+    ],
+    "tips": [
+      "Disk untuk satu instance atau database = EBS. NFS bersama untuk Linux = EFS. Objek, URL, backup, arsip = S3.",
+      "Beberapa server menulis file yang sama sekaligus = EFS, bukan EBS."
+    ]
+  },
+  {
+    "id": "rds-aurora-dynamodb",
+    "title": "RDS vs Aurora vs DynamoDB",
+    "summary": "RDS dan Aurora adalah database relasional (SQL) terkelola. DynamoDB adalah database NoSQL key-value dan dokumen tanpa server.",
+    "services": [
+      {
+        "name": "Amazon RDS",
+        "role": "SQL terkelola, banyak engine",
+        "tagline": "Database relasional terkelola untuk MySQL, PostgreSQL, MariaDB, SQL Server, Oracle, dan Db2.",
+        "keywords": [
+          "relational",
+          "SQL Server",
+          "Oracle",
+          "joins"
+        ],
+        "useWhen": [
+          "Aplikasi butuh SQL, join, atau transaksi kompleks",
+          "Memigrasikan database on-premises dan AWS yang mengelola backup dan patching",
+          "Butuh SQL Server, Oracle, MariaDB, atau Db2"
+        ]
+      },
+      {
+        "name": "Amazon Aurora",
+        "role": "MySQL atau PostgreSQL lebih cepat",
+        "tagline": "Engine relasional terkelola yang kompatibel dengan MySQL dan PostgreSQL, dengan penyimpanan di beberapa AZ.",
+        "keywords": [
+          "MySQL-compatible",
+          "PostgreSQL-compatible",
+          "read replicas",
+          "high performance"
+        ],
+        "useWhen": [
+          "MySQL atau PostgreSQL dengan performa dan availability lebih tinggi",
+          "Banyak read replica dan failover otomatis"
+        ]
+      },
+      {
+        "name": "Amazon DynamoDB",
+        "role": "NoSQL tanpa server",
+        "tagline": "Database NoSQL tanpa server dengan latensi satu digit milidetik pada skala berapa pun.",
+        "keywords": [
+          "NoSQL",
+          "key-value",
+          "serverless",
+          "single-digit millisecond"
+        ],
+        "useWhen": [
+          "Data key-value atau dokumen pada skala sangat besar",
+          "Tanpa server atau perangkat lunak database untuk dikelola",
+          "Keranjang belanja, state game, profil pengguna"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Model data",
+        "values": {
+          "Amazon RDS": "Relasional (SQL), ada join",
+          "Amazon Aurora": "Relasional (SQL), MySQL atau PostgreSQL",
+          "Amazon DynamoDB": "NoSQL: key-value, dokumen, tanpa JOIN"
+        }
+      },
+      {
+        "label": "Engine",
+        "values": {
+          "Amazon RDS": "Db2, MariaDB, SQL Server, MySQL, Oracle, PostgreSQL",
+          "Amazon Aurora": "Aurora kompatibel MySQL atau PostgreSQL",
+          "Amazon DynamoDB": "Tanpa engine SQL, pakai API DynamoDB"
+        }
+      },
+      {
+        "label": "Pengelolaan",
+        "values": {
+          "Amazon RDS": "Terkelola, Anda pilih DB instance class",
+          "Amazon Aurora": "Terkelola lewat RDS, skala cluster",
+          "Amazon DynamoDB": "Serverless, tanpa server atau maintenance window"
+        }
+      },
+      {
+        "label": "Availability",
+        "values": {
+          "Amazon RDS": "Standby Multi-AZ, read replica",
+          "Amazon Aurora": "Storage lintas AZ, hingga 15 replica",
+          "Amazon DynamoDB": "3 AZ, SLA 99,99%; global tables 99,999%"
+        }
+      },
+      {
+        "label": "Skala",
+        "values": {
+          "Amazon RDS": "Naikkan instance class, tambah read replica",
+          "Amazon Aurora": "Storage tumbuh otomatis, tambah replica",
+          "Amazon DynamoDB": "Mode on-demand naik-turun otomatis"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "Perusahaan memigrasikan database SQL Server on-premises dan ingin AWS menangani backup dan patching.",
+        "answer": "Amazon RDS",
+        "why": "RDS menjalankan SQL Server sebagai database relasional terkelola."
+      },
+      {
+        "prompt": "Database yang kompatibel dengan MySQL butuh performa lebih tinggi, hingga 15 read replica, dan failover otomatis.",
+        "answer": "Amazon Aurora",
+        "why": "Aurora menawarkan hingga 15 Aurora Replica dan failover otomatis dengan storage lintas AZ."
+      },
+      {
+        "prompt": "Sebuah game butuh penyimpanan key-value tanpa server dengan latensi satu digit milidetik pada skala berapa pun.",
+        "answer": "Amazon DynamoDB",
+        "why": "DynamoDB adalah database NoSQL tanpa server dengan latensi satu digit milidetik."
+      },
+      {
+        "prompt": "Sebuah aplikasi butuh query SQL kompleks dengan join pada data terstruktur.",
+        "answer": "Amazon RDS",
+        "why": "RDS bersifat relasional dan mendukung join SQL serta transaksi kompleks."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "DynamoDB bersifat relasional dan mendukung join.",
+        "fact": "DynamoDB adalah NoSQL dan tidak punya operator JOIN."
+      },
+      {
+        "myth": "RDS itu serverless, jadi tidak perlu memilih server.",
+        "fact": "Di RDS Anda tetap memilih DB instance class. DynamoDB yang tanpa server."
+      },
+      {
+        "myth": "Aurora mendukung SQL Server dan Oracle.",
+        "fact": "Aurora hanya kompatibel dengan MySQL dan PostgreSQL. Engine lain ada di RDS."
+      },
+      {
+        "myth": "RDS hanya menjalankan MySQL.",
+        "fact": "RDS mendukung Db2, MariaDB, SQL Server, MySQL, Oracle, dan PostgreSQL."
+      }
+    ],
+    "tips": [
+      "NoSQL, key-value, atau serverless = DynamoDB. Join, transaksi kompleks, SQL Server, Oracle = RDS.",
+      "Kompatibel MySQL atau PostgreSQL dengan performa lebih tinggi dan replica = Aurora.",
+      "Aurora adalah bagian dari keluarga RDS. Soal membedakannya lewat performa dan desain storage."
+    ]
+  }
+]

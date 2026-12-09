@@ -31,8 +31,9 @@ export type Option = z.infer<typeof optionSchema>
 
 export const translationEntrySchema = z
   .object({
-    question: z.string().min(1),
-    options: z.record(z.string(), z.string().min(1)),
+    // Question and option text stay English; translations carry only explanations.
+    question: z.string().min(1).optional(),
+    options: z.record(z.string(), z.string().min(1)).optional(),
     explanation: z.string().min(1),
     optionExplanations: z.record(z.string(), z.string().min(1)),
     keyConcept: z.string().min(1),
@@ -43,5 +44,5 @@ export const translationEntrySchema = z
 export type TranslationEntry = z.infer<typeof translationEntrySchema>
 export type TranslationFile = Record<string, TranslationEntry>
 
-export type Lang = 'en'
+export type Lang = 'en' | 'id'
 export type DomainId = 1 | 2 | 3 | 4

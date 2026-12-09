@@ -1,15 +1,19 @@
 // backend/src/routes/auth.js
 import { Router } from 'express';
+import { asyncHandler } from '../middleware/asyncHandler.js';
 import bcrypt from 'bcryptjs';
 import crypto from 'node:crypto';
 import { query } from '../db/pool.js';
 import { requireAuth } from '../middleware/auth.js';
+import { sendResetEmail } from '../services/mailer.js';
 
 const router = Router();
 const SESSION_DAYS = 30;
+// Valid bcrypt hash (cost 12) of a random string; equalises login timing for unknown users.
+const DUMMY_HASH = bcrypt.hashSync(crypto.randomBytes(16).toString('hex'), 12);
 
 // POST /api/auth/register
-router.post('/register', async (req, res) => {
+router.post('/register', asyncHandler(async (req, res) => {
   const { username, email, password } = req.body;
   if (!username || !email || !password) {
     return res.status(400).json({ error: 'Username, email, and password are required.' });
@@ -63,10 +67,10 @@ router.post('/register', async (req, res) => {
     if (err.code === 'ECONNREFUSED') return res.status(503).json({ error: 'Database service is currently unreachable.' });
     res.status(500).json({ error: 'Server error during registration.' });
   }
-});
+}));
 
 // POST /api/auth/login
-router.post('/login', async (req, res) => {
+router.post('/login', asyncHandler(async (req, res) => {
   const rawIdentifier = req.body.identifier || req.body.email || req.body.username;
   const { password } = req.body;
   if (!rawIdentifier || !password) {
@@ -79,14 +83,11 @@ router.post('/login', async (req, res) => {
       'SELECT id, username, email, role, password_hash FROM users WHERE LOWER(email) = $1 OR LOWER(username) = $1',
       [identifier]
     );
-    if (userResult.rows.length === 0) {
-      return res.status(404).json({ error: 'No account found with this username or email.', code: 'USER_NOT_FOUND' });
-    }
-
     const user = userResult.rows[0];
-    const valid = await bcrypt.compare(password, user.password_hash);
-    if (!valid) {
-      return res.status(401).json({ error: 'Incorrect password. Please try again.', code: 'INVALID_PASSWORD' });
+    // Always run one bcrypt comparison so unknown users take similar time.
+    const valid = await bcrypt.compare(String(password), user ? user.password_hash : DUMMY_HASH);
+    if (!user || !valid) {
+      return res.status(401).json({ error: 'Invalid credentials', code: 'INVALID_CREDENTIALS' });
     }
 
     // Create session token
@@ -113,17 +114,17 @@ router.post('/login', async (req, res) => {
     }
     res.status(500).json({ error: 'Server error during sign in.' });
   }
-});
+}));
 
 // POST /api/auth/logout
-router.post('/logout', requireAuth, async (req, res) => {
+router.post('/logout', requireAuth, asyncHandler(async (req, res) => {
   const token = req.cookies?.session_token;
   if (token) {
     await query('DELETE FROM auth_sessions WHERE token = $1', [token]);
   }
   res.clearCookie('session_token');
   res.json({ ok: true });
-});
+}));
 
 // GET /api/auth/me
 router.get('/me', (req, res) => {
@@ -132,8 +133,8 @@ router.get('/me', (req, res) => {
 });
 
 // POST /api/auth/request-reset
-// Homelab mode: token returned directly in response (no email server)
-router.post('/request-reset', async (req, res) => {
+// Token is emailed; it is only returned in the response in development or when EXPOSE_RESET_TOKEN=true
+router.post('/request-reset', asyncHandler(async (req, res) => {
   const { email } = req.body;
   if (!email) return res.status(400).json({ error: 'Email required' });
 
@@ -155,15 +156,22 @@ router.post('/request-reset', async (req, res) => {
       [userResult.rows[0].id, token, expiresAt]
     );
 
-    res.json({ ok: true, token });
+    try {
+      await sendResetEmail(email.trim().toLowerCase(), token);
+    } catch (mailErr) {
+      console.error('[mailer] Failed to send reset email:', mailErr.message);
+    }
+
+    const exposeToken = process.env.NODE_ENV === 'development' || process.env.EXPOSE_RESET_TOKEN === 'true';
+    res.json(exposeToken ? { ok: true, token } : { ok: true });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
-});
+}));
 
 // POST /api/auth/reset-password
-router.post('/reset-password', async (req, res) => {
+router.post('/reset-password', asyncHandler(async (req, res) => {
   const { token, password } = req.body;
   if (!token || !password) return res.status(400).json({ error: 'Token and password required' });
   if (password.length < 8) return res.status(400).json({ error: 'Password must be 8+ characters' });
@@ -189,6 +197,6 @@ router.post('/reset-password', async (req, res) => {
     console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
-});
+}));
 
 export default router;

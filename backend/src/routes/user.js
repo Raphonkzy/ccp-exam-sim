@@ -1,24 +1,112 @@
 // backend/src/routes/user.js
 import { Router } from 'express';
-import { query } from '../db/pool.js';
+import { asyncHandler } from '../middleware/asyncHandler.js';
+import { query, withTransaction } from '../db/pool.js';
 import { requireAuth, requireAdmin } from '../middleware/auth.js';
+import {
+  countWrong,
+  removeAttemptRecords,
+  mergeAnswerRecords,
+  mergeFlashRecords,
+  mergeSettings,
+  validateSettingsPatch,
+} from '../services/progress.js';
 
 const router = Router();
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** True when ts is a positive integer no more than 24h ahead of now. */
+function isValidTs(ts) {
+  return Number.isInteger(ts) && ts > 0 && ts <= Date.now() + DAY_MS;
+}
+
+const isPlainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** Make sure a user_progress row exists, then lock it. Returns the locked row. */
+async function lockProgress(run, userId) {
+  await run('INSERT INTO user_progress (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING', [userId]);
+  const res = await run(
+    'SELECT answers, confusing, settings, flash_reviews FROM user_progress WHERE user_id = $1 FOR UPDATE',
+    [userId]
+  );
+  return res.rows[0];
+}
+
+/**
+ * Union `incomingByQid` ({ qid: records[] }) into `stored` with `mergeFn`.
+ * Returns { next, added, changed } where changed maps qid -> merged records
+ * for qids that gained at least one new record.
+ */
+function mergeByQid(stored, incomingByQid, mergeFn) {
+  const next = { ...(isPlainObject(stored) ? stored : {}) };
+  const changed = {};
+  let added = 0;
+  for (const [qid, incoming] of Object.entries(incomingByQid)) {
+    const { merged, added: n } = mergeFn(next[qid], incoming);
+    if (n > 0) {
+      next[qid] = merged;
+      changed[qid] = merged;
+      added += n;
+    }
+  }
+  return { next, added, changed };
+}
+
+/** Set times_wrong to the stored wrong count for each changed qid with wrong > 0. */
+async function syncMistakes(run, userId, changed) {
+  for (const [qid, records] of Object.entries(changed)) {
+    const wrong = countWrong(records);
+    if (wrong > 0) {
+      await run(
+        `INSERT INTO mistakes (user_id, question_id, times_wrong, last_seen)
+         VALUES ($1, $2, $3, now())
+         ON CONFLICT (user_id, question_id)
+         DO UPDATE SET times_wrong = EXCLUDED.times_wrong, last_seen = now()`,
+        [userId, qid, wrong]
+      );
+    }
+  }
+}
+
+/**
+ * Shared by POST /answer and POST /answers/batch. Must run inside a
+ * transaction. Merges idempotently into user_progress.answers and derives
+ * times_wrong from the merged records. Returns the number of new records.
+ */
+async function recordAnswers(run, userId, records) {
+  const now = Date.now();
+  const incoming = {};
+  for (const r of records) {
+    const entry = { ts: r.ts ?? now, selected: r.selected, correct: r.correct, mode: r.mode };
+    (incoming[r.qid] ||= []).push(entry);
+  }
+  const row = await lockProgress(run, userId);
+  const { next, added, changed } = mergeByQid(row.answers, incoming, mergeAnswerRecords);
+  if (added > 0) {
+    await run(
+      'UPDATE user_progress SET answers = $2::jsonb, updated_at = now() WHERE user_id = $1',
+      [userId, JSON.stringify(next)]
+    );
+    await syncMistakes(run, userId, changed);
+  }
+  return added;
+}
 
 // Exam attempts
 
 // GET /api/user/attempts - get current user's exam history
-router.get('/attempts', requireAuth, async (req, res) => {
+router.get('/attempts', requireAuth, asyncHandler(async (req, res) => {
   const result = await query(
     `SELECT id, score, total, passed, answers, domain_scores, started_at, finished_at
      FROM exam_attempts WHERE user_id = $1 ORDER BY finished_at DESC`,
     [req.user.id]
   );
   res.json(result.rows);
-});
+}));
 
 // POST /api/user/attempts - save a completed exam attempt
-router.post('/attempts', requireAuth, async (req, res) => {
+router.post('/attempts', requireAuth, asyncHandler(async (req, res) => {
   const { id, score, total, answers, domain_scores, started_at, finished_at } = req.body;
   const startIso = started_at ? new Date(started_at).toISOString() : null;
   const finishIso = finished_at ? new Date(finished_at).toISOString() : new Date().toISOString();
@@ -36,9 +124,13 @@ router.post('/attempts', requireAuth, async (req, res) => {
          domain_scores = EXCLUDED.domain_scores,
          started_at = EXCLUDED.started_at,
          finished_at = EXCLUDED.finished_at
+       WHERE exam_attempts.user_id = EXCLUDED.user_id
        RETURNING id`,
       [id, req.user.id, score, total, JSON.stringify(answers ?? {}), JSON.stringify(domain_scores ?? {}), startIso, finishIso]
     );
+    if (result.rows.length === 0) {
+      return res.status(403).json({ error: 'Forbidden' });
+    }
   } else {
     result = await query(
       `INSERT INTO exam_attempts (user_id, score, total, answers, domain_scores, started_at, finished_at)
@@ -47,10 +139,10 @@ router.post('/attempts', requireAuth, async (req, res) => {
     );
   }
   res.status(201).json({ id: result.rows[0].id });
-});
+}));
 
 // DELETE /api/user/attempts/:id - delete a session and scrub its answers from progress
-router.delete('/attempts/:id', requireAuth, async (req, res) => {
+router.delete('/attempts/:id', requireAuth, asyncHandler(async (req, res) => {
   try {
     const targetId = req.params.id;
     const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -58,7 +150,7 @@ router.delete('/attempts/:id', requireAuth, async (req, res) => {
     let attemptRes;
     if (uuidRegex.test(targetId)) {
       attemptRes = await query(
-        'SELECT id, answers FROM exam_attempts WHERE id = $1 AND user_id = $2',
+        'SELECT id, answers, started_at, finished_at FROM exam_attempts WHERE id = $1 AND user_id = $2',
         [targetId, req.user.id]
       );
     } else {
@@ -66,7 +158,7 @@ router.delete('/attempts/:id', requireAuth, async (req, res) => {
       if (!isNaN(numericTs) && numericTs > 1000000000) {
         const iso = new Date(numericTs).toISOString();
         attemptRes = await query(
-          `SELECT id, answers FROM exam_attempts
+          `SELECT id, answers, started_at, finished_at FROM exam_attempts
            WHERE user_id = $1 AND (
              ABS(EXTRACT(EPOCH FROM (finished_at - $2::timestamptz))) < 10
              OR ABS(EXTRACT(EPOCH FROM (started_at - $2::timestamptz))) < 10
@@ -84,55 +176,62 @@ router.delete('/attempts/:id', requireAuth, async (req, res) => {
     }
 
     const actualId = attemptRes.rows[0].id;
-    // Delete the attempt
-    await query('DELETE FROM exam_attempts WHERE id = $1 AND user_id = $2', [actualId, req.user.id]);
-
-    // Scrub each answered question from user_progress.answers
     let answers = attemptRes.rows[0].answers;
     if (typeof answers === 'string') {
       try { answers = JSON.parse(answers); } catch { answers = {}; }
     }
     const qids = Object.keys(answers || {});
-    if (qids.length > 0) {
-      const removes = qids.map((_, i) => `- $${i + 2}::text`).join(' ');
-      await query(
-        `UPDATE user_progress SET answers = answers ${removes}, updated_at = now() WHERE user_id = $1`,
-        [req.user.id, ...qids]
-      );
+    const endMs = new Date(attemptRes.rows[0].finished_at).getTime();
+    const startMs = attemptRes.rows[0].started_at ? new Date(attemptRes.rows[0].started_at).getTime() : null;
 
-      // Decrement or clean up mistakes for those questions
-      for (const qid of qids) {
-        await query(
-          `UPDATE mistakes SET times_wrong = times_wrong - 1 WHERE user_id = $1 AND question_id = $2 AND times_wrong > 1`,
-          [req.user.id, qid]
+    await withTransaction(async (client) => {
+      const run = (text, params) => client.query(text, params);
+      await run('DELETE FROM exam_attempts WHERE id = $1 AND user_id = $2', [actualId, req.user.id]);
+      if (qids.length === 0) return;
+
+      // Only remove answer records that fall in this attempt's time range;
+      // answers to the same question from other sessions are kept.
+      const prog = await run('SELECT answers FROM user_progress WHERE user_id = $1 FOR UPDATE', [req.user.id]);
+      if (prog.rows.length === 0) return;
+      const { answers: nextAnswers, removedWrongByQid } = removeAttemptRecords(
+        prog.rows[0].answers || {}, qids, { startMs, endMs }
+      );
+      await run(
+        'UPDATE user_progress SET answers = $2::jsonb, updated_at = now() WHERE user_id = $1',
+        [req.user.id, JSON.stringify(nextAnswers)]
+      );
+      for (const [qid, removed] of Object.entries(removedWrongByQid)) {
+        await run(
+          'UPDATE mistakes SET times_wrong = times_wrong - $3 WHERE user_id = $1 AND question_id = $2',
+          [req.user.id, qid, removed]
         );
-        await query(
-          `DELETE FROM mistakes WHERE user_id = $1 AND question_id = $2 AND times_wrong <= 1`,
+        await run(
+          'DELETE FROM mistakes WHERE user_id = $1 AND question_id = $2 AND times_wrong <= 0',
           [req.user.id, qid]
         );
       }
-    }
+    });
 
     res.json({ ok: true });
   } catch (err) {
     console.error('Failed to delete attempt:', err);
     res.status(500).json({ error: 'Failed to delete attempt' });
   }
-});
+}));
 
 // Bookmarks
 
 // GET /api/user/bookmarks
-router.get('/bookmarks', requireAuth, async (req, res) => {
+router.get('/bookmarks', requireAuth, asyncHandler(async (req, res) => {
   const result = await query(
     'SELECT question_id, created_at FROM bookmarks WHERE user_id = $1 ORDER BY created_at DESC',
     [req.user.id]
   );
   res.json(result.rows.map(r => r.question_id));
-});
+}));
 
 // POST /api/user/bookmarks/:questionId
-router.post('/bookmarks/:questionId', requireAuth, async (req, res) => {
+router.post('/bookmarks/:questionId', requireAuth, asyncHandler(async (req, res) => {
   try {
     await query(
       'INSERT INTO bookmarks (user_id, question_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
@@ -142,30 +241,30 @@ router.post('/bookmarks/:questionId', requireAuth, async (req, res) => {
   } catch {
     res.status(500).json({ error: 'Server error' });
   }
-});
+}));
 
 // DELETE /api/user/bookmarks/:questionId
-router.delete('/bookmarks/:questionId', requireAuth, async (req, res) => {
+router.delete('/bookmarks/:questionId', requireAuth, asyncHandler(async (req, res) => {
   await query(
     'DELETE FROM bookmarks WHERE user_id = $1 AND question_id = $2',
     [req.user.id, req.params.questionId]
   );
   res.json({ ok: true });
-});
+}));
 
 // Mistakes
 
 // GET /api/user/mistakes
-router.get('/mistakes', requireAuth, async (req, res) => {
+router.get('/mistakes', requireAuth, asyncHandler(async (req, res) => {
   const result = await query(
     'SELECT question_id, times_wrong, last_seen FROM mistakes WHERE user_id = $1 ORDER BY times_wrong DESC',
     [req.user.id]
   );
   res.json(result.rows);
-});
+}));
 
 // POST /api/user/mistakes/:questionId - increment or insert
-router.post('/mistakes/:questionId', requireAuth, async (req, res) => {
+router.post('/mistakes/:questionId', requireAuth, asyncHandler(async (req, res) => {
   await query(
     `INSERT INTO mistakes (user_id, question_id, times_wrong, last_seen)
      VALUES ($1, $2, 1, now())
@@ -174,24 +273,24 @@ router.post('/mistakes/:questionId', requireAuth, async (req, res) => {
     [req.user.id, req.params.questionId]
   );
   res.json({ ok: true });
-});
+}));
 
 // DELETE /api/user/mistakes/:questionId - remove single mistake
-router.delete('/mistakes/:questionId', requireAuth, async (req, res) => {
+router.delete('/mistakes/:questionId', requireAuth, asyncHandler(async (req, res) => {
   await query('DELETE FROM mistakes WHERE user_id = $1 AND question_id = $2', [req.user.id, req.params.questionId]);
   res.json({ ok: true });
-});
+}));
 
 // DELETE /api/user/mistakes - clear all mistakes for user
-router.delete('/mistakes', requireAuth, async (req, res) => {
+router.delete('/mistakes', requireAuth, asyncHandler(async (req, res) => {
   await query('DELETE FROM mistakes WHERE user_id = $1', [req.user.id]);
   res.json({ ok: true });
-});
+}));
 
 // Full user state sync
 
 // GET /api/user/full-state - return all user data from PostgreSQL in one shot
-router.get('/full-state', requireAuth, async (req, res) => {
+router.get('/full-state', requireAuth, asyncHandler(async (req, res) => {
   try {
     const [attemptsRes, bookmarksRes, mistakesRes, progressRes] = await Promise.all([
       query(
@@ -208,7 +307,7 @@ router.get('/full-state', requireAuth, async (req, res) => {
         [req.user.id]
       ),
       query(
-        `SELECT answers, confusing, settings, updated_at FROM user_progress WHERE user_id = $1`,
+        `SELECT answers, confusing, settings, flash_reviews, updated_at FROM user_progress WHERE user_id = $1`,
         [req.user.id]
       ),
     ]);
@@ -223,105 +322,163 @@ router.get('/full-state', requireAuth, async (req, res) => {
         answers: progress.answers || {},
         confusing: progress.confusing || [],
         settings: progress.settings || {},
+        flashReviews: progress.flash_reviews || {},
       },
     });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to fetch user state from database' });
   }
-});
+}));
 
 // POST /api/user/answer - record answer directly in PostgreSQL
-router.post('/answer', requireAuth, async (req, res) => {
-  const { qid, selected, correct, mode } = req.body;
-  if (!qid) return res.status(400).json({ error: 'Question ID required' });
+router.post('/answer', requireAuth, asyncHandler(async (req, res) => {
+  const { qid, selected, correct, mode, ts } = req.body;
+  if (!qid || typeof qid !== 'string') return res.status(400).json({ error: 'Question ID required' });
+  if (ts !== undefined && ts !== null && !isValidTs(ts)) {
+    return res.status(400).json({ error: 'ts must be a positive integer at most 24 hours in the future' });
+  }
 
   try {
-    // 1. If wrong, record in mistakes table
-    if (!correct) {
-      await query(
-        `INSERT INTO mistakes (user_id, question_id, times_wrong, last_seen)
-         VALUES ($1, $2, 1, now())
-         ON CONFLICT (user_id, question_id)
-         DO UPDATE SET times_wrong = mistakes.times_wrong + 1, last_seen = now()`,
-        [req.user.id, qid]
-      );
-    }
-
-    // 2. Append answer record to user_progress
-    const answerEntry = { ts: Date.now(), selected, correct, mode };
-    await query(
-      `INSERT INTO user_progress (user_id, answers, updated_at)
-       VALUES ($1, jsonb_build_object($2::text, jsonb_build_array($3::jsonb)), now())
-       ON CONFLICT (user_id)
-       DO UPDATE SET
-         answers = jsonb_set(
-           COALESCE(user_progress.answers, '{}'::jsonb),
-           ARRAY[$2::text],
-           COALESCE(user_progress.answers->$2::text, '[]'::jsonb) || $3::jsonb,
-           true
-         ),
-         updated_at = now()`,
-      [req.user.id, qid, JSON.stringify(answerEntry)]
+    const added = await withTransaction((client) =>
+      recordAnswers((text, params) => client.query(text, params), req.user.id, [
+        { qid, selected, correct, mode, ts: ts ?? undefined },
+      ])
     );
-
-    res.json({ ok: true });
+    res.json({ ok: true, count: 1, added });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to record answer in database' });
   }
-});
+}));
+
+// POST /api/user/answers/batch - record many answers atomically and idempotently
+router.post('/answers/batch', requireAuth, asyncHandler(async (req, res) => {
+  const records = req.body?.records;
+  if (!Array.isArray(records) || records.length < 1 || records.length > 200) {
+    return res.status(400).json({ error: 'records must be an array of 1 to 200 items' });
+  }
+  const valid = records.every(r => r && typeof r === 'object' && typeof r.qid === 'string' && r.qid.length > 0);
+  if (!valid) {
+    return res.status(400).json({ error: 'Each record needs a non-empty string qid' });
+  }
+  if (!records.every(r => r.ts === undefined || r.ts === null || isValidTs(r.ts))) {
+    return res.status(400).json({ error: 'ts must be a positive integer at most 24 hours in the future' });
+  }
+
+  const added = await withTransaction((client) =>
+    recordAnswers(
+      (text, params) => client.query(text, params),
+      req.user.id,
+      records.map(r => ({ ...r, ts: r.ts ?? undefined }))
+    )
+  );
+
+  res.json({ ok: true, count: records.length, added });
+}));
+
+// PATCH /api/user/settings - merge allowed keys into user_progress.settings
+router.patch('/settings', requireAuth, asyncHandler(async (req, res) => {
+  const checked = validateSettingsPatch(req.body);
+  if (!checked.ok) return res.status(400).json({ error: checked.error });
+
+  const settings = await withTransaction(async (client) => {
+    const run = (text, params) => client.query(text, params);
+    const row = await lockProgress(run, req.user.id);
+    const merged = mergeSettings(row.settings, checked.patch);
+    await run(
+      'UPDATE user_progress SET settings = $2::jsonb, updated_at = now() WHERE user_id = $1',
+      [req.user.id, JSON.stringify(merged)]
+    );
+    return merged;
+  });
+
+  res.json({ settings });
+}));
+
+// POST /api/user/flash/batch - record flashcard reviews idempotently
+router.post('/flash/batch', requireAuth, asyncHandler(async (req, res) => {
+  const records = req.body?.records;
+  if (!Array.isArray(records) || records.length < 1 || records.length > 200) {
+    return res.status(400).json({ error: 'records must be an array of 1 to 200 items' });
+  }
+  const valid = records.every(
+    r => r && typeof r === 'object' && typeof r.qid === 'string' && r.qid.length > 0
+      && typeof r.knew === 'boolean' && isValidTs(r.ts)
+  );
+  if (!valid) {
+    return res.status(400).json({ error: 'Each record needs a string qid, boolean knew and a valid integer ts' });
+  }
+
+  const added = await withTransaction(async (client) => {
+    const run = (text, params) => client.query(text, params);
+    const incoming = {};
+    for (const r of records) (incoming[r.qid] ||= []).push({ ts: r.ts, knew: r.knew });
+    const row = await lockProgress(run, req.user.id);
+    const { next, added: n } = mergeByQid(row.flash_reviews, incoming, mergeFlashRecords);
+    if (n > 0) {
+      await run(
+        'UPDATE user_progress SET flash_reviews = $2::jsonb, updated_at = now() WHERE user_id = $1',
+        [req.user.id, JSON.stringify(next)]
+      );
+    }
+    return n;
+  });
+
+  res.json({ ok: true, count: records.length, added });
+}));
 
 // POST /api/user/sync - bulk sync entire study state into PostgreSQL
-router.post('/sync', requireAuth, async (req, res) => {
-  const { attempts, bookmarks, answers, confusing, settings } = req.body;
+router.post('/sync', requireAuth, asyncHandler(async (req, res) => {
+  const { attempts, bookmarks, answers, confusing, settings, flashReviews } = req.body;
 
   try {
+    await withTransaction(async (client) => {
+    const run = (text, params) => client.query(text, params);
     // Sync bookmarks
     if (Array.isArray(bookmarks) && bookmarks.length > 0) {
       for (const qid of bookmarks) {
-        await query(
+        await run(
           'INSERT INTO bookmarks (user_id, question_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
           [req.user.id, qid]
         );
       }
     }
 
-    // Sync progress
-    await query(
-      `INSERT INTO user_progress (user_id, answers, confusing, settings, updated_at)
-       VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, now())
-       ON CONFLICT (user_id)
-       DO UPDATE SET
-         answers = COALESCE(user_progress.answers, '{}'::jsonb) || $2::jsonb,
-         confusing = $3::jsonb,
-         settings = $4::jsonb,
-         updated_at = now()`,
-      [
-        req.user.id,
-        JSON.stringify(answers || {}),
-        JSON.stringify(confusing || []),
-        JSON.stringify(settings || {})
-      ]
-    );
+    // Sync progress. Fields absent from the body are left untouched:
+    // answers and flashReviews are union-merged per qid (idempotent),
+    // settings is shallow-merged, confusing is replaced only when sent.
+    // times_wrong is set from the stored records of each qid that gained new
+    // records, so re-syncing the same payload never double counts. A qid with
+    // 0 wrong records never creates or erases a mistakes row.
+    const row = await lockProgress(run, req.user.id);
+    const sets = [];
+    const params = [req.user.id];
+    const addSet = (col, value) => {
+      params.push(JSON.stringify(value));
+      sets.push(`${col} = $${params.length}::jsonb`);
+    };
 
-    // Sync mistakes if any wrong answers exist
-    if (answers && typeof answers === 'object') {
-      for (const [qid, records] of Object.entries(answers)) {
-        if (Array.isArray(records)) {
-          const wrongCount = records.filter(r => r && r.correct === false).length;
-          if (wrongCount > 0) {
-            await query(
-              `INSERT INTO mistakes (user_id, question_id, times_wrong, last_seen)
-               VALUES ($1, $2, $3, now())
-               ON CONFLICT (user_id, question_id)
-               DO UPDATE SET times_wrong = mistakes.times_wrong + $3, last_seen = now()`,
-              [req.user.id, qid, wrongCount]
-            );
-          }
-        }
-      }
+    let changedAnswers = {};
+    if (isPlainObject(answers)) {
+      const r = mergeByQid(row.answers, answers, mergeAnswerRecords);
+      changedAnswers = r.changed;
+      if (r.added > 0) addSet('answers', r.next);
     }
+    if (isPlainObject(flashReviews)) {
+      const r = mergeByQid(row.flash_reviews, flashReviews, mergeFlashRecords);
+      if (r.added > 0) addSet('flash_reviews', r.next);
+    }
+    if (Array.isArray(confusing)) addSet('confusing', confusing);
+    if (isPlainObject(settings)) addSet('settings', mergeSettings(row.settings, settings));
+
+    if (sets.length > 0) {
+      await run(
+        `UPDATE user_progress SET ${sets.join(', ')}, updated_at = now() WHERE user_id = $1`,
+        params
+      );
+    }
+    await syncMistakes(run, req.user.id, changedAnswers);
 
     // Sync attempts
     if (Array.isArray(attempts) && attempts.length > 0) {
@@ -336,14 +493,14 @@ router.post('/sync', requireAuth, async (req, res) => {
         const domainJson = JSON.stringify(a.domainStats ?? a.domain_scores ?? {});
 
         if (a.id && uuidRegex.test(a.id)) {
-          await query(
+          await run(
             `INSERT INTO exam_attempts (id, user_id, score, total, answers, domain_scores, started_at, finished_at)
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
              ON CONFLICT (id) DO NOTHING`,
             [a.id, req.user.id, score, total, answersJson, domainJson, startIso, finishIso]
           );
         } else {
-          await query(
+          await run(
             `INSERT INTO exam_attempts (user_id, score, total, answers, domain_scores, started_at, finished_at)
              VALUES ($1, $2, $3, $4, $5, $6, $7)`,
             [req.user.id, score, total, answersJson, domainJson, startIso, finishIso]
@@ -351,16 +508,17 @@ router.post('/sync', requireAuth, async (req, res) => {
         }
       }
     }
+    });
 
     res.json({ ok: true });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to sync data into database' });
   }
-});
+}));
 
 // DELETE /api/user/reset - reset all study data for current user in PostgreSQL
-router.delete('/reset', requireAuth, async (req, res) => {
+router.delete('/reset', requireAuth, asyncHandler(async (req, res) => {
   try {
     await Promise.all([
       query('DELETE FROM exam_attempts WHERE user_id = $1', [req.user.id]),
@@ -373,12 +531,12 @@ router.delete('/reset', requireAuth, async (req, res) => {
     console.error(err);
     res.status(500).json({ error: 'Failed to reset database data' });
   }
-});
+}));
 
 // Admin / Developer Endpoints
 
 // GET /api/user/admin/overview - comprehensive platform & student performance metrics
-router.get('/admin/overview', requireAdmin, async (req, res) => {
+router.get('/admin/overview', requireAdmin, asyncHandler(async (req, res) => {
   try {
     const [countsRes, recentRes, mistakesRes, domainsRes] = await Promise.all([
       query(`
@@ -466,10 +624,10 @@ router.get('/admin/overview', requireAdmin, async (req, res) => {
     console.error('Failed to get admin overview:', err);
     res.status(500).json({ error: 'Failed to load monitoring dashboard data.' });
   }
-});
+}));
 
 // GET /api/user/admin/users - list registered users with activity stats
-router.get('/admin/users', requireAdmin, async (req, res) => {
+router.get('/admin/users', requireAdmin, asyncHandler(async (req, res) => {
   try {
     const result = await query(`
       SELECT
@@ -498,10 +656,10 @@ router.get('/admin/users', requireAdmin, async (req, res) => {
     console.error('Failed to get admin users:', err);
     res.status(500).json({ error: 'Failed to load users directory.' });
   }
-});
+}));
 
 // GET /api/user/admin/users/:id - get detailed user profile & activity
-router.get('/admin/users/:id', requireAdmin, async (req, res) => {
+router.get('/admin/users/:id', requireAdmin, asyncHandler(async (req, res) => {
   try {
     const userRes = await query(
       'SELECT id, username, email, role, created_at, updated_at FROM users WHERE id = $1',
@@ -550,10 +708,10 @@ router.get('/admin/users/:id', requireAdmin, async (req, res) => {
     console.error('Failed to get user details:', err);
     res.status(500).json({ error: 'Failed to load student details.' });
   }
-});
+}));
 
 // PATCH /api/user/admin/users/:id/role - promote or demote user
-router.patch('/admin/users/:id/role', requireAdmin, async (req, res) => {
+router.patch('/admin/users/:id/role', requireAdmin, asyncHandler(async (req, res) => {
   const { role } = req.body;
   if (!['user', 'admin'].includes(role)) {
     return res.status(400).json({ error: 'Role must be "user" or "admin".' });
@@ -578,10 +736,10 @@ router.patch('/admin/users/:id/role', requireAdmin, async (req, res) => {
     console.error('Failed to update user role:', err);
     res.status(500).json({ error: 'Failed to update user role.' });
   }
-});
+}));
 
 // POST /api/user/admin/users/:id/reset - reset student test and progress data
-router.post('/admin/users/:id/reset', requireAdmin, async (req, res) => {
+router.post('/admin/users/:id/reset', requireAdmin, asyncHandler(async (req, res) => {
   try {
     const userCheck = await query('SELECT id FROM users WHERE id = $1', [req.params.id]);
     if (userCheck.rows.length === 0) {
@@ -600,10 +758,10 @@ router.post('/admin/users/:id/reset', requireAdmin, async (req, res) => {
     console.error('Failed to reset user data:', err);
     res.status(500).json({ error: 'Failed to reset student data.' });
   }
-});
+}));
 
 // DELETE /api/user/admin/users/:id - delete a user account and associated data
-router.delete('/admin/users/:id', requireAdmin, async (req, res) => {
+router.delete('/admin/users/:id', requireAdmin, asyncHandler(async (req, res) => {
   if (req.user.id === req.params.id) {
     return res.status(400).json({ error: 'You cannot delete your own account from the user directory.' });
   }
@@ -619,10 +777,10 @@ router.delete('/admin/users/:id', requireAdmin, async (req, res) => {
     console.error('Failed to delete user:', err);
     res.status(500).json({ error: 'Failed to delete user.' });
   }
-});
+}));
 
 // GET /api/user/admin/attempts/:id - full attempt details for session review
-router.get('/admin/attempts/:id', requireAdmin, async (req, res) => {
+router.get('/admin/attempts/:id', requireAdmin, asyncHandler(async (req, res) => {
   try {
     const result = await query(`
       SELECT a.id, a.user_id, u.username, u.email, a.score, a.total, a.passed,
@@ -641,10 +799,10 @@ router.get('/admin/attempts/:id', requireAdmin, async (req, res) => {
     console.error('Failed to get attempt review:', err);
     res.status(500).json({ error: 'Failed to load attempt details' });
   }
-});
+}));
 
 // Keep backward-compatible GET /api/user/admin/stats
-router.get('/admin/stats', requireAdmin, async (req, res) => {
+router.get('/admin/stats', requireAdmin, asyncHandler(async (req, res) => {
   const [users, attempts] = await Promise.all([
     query('SELECT COUNT(*) as total FROM users', []),
     query('SELECT COUNT(*) as total, AVG(score::float/total) as avg_score FROM exam_attempts WHERE user_id IS NOT NULL', [])
@@ -654,6 +812,6 @@ router.get('/admin/stats', requireAdmin, async (req, res) => {
     total_attempts: attempts.rows[0].total,
     avg_score: parseFloat(attempts.rows[0].avg_score || 0).toFixed(2)
   });
-});
+}));
 
 export default router;

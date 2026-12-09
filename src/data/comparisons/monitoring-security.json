@@ -1,0 +1,535 @@
+[
+  {
+    "id": "cloudtrail-cloudwatch-config",
+    "title": "CloudTrail vs CloudWatch vs Config",
+    "summary": "Three monitoring services that look alike in answer choices. Each one answers a different question about your account.",
+    "services": [
+      {
+        "name": "AWS CloudTrail",
+        "role": "Who did what, and when",
+        "tagline": "Records API calls made by users, roles, and AWS services as events.",
+        "keywords": [
+          "API calls",
+          "who made the change",
+          "user activity",
+          "audit trail"
+        ],
+        "useWhen": [
+          "Find which IAM user terminated an instance",
+          "Audit actions from the console, CLI, and SDKs",
+          "Keep account activity history in S3"
+        ]
+      },
+      {
+        "name": "Amazon CloudWatch",
+        "role": "How healthy and busy it is",
+        "tagline": "Collects metrics and logs, shows dashboards, and fires alarms on thresholds.",
+        "keywords": [
+          "CPU utilization",
+          "alarm",
+          "metrics",
+          "dashboard",
+          "logs"
+        ],
+        "useWhen": [
+          "Alert when CPU stays above 80%",
+          "Watch performance in real time",
+          "Collect and search application logs"
+        ]
+      },
+      {
+        "name": "AWS Config",
+        "role": "What it looks like, and is it allowed",
+        "tagline": "Records resource configurations over time and checks them against rules.",
+        "keywords": [
+          "configuration history",
+          "compliance",
+          "Config rules",
+          "resource changes"
+        ],
+        "useWhen": [
+          "See how a security group looked last week",
+          "Flag resources that break a rule",
+          "Track relationships between resources"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Records",
+        "values": {
+          "AWS CloudTrail": "API calls as events",
+          "Amazon CloudWatch": "Metrics, logs, and alarms",
+          "AWS Config": "Resource configurations and changes"
+        }
+      },
+      {
+        "label": "Answers the question",
+        "values": {
+          "AWS CloudTrail": "Who did this, when, from where?",
+          "Amazon CloudWatch": "Is it healthy right now?",
+          "AWS Config": "How was it set up, and is it compliant?"
+        }
+      },
+      {
+        "label": "Built-in history",
+        "values": {
+          "AWS CloudTrail": "90 days of management events, on by default",
+          "Amazon CloudWatch": "Keeps the metrics and logs you send",
+          "AWS Config": "History delivered to an S3 bucket you choose"
+        }
+      },
+      {
+        "label": "Acts automatically",
+        "values": {
+          "AWS CloudTrail": "No, it records (EventBridge can react)",
+          "Amazon CloudWatch": "Yes, alarms notify or trigger actions",
+          "AWS Config": "Flags noncompliant resources"
+        }
+      },
+      {
+        "label": "Pricing",
+        "values": {
+          "AWS CloudTrail": "Event history free; first trail copy free",
+          "Amazon CloudWatch": "Pay for the metrics, logs, alarms you use",
+          "AWS Config": "Per configuration item and rule evaluation"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "A production EC2 instance was terminated last night. The team must find out which IAM user did it.",
+        "answer": "AWS CloudTrail",
+        "why": "Terminating an instance is an API call, and CloudTrail records every API call with the identity that made it."
+      },
+      {
+        "prompt": "Operations wants an email when an instance's CPU stays above 80% for 10 minutes.",
+        "answer": "Amazon CloudWatch",
+        "why": "CPU is a metric, and a CloudWatch alarm watches a metric against a threshold and sends a notification."
+      },
+      {
+        "prompt": "Security needs to know how a security group was configured two weeks ago.",
+        "answer": "AWS Config",
+        "why": "Config keeps the configuration history of a resource, so you can see its exact settings at a past point in time."
+      },
+      {
+        "prompt": "The company must flag any S3 bucket that allows public read access.",
+        "answer": "AWS Config",
+        "why": "Config rules evaluate resource settings and mark the ones that break the rule as noncompliant."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "CloudWatch shows who stopped an instance.",
+        "fact": "CloudWatch shows that CPU dropped. The record of who called StopInstances is in CloudTrail."
+      },
+      {
+        "myth": "CloudTrail shows whether resources are compliant.",
+        "fact": "CloudTrail records actions. Configuration history and compliance checks are AWS Config."
+      },
+      {
+        "myth": "AWS Config monitors performance.",
+        "fact": "Config tracks settings, not load. Performance and utilization are CloudWatch metrics."
+      }
+    ],
+    "tips": [
+      "Memory hook: CloudTrail = who did it, CloudWatch = how is it doing, Config = how is it set up.",
+      "\"Select TWO\" for API calls plus resource changes is usually CloudTrail and Config."
+    ],
+    "relatedQuestionIds": [
+      "d2-0195",
+      "d2-0046",
+      "d2-0140",
+      "d2-0316",
+      "d2-0177",
+      "d2-0128",
+      "d2-0280"
+    ],
+    "sources": [
+      {
+        "title": "What Is AWS CloudTrail? (CloudTrail User Guide)",
+        "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html"
+      },
+      {
+        "title": "What is Amazon CloudWatch? (CloudWatch User Guide)",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+      },
+      {
+        "title": "What Is AWS Config? (Config Developer Guide)",
+        "url": "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html"
+      },
+      {
+        "title": "AWS Config Pricing",
+        "url": "https://aws.amazon.com/config/pricing/"
+      }
+    ],
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "security-groups-network-acls",
+    "title": "Security Groups vs Network ACLs",
+    "summary": "Two VPC firewalls that look alike in answer choices. Security groups guard instances. Network ACLs guard subnets.",
+    "services": [
+      {
+        "name": "Security Groups",
+        "role": "Instance firewall, allow rules only",
+        "tagline": "Stateful virtual firewall on an instance (network interface) with allow rules only.",
+        "keywords": [
+          "instance level",
+          "stateful",
+          "allow rules",
+          "inbound rules"
+        ],
+        "useWhen": [
+          "Control traffic in and out of EC2 instances",
+          "Let response traffic back in with no extra rule",
+          "Allow a web tier to reach a database tier"
+        ]
+      },
+      {
+        "name": "Network ACLs",
+        "role": "Subnet firewall, allow and deny rules",
+        "tagline": "Stateless filter on a subnet that supports both allow and deny rules.",
+        "keywords": [
+          "subnet level",
+          "stateless",
+          "deny rule",
+          "block IP address"
+        ],
+        "useWhen": [
+          "Explicitly deny traffic from one IP range",
+          "Apply one coarse control to every instance in a subnet",
+          "Add a second layer on top of security groups"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Level",
+        "values": {
+          "Security Groups": "Instance (network interface)",
+          "Network ACLs": "Subnet"
+        }
+      },
+      {
+        "label": "Stateful or stateless",
+        "values": {
+          "Security Groups": "Stateful: responses are allowed automatically",
+          "Network ACLs": "Stateless: responses need an explicit rule"
+        }
+      },
+      {
+        "label": "Rule types",
+        "values": {
+          "Security Groups": "Allow rules only",
+          "Network ACLs": "Allow and deny rules"
+        }
+      },
+      {
+        "label": "Rule evaluation",
+        "values": {
+          "Security Groups": "All rules are checked together",
+          "Network ACLs": "In number order; first match wins"
+        }
+      },
+      {
+        "label": "Default behaviour",
+        "values": {
+          "Security Groups": "Default group: inbound from itself, all outbound",
+          "Network ACLs": "Default ACL allows all inbound and outbound"
+        }
+      },
+      {
+        "label": "Pricing",
+        "values": {
+          "Security Groups": "No extra charge",
+          "Network ACLs": "No extra charge"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "A web server must accept HTTPS and its replies must go out with no extra outbound rule.",
+        "answer": "Security Groups",
+        "why": "A security group is stateful, so response traffic for allowed requests is allowed automatically."
+      },
+      {
+        "prompt": "The team must block one malicious IP range from reaching every instance in a subnet.",
+        "answer": "Network ACLs",
+        "why": "A network ACL supports explicit deny rules at the subnet level, and a security group cannot deny."
+      },
+      {
+        "prompt": "A database tier must accept traffic only from the web tier instances.",
+        "answer": "Security Groups",
+        "why": "A security group rule can use another security group as its source, which suits tier-to-tier access."
+      },
+      {
+        "prompt": "An auditor wants a stateless, subnet-level control in addition to the instance firewalls.",
+        "answer": "Network ACLs",
+        "why": "A network ACL is stateless and applies to the whole subnet, adding a layer on top of security groups."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "A security group can deny one IP address.",
+        "fact": "Security groups have allow rules only. An explicit deny is done with a network ACL."
+      },
+      {
+        "myth": "A network ACL is stateful, so replies pass automatically.",
+        "fact": "Network ACLs are stateless. Return traffic needs its own explicit rule."
+      },
+      {
+        "myth": "A network ACL attaches to an instance.",
+        "fact": "It attaches to a subnet. A subnet has one network ACL at a time."
+      }
+    ],
+    "tips": [
+      "Memory hook: \"instance, stateful, allow only\" = security group. \"Subnet, stateless, deny\" = network ACL.",
+      "AWS treats the security group as the main control and the network ACL as a secondary guard rail."
+    ],
+    "relatedQuestionIds": [
+      "d2-0030",
+      "d2-0295",
+      "d3-0072"
+    ],
+    "sources": [
+      {
+        "title": "Infrastructure security in Amazon VPC: Compare security groups and network ACLs",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html"
+      },
+      {
+        "title": "Control traffic to your AWS resources using security groups",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html"
+      },
+      {
+        "title": "Default security groups for your VPCs",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/default-security-group.html"
+      },
+      {
+        "title": "Control subnet traffic with network access control lists",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+      },
+      {
+        "title": "Default network ACL for a VPC",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/default-network-acl.html"
+      }
+    ],
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "shield-waf-guardduty-inspector",
+    "title": "Shield vs WAF vs GuardDuty vs Inspector",
+    "summary": "Four security services with four different jobs: stop DDoS, filter web requests, detect threats, and scan for vulnerabilities.",
+    "services": [
+      {
+        "name": "AWS Shield",
+        "role": "DDoS protection",
+        "tagline": "Protects against DDoS attacks. Standard is automatic and free. Advanced is a paid subscription.",
+        "keywords": [
+          "DDoS",
+          "Shield Response Team",
+          "cost protection"
+        ],
+        "useWhen": [
+          "The question mentions a DDoS attack",
+          "Need Shield Response Team access (Shield Advanced)",
+          "Need basic DDoS protection at no extra cost"
+        ]
+      },
+      {
+        "name": "AWS WAF",
+        "role": "Filters web requests",
+        "tagline": "Web application firewall that filters HTTP(S) requests using rules you define.",
+        "keywords": [
+          "SQL injection",
+          "cross-site scripting",
+          "web ACL",
+          "block IP addresses"
+        ],
+        "useWhen": [
+          "Block SQL injection or cross-site scripting",
+          "Allow or block by IP address or request content",
+          "App sits behind CloudFront, ALB, or API Gateway"
+        ]
+      },
+      {
+        "name": "Amazon GuardDuty",
+        "role": "Detects threats and odd activity",
+        "tagline": "Threat detection that analyzes logs and account data to find suspicious activity.",
+        "keywords": [
+          "malicious IP",
+          "threat detection",
+          "compromised credentials",
+          "unusual API calls"
+        ],
+        "useWhen": [
+          "Alert when an instance contacts a malicious IP",
+          "Detect stolen AWS credentials",
+          "Detect cryptomining or malware activity"
+        ]
+      },
+      {
+        "name": "Amazon Inspector",
+        "role": "Scans for vulnerabilities",
+        "tagline": "Scans workloads automatically for software vulnerabilities and unintended network exposure.",
+        "keywords": [
+          "vulnerabilities",
+          "CVE",
+          "scan EC2",
+          "network exposure"
+        ],
+        "useWhen": [
+          "List EC2 instances with vulnerable packages (CVE)",
+          "Scan container images in Amazon ECR",
+          "Scan Lambda functions for software flaws"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Main focus",
+        "values": {
+          "AWS Shield": "DDoS attacks",
+          "AWS WAF": "Web requests to your app (layer 7)",
+          "Amazon GuardDuty": "Threats and suspicious activity",
+          "Amazon Inspector": "Software vulnerabilities and exposure"
+        }
+      },
+      {
+        "label": "Works on",
+        "values": {
+          "AWS Shield": "Route 53, CloudFront, Global Accelerator",
+          "AWS WAF": "CloudFront, ALB, API Gateway REST API",
+          "Amazon GuardDuty": "CloudTrail events, VPC flow logs, DNS logs",
+          "Amazon Inspector": "EC2, ECR images, Lambda functions"
+        }
+      },
+      {
+        "label": "What it does",
+        "values": {
+          "AWS Shield": "Detects and mitigates attacks",
+          "AWS WAF": "Allows or blocks requests by rule",
+          "Amazon GuardDuty": "Produces findings about threats",
+          "Amazon Inspector": "Produces findings with fix advice"
+        }
+      },
+      {
+        "label": "Cost model",
+        "values": {
+          "AWS Shield": "Standard free; Advanced paid subscription",
+          "AWS WAF": "Pay as you use, by requests inspected",
+          "Amazon GuardDuty": "Pay by data analyzed; 30-day free trial",
+          "Amazon Inspector": "Pay per resource scanned"
+        }
+      },
+      {
+        "label": "Typical keyword",
+        "values": {
+          "AWS Shield": "DDoS",
+          "AWS WAF": "SQL injection, web ACL",
+          "Amazon GuardDuty": "Malicious IP, threat detection",
+          "Amazon Inspector": "Vulnerabilities, CVE"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "A company wants protection against DDoS attacks at no extra cost on all its AWS resources.",
+        "answer": "AWS Shield",
+        "why": "Shield Standard is on automatically for every customer and adds no charge."
+      },
+      {
+        "prompt": "A web application behind CloudFront must block requests that contain SQL injection patterns.",
+        "answer": "AWS WAF",
+        "why": "AWS WAF filters HTTP(S) requests with rules, such as patterns that match SQL injection."
+      },
+      {
+        "prompt": "Security wants an alert when an EC2 instance communicates with a known malicious IP address.",
+        "answer": "Amazon GuardDuty",
+        "why": "GuardDuty analyzes logs such as VPC flow logs and DNS logs to find suspicious activity and raises findings."
+      },
+      {
+        "prompt": "The team needs a list of EC2 instances that have software packages with known CVEs.",
+        "answer": "Amazon Inspector",
+        "why": "Amazon Inspector scans workloads automatically and reports software vulnerabilities with remediation advice."
+      },
+      {
+        "prompt": "A company wants the Shield Response Team and cost protection during DDoS attacks.",
+        "answer": "AWS Shield",
+        "why": "Both are Shield Advanced features, and the team also needs Business or Enterprise Support."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "AWS WAF protects against all DDoS attacks.",
+        "fact": "WAF filters web requests by rules. DDoS protection is AWS Shield, and WAF can add layer 7 help."
+      },
+      {
+        "myth": "GuardDuty scans instances for vulnerable software.",
+        "fact": "GuardDuty detects threats and suspicious activity. Vulnerability scanning is Amazon Inspector."
+      },
+      {
+        "myth": "Inspector detects connections to malicious IPs.",
+        "fact": "That is threat detection, which is GuardDuty. Inspector finds software vulnerabilities and network exposure."
+      },
+      {
+        "myth": "You need Shield Advanced to get any DDoS protection.",
+        "fact": "Shield Standard is automatic and free for all AWS customers."
+      }
+    ],
+    "tips": [
+      "Memory hook: DDoS = Shield, SQL injection or XSS = WAF, threats = GuardDuty, CVE = Inspector.",
+      "24/7 AWS experts or cost protection for DDoS spikes points to Shield Advanced.",
+      "Shield Response Team access also needs Business Support or Enterprise Support."
+    ],
+    "relatedQuestionIds": [
+      "d2-0230",
+      "d2-0305",
+      "d2-0331",
+      "d2-0035",
+      "d2-0146",
+      "d2-0154",
+      "d2-0179",
+      "d2-0242"
+    ],
+    "sources": [
+      {
+        "title": "How AWS Shield and Shield Advanced work",
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-overview.html"
+      },
+      {
+        "title": "AWS Shield Standard overview",
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-standard-summary.html"
+      },
+      {
+        "title": "AWS Shield Advanced capabilities and options",
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-capabilities.html"
+      },
+      {
+        "title": "AWS WAF Developer Guide",
+        "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html"
+      },
+      {
+        "title": "AWS WAF Pricing",
+        "url": "https://aws.amazon.com/waf/pricing/"
+      },
+      {
+        "title": "What is Amazon GuardDuty?",
+        "url": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html"
+      },
+      {
+        "title": "Amazon GuardDuty Pricing",
+        "url": "https://aws.amazon.com/guardduty/pricing/"
+      },
+      {
+        "title": "What is Amazon Inspector?",
+        "url": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html"
+      },
+      {
+        "title": "Amazon Inspector Pricing",
+        "url": "https://aws.amazon.com/inspector/pricing/"
+      }
+    ],
+    "verifiedAt": "2026-12-08"
+  }
+]

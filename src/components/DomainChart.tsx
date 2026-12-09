@@ -7,13 +7,6 @@ export interface BarDatum {
   detail?: string
 }
 
-const COLORS: Record<number, string> = {
-  1: '#0d9488',
-  2: '#16a34a',
-  3: '#9333ea',
-  4: '#cb5521',
-}
-
 export function DomainChart({ data }: { data: BarDatum[] }) {
   const { t } = useT()
   return (
@@ -22,10 +15,10 @@ export function DomainChart({ data }: { data: BarDatum[] }) {
         const label = t(`domain.${d.domain}` as DictKey)
         const pct = d.pct ?? 0
         return (
-          <li key={d.domain}>
+          <li key={d.domain} className={`dom-${d.domain}`}>
             <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
-              <span className="font-semibold text-[var(--color-forest-ink)]">{label}</span>
-              <span className="text-[var(--color-forest-ink)]/70 text-xs font-mono font-semibold tabular-nums">
+              <span className="flex min-w-0 items-center gap-2 font-semibold text-[var(--color-forest-ink)]"><span className="dom-tile dom-tile-sm" aria-hidden="true">D{d.domain}</span>{label}</span>
+              <span className="text-[var(--muted)] text-sm font-mono font-semibold tabular-nums">
                 {d.pct === null ? 'N/A' : `${d.pct}%`}
                 {d.detail ? ` · ${d.detail}` : ''}
               </span>
@@ -36,12 +29,9 @@ export function DomainChart({ data }: { data: BarDatum[] }) {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={pct}
-              className="h-2.5 overflow-hidden rounded-full bg-[var(--surface-2)] border border-[var(--color-pencil-gray)]/50"
+              className="dom-bar"
             >
-              <div
-                className="grow-x h-full rounded-full transition-all duration-500"
-                style={{ width: `${pct}%`, background: COLORS[d.domain] }}
-              />
+              <span style={{ width: `${pct}%` }} />
             </div>
           </li>
         )

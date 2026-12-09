@@ -1,5 +1,5 @@
 ﻿import { Navigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 
 /** Redirects to / if user is not logged in */
 export function RequireAuth({ children }: { children: React.ReactNode }) {

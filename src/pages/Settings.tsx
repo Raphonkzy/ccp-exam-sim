@@ -1,16 +1,20 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { useApp } from '../context/AppContext'
-import { useAuth } from '../context/AuthContext'
+import { Link, useLocation } from 'react-router-dom'
+import { useApp } from '../context/useApp'
+import { useAuth } from '../context/useAuth'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { PALETTES, getPalette, type Palette } from '../lib/palettes'
+import { GoalEditor } from '../components/DailyGoalCard'
+import { useT } from '../i18n'
 
-type SettingsTab = 'palette' | 'progress' | 'danger'
+type SettingsTab = 'palette' | 'study' | 'progress' | 'danger'
 
 export default function Settings() {
   const { user } = useAuth()
+  const { t } = useT()
   const { data, resetData, setSettings } = useApp()
-  const [activeTab, setActiveTab] = useState<SettingsTab>('palette')
+  const location = useLocation()
+  const [activeTab, setActiveTab] = useState<SettingsTab>(() => (location.state as { tab?: SettingsTab } | null)?.tab ?? 'palette')
   const [themeFilter, setThemeFilter] = useState<'all' | 'light' | 'dark'>('all')
   const [confirmReset, setConfirmReset] = useState(false)
   const [resetDone, setResetDone] = useState(false)
@@ -43,45 +47,45 @@ export default function Settings() {
   return (
     <div className="grid gap-8 max-w-5xl mx-auto pb-14">
       {/* Page Header */}
-      <div className="fade-up flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 text-xs font-mono font-semibold text-[var(--color-forest-ink)] mb-2 shadow-2xs">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 text-xs font-mono font-semibold text-[var(--color-forest-ink)] mb-2">
             <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
             Study Preferences
           </div>
           <h1 className="h1 text-[var(--color-forest-ink)]">Settings &amp; Appearance</h1>
-          <p className="text-sm text-[var(--color-forest-ink)]/75 mt-1 max-w-2xl">
+          <p className="text-sm text-[var(--text-secondary)] mt-1 max-w-2xl">
             Customize color palettes with synchronized box glows, review your study records, and manage account data.
           </p>
         </div>
 
         {/* Current Active Theme Summary */}
-        <div className="card !p-3 flex items-center gap-3 bg-[var(--surface)] border-[var(--border)] shadow-xs shrink-0">
+        <div className="card !p-3 flex items-center gap-3 bg-[var(--surface)] border-[var(--border)] shrink-0">
           <div className="flex -space-x-1">
             <span
-              className="h-5 w-5 rounded-full border border-black/15 shadow-2xs"
+              className="h-5 w-5 rounded-full border border-black/15"
               style={{ backgroundColor: activePalette.swatches.bg }}
               title="Background"
             />
             <span
-              className="h-5 w-5 rounded-full border border-black/15 shadow-2xs"
+              className="h-5 w-5 rounded-full border border-black/15"
               style={{ backgroundColor: activePalette.swatches.surface }}
               title="Surface"
             />
             <span
-              className="h-5 w-5 rounded-full border border-black/15 shadow-2xs"
+              className="h-5 w-5 rounded-full border border-black/15"
               style={{ backgroundColor: activePalette.swatches.accent }}
               title="Accent"
             />
             <span
-              className="h-5 w-5 rounded-full border border-black/15 shadow-2xs"
+              className="h-5 w-5 rounded-full border border-black/15"
               style={{ backgroundColor: activePalette.swatches.text }}
               title="Ink"
             />
           </div>
           <div className="text-xs">
             <div className="font-bold text-[var(--color-forest-ink)] leading-tight">{activePalette.name}</div>
-            <div className="text-[11px] text-[var(--color-forest-ink)]/65 font-mono">
+            <div className="text-xs text-[var(--muted)] font-mono">
               {activePalette.tag} · {activePalette.isDark ? 'Dark mode' : 'Light mode'}
             </div>
           </div>
@@ -97,13 +101,25 @@ export default function Settings() {
             className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold transition-all border-b-2 -mb-[1px] ${
               activeTab === 'palette'
                 ? 'border-[var(--color-forest-ink)] text-[var(--color-forest-ink)]'
-                : 'border-transparent text-[var(--color-forest-ink)]/60 hover:text-[var(--color-forest-ink)]'
+                : 'border-transparent text-[var(--muted)] hover:text-[var(--color-forest-ink)]'
             }`}
           >
             <span>Color Themes</span>
-            <span className="rounded-full bg-[var(--surface-2)] border border-[var(--border)] px-1.5 py-0.2 text-[10px] font-mono">
+            <span className="rounded-full bg-[var(--surface-2)] border border-[var(--border)] px-1.5 py-0.2 text-xs font-mono">
               12
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('study')}
+            className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold transition-all border-b-2 -mb-[1px] ${
+              activeTab === 'study'
+                ? 'border-[var(--color-forest-ink)] text-[var(--color-forest-ink)]'
+                : 'border-transparent text-[var(--muted)] hover:text-[var(--color-forest-ink)]'
+            }`}
+          >
+            <span>{t('settings.tabStudy')}</span>
           </button>
 
           <button
@@ -112,7 +128,7 @@ export default function Settings() {
             className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold transition-all border-b-2 -mb-[1px] ${
               activeTab === 'progress'
                 ? 'border-[var(--color-forest-ink)] text-[var(--color-forest-ink)]'
-                : 'border-transparent text-[var(--color-forest-ink)]/60 hover:text-[var(--color-forest-ink)]'
+                : 'border-transparent text-[var(--muted)] hover:text-[var(--color-forest-ink)]'
             }`}
           >
             <span>Study Progress</span>
@@ -124,7 +140,7 @@ export default function Settings() {
             className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold transition-all border-b-2 -mb-[1px] ${
               activeTab === 'danger'
                 ? 'border-rose-600 text-rose-700 dark:text-rose-400'
-                : 'border-transparent text-[var(--color-forest-ink)]/60 hover:text-rose-600'
+                : 'border-transparent text-[var(--muted)] hover:text-rose-600'
             }`}
           >
             <span>Danger Zone</span>
@@ -137,7 +153,7 @@ export default function Settings() {
         <div
           role="status"
           aria-live="polite"
-          className="fade-up rounded-lg border border-[var(--border-strong)] bg-[var(--surface-highlight)] px-4 py-2.5 text-xs font-semibold text-[var(--color-forest-ink)] flex items-center justify-between shadow-xs"
+          className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface-highlight)] px-4 py-2.5 text-xs font-semibold text-[var(--color-forest-ink)] flex items-center justify-between"
         >
           <div className="flex items-center gap-2">
             <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -147,20 +163,20 @@ export default function Settings() {
               Applied <strong>{justApplied}</strong>. Palette and matching box glows are updated and saved.
             </span>
           </div>
-          <span className="font-mono text-[10px] uppercase opacity-75">Saved to browser</span>
+          <span className="text-sm text-[var(--muted)]">Saved to browser</span>
         </div>
       )}
 
       {/* TAB 1: Color Themes */}
       {activeTab === 'palette' && (
-        <div className="space-y-8 fade-up">
+        <div className="space-y-8">
           {/* Subheader & Filters */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4">
             <div>
               <h2 className="text-sm font-bold text-[var(--color-forest-ink)]">
                 Choose Color Palette Template
               </h2>
-              <p className="text-xs text-[var(--color-forest-ink)]/70 mt-0.5">
+              <p className="text-xs text-[var(--muted)] mt-0.5">
                 Every template synchronizes background, surface cards, text contrast, and box glows.
               </p>
             </div>
@@ -172,8 +188,8 @@ export default function Settings() {
                   onClick={() => setThemeFilter('all')}
                   className={`rounded px-2.5 py-1 text-xs font-semibold transition-all ${
                     themeFilter === 'all'
-                      ? 'bg-[var(--surface)] text-[var(--color-forest-ink)] shadow-2xs font-bold'
-                      : 'text-[var(--color-forest-ink)]/70 hover:text-[var(--color-forest-ink)]'
+                      ? 'bg-[var(--surface)] text-[var(--color-forest-ink)] font-bold'
+                      : 'text-[var(--muted)] hover:text-[var(--color-forest-ink)]'
                   }`}
                 >
                   All ({PALETTES.length})
@@ -183,8 +199,8 @@ export default function Settings() {
                   onClick={() => setThemeFilter('light')}
                   className={`rounded px-2.5 py-1 text-xs font-semibold transition-all ${
                     themeFilter === 'light'
-                      ? 'bg-[var(--surface)] text-[var(--color-forest-ink)] shadow-2xs font-bold'
-                      : 'text-[var(--color-forest-ink)]/70 hover:text-[var(--color-forest-ink)]'
+                      ? 'bg-[var(--surface)] text-[var(--color-forest-ink)] font-bold'
+                      : 'text-[var(--muted)] hover:text-[var(--color-forest-ink)]'
                   }`}
                 >
                   Light ({lightCount})
@@ -194,8 +210,8 @@ export default function Settings() {
                   onClick={() => setThemeFilter('dark')}
                   className={`rounded px-2.5 py-1 text-xs font-semibold transition-all ${
                     themeFilter === 'dark'
-                      ? 'bg-[var(--surface)] text-[var(--color-forest-ink)] shadow-2xs font-bold'
-                      : 'text-[var(--color-forest-ink)]/70 hover:text-[var(--color-forest-ink)]'
+                      ? 'bg-[var(--surface)] text-[var(--color-forest-ink)] font-bold'
+                      : 'text-[var(--muted)] hover:text-[var(--color-forest-ink)]'
                   }`}
                 >
                   Dark ({darkCount})
@@ -206,7 +222,7 @@ export default function Settings() {
                 <button
                   type="button"
                   onClick={() => handleSelectPalette(PALETTES[0])}
-                  className="btn btn-sm btn-outline text-xs !py-1 !px-2.5 font-semibold"
+                  className="btn btn-sm btn-outline font-semibold"
                   title="Reset to default Oxford Navy & Gilded Amber"
                 >
                   Reset Default
@@ -242,7 +258,7 @@ export default function Settings() {
                 >
                   {/* Active Badge */}
                   {isActive && (
-                    <div className="absolute -top-2.5 right-4 rounded-full bg-[var(--color-forest-ink)] text-[var(--color-cream-paper)] px-2.5 py-0.5 text-[10px] font-bold font-mono tracking-wider uppercase shadow-xs flex items-center gap-1 z-10">
+                    <div className="absolute -top-2.5 right-4 rounded-full bg-[var(--color-forest-ink)] text-[var(--color-cream-paper)] px-2.5 py-0.5 text-xs font-bold font-mono flex items-center gap-1 z-10">
                       <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                       </svg>
@@ -257,54 +273,54 @@ export default function Settings() {
                         <h3 className="text-base font-bold font-display text-[var(--color-forest-ink)] group-hover:text-[var(--primary)] transition-colors">
                           {p.name}
                         </h3>
-                        <span className="inline-block mt-0.5 text-[10px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[var(--surface-2)] text-[var(--color-forest-ink)]/80 border border-[var(--border)]">
+                        <span className="inline-block mt-0.5 text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--surface-2)] text-[var(--text-secondary)] border border-[var(--border)]">
                           {p.tag}
                         </span>
                       </div>
 
-                      <span className="shrink-0 text-[11px] px-2 py-0.5 rounded-full border border-[var(--border)] font-mono text-[var(--color-forest-ink)]/70">
+                      <span className="shrink-0 text-xs px-2 py-0.5 rounded-full border border-[var(--border)] font-mono text-[var(--muted)]">
                         {p.isDark ? 'Dark' : 'Light'}
                       </span>
                     </div>
 
                     {/* Description */}
-                    <p className="text-xs text-[var(--color-forest-ink)]/75 line-clamp-2 mb-3.5 leading-relaxed">
+                    <p className="text-xs text-[var(--text-secondary)] line-clamp-2 mb-3.5 leading-relaxed">
                       {p.description}
                     </p>
 
                     {/* Swatches Visual Bar */}
                     <div className="mb-3.5">
-                      <div className="text-[11px] font-mono font-semibold uppercase text-[var(--color-forest-ink)]/60 mb-1.5">
+                      <div className="text-sm font-semibold text-[var(--muted)] mb-1.5">
                         Palette Swatches
                       </div>
                       <div className="grid grid-cols-4 gap-1.5">
                         <div className="flex flex-col items-center gap-1">
                           <div
-                            className="h-7 w-full rounded-md border border-black/15 shadow-2xs"
+                            className="h-7 w-full rounded-md border border-black/15"
                             style={{ backgroundColor: p.swatches.bg }}
                           />
-                          <span className="text-[10px] font-mono text-[var(--color-forest-ink)]/65">Bg</span>
+                          <span className="text-xs font-mono text-[var(--muted)]">Bg</span>
                         </div>
                         <div className="flex flex-col items-center gap-1">
                           <div
-                            className="h-7 w-full rounded-md border border-black/15 shadow-2xs"
+                            className="h-7 w-full rounded-md border border-black/15"
                             style={{ backgroundColor: p.swatches.surface }}
                           />
-                          <span className="text-[10px] font-mono text-[var(--color-forest-ink)]/65">Card</span>
+                          <span className="text-xs font-mono text-[var(--muted)]">Card</span>
                         </div>
                         <div className="flex flex-col items-center gap-1">
                           <div
-                            className="h-7 w-full rounded-md border border-black/15 shadow-2xs"
+                            className="h-7 w-full rounded-md border border-black/15"
                             style={{ backgroundColor: p.swatches.accent }}
                           />
-                          <span className="text-[10px] font-mono text-[var(--color-forest-ink)]/65">Accent</span>
+                          <span className="text-xs font-mono text-[var(--muted)]">Accent</span>
                         </div>
                         <div className="flex flex-col items-center gap-1">
                           <div
-                            className="h-7 w-full rounded-md border border-black/15 shadow-2xs"
+                            className="h-7 w-full rounded-md border border-black/15"
                             style={{ backgroundColor: p.swatches.text }}
                           />
-                          <span className="text-[10px] font-mono text-[var(--color-forest-ink)]/65">Ink</span>
+                          <span className="text-xs font-mono text-[var(--muted)]">Ink</span>
                         </div>
                       </div>
                     </div>
@@ -321,7 +337,7 @@ export default function Settings() {
                     >
                       <div className="flex items-center justify-between mb-1.5">
                         <span
-                          className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded"
+                          className="text-xs font-mono font-bold px-1.5 py-0.2 rounded"
                           style={{
                             backgroundColor: p.swatches.accent,
                             color: p.vars['--accent-text'] ?? p.swatches.text,
@@ -329,13 +345,13 @@ export default function Settings() {
                         >
                           CLF-C02
                         </span>
-                        <span className="text-[9px] font-mono opacity-65" style={{ color: p.swatches.text }}>
+                        <span className="text-xs font-mono opacity-65" style={{ color: p.swatches.text }}>
                           Q 1 of 65
                         </span>
                       </div>
 
                       <div
-                        className="rounded border p-1.5 mb-1.5 text-[10px] font-medium leading-tight line-clamp-1"
+                        className="rounded border p-1.5 mb-1.5 text-xs font-medium leading-tight line-clamp-1"
                         style={{
                           backgroundColor: p.swatches.surface,
                           borderColor: p.vars['--border'] ?? '#ccc',
@@ -347,7 +363,7 @@ export default function Settings() {
 
                       <div className="flex items-center gap-1.5">
                         <div
-                          className="flex-1 rounded px-2 py-0.5 text-[9px] font-semibold text-center border truncate"
+                          className="flex-1 rounded px-2 py-0.5 text-xs font-semibold text-center border truncate"
                           style={{
                             backgroundColor: p.swatches.accent,
                             borderColor: p.vars['--border-strong'] ?? p.swatches.text,
@@ -357,7 +373,7 @@ export default function Settings() {
                           B. AWS Lambda
                         </div>
                         <div
-                          className="rounded px-2 py-0.5 text-[9px] font-bold text-center border"
+                          className="rounded px-2 py-0.5 text-xs font-bold text-center border"
                           style={{
                             backgroundColor: p.vars['--primary'] ?? p.swatches.text,
                             borderColor: p.vars['--primary'] ?? p.swatches.text,
@@ -372,7 +388,7 @@ export default function Settings() {
 
                   {/* Bottom Action Button */}
                   <div className="mt-3.5 pt-3 border-t border-[var(--border)] flex items-center justify-between">
-                    <span className="text-[11px] font-mono text-[var(--color-forest-ink)]/65">
+                    <span className="text-xs font-mono text-[var(--muted)]">
                       {p.isDark ? 'Dark glow' : 'Warm glow'}
                     </span>
 
@@ -404,14 +420,14 @@ export default function Settings() {
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border)] pb-4 mb-6">
               <div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-forest-ink)]/70 mb-1">
+                <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[var(--muted)] mb-1">
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
                   Live Component Sandbox
                 </div>
                 <h3 id="sandbox-heading" className="h2 text-[var(--color-forest-ink)]">
                   Interactive Preview in &quot;{activePalette.name}&quot;
                 </h3>
-                <p className="text-xs text-[var(--color-forest-ink)]/75 mt-0.5">
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                   Test options, buttons, and matching box glows in your active palette.
                 </p>
               </div>
@@ -426,10 +442,10 @@ export default function Settings() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Question Preview Area (2 cols) */}
               <div className="lg:col-span-2 space-y-4">
-                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs">
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
                   <div className="flex items-center justify-between gap-3 mb-3">
-                    <span className="chip chip-primary !text-[11px]">Domain 3: Technology</span>
-                    <span className="text-xs font-mono text-[var(--color-forest-ink)]/70">Question 42 of 65</span>
+                    <span className="chip chip-primary !text-xs">Domain 3: Technology</span>
+                    <span className="text-xs font-mono text-[var(--muted)]">Question 42 of 65</span>
                   </div>
 
                   <div className="text-base font-bold text-[var(--color-forest-ink)] mb-4 leading-snug">
@@ -464,7 +480,7 @@ export default function Settings() {
                           <span className="letter">{opt.id}</span>
                           <span className="flex-1 text-sm">{opt.text}</span>
                           {isSelected && !demoAnswerSubmitted && (
-                            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-forest-ink)]">
+                            <span className="text-xs font-mono font-bold text-[var(--color-forest-ink)]">
                               Selected
                             </span>
                           )}
@@ -479,7 +495,7 @@ export default function Settings() {
                       <button
                         type="button"
                         onClick={() => setDemoAnswerSubmitted((v) => !v)}
-                        className="btn btn-primary !text-xs !py-1.5 !px-4"
+                        className="btn btn-primary !px-4"
                       >
                         {demoAnswerSubmitted ? 'Reset Question' : 'Check Answer'}
                       </button>
@@ -489,22 +505,22 @@ export default function Settings() {
                           setSelectedDemoOption('B')
                           setDemoAnswerSubmitted(false)
                         }}
-                        className="btn btn-outline !text-xs !py-1.5 !px-3"
+                        className="btn btn-outline !px-3"
                       >
                         Clear Selection
                       </button>
                     </div>
 
-                    <div className="text-xs font-mono text-[var(--color-forest-ink)]/70">
+                    <div className="text-xs font-mono text-[var(--muted)]">
                       Click options to preview selection style
                     </div>
                   </div>
 
                   {/* Feedback Box */}
                   {demoAnswerSubmitted && (
-                    <div className="fade-up mt-4 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-highlight)]/40 p-3.5 text-xs text-[var(--color-forest-ink)] leading-relaxed">
+                    <div className="mt-4 rounded-lg border border-[var(--border-strong)] bg-[var(--surface-highlight)]/40 p-3.5 text-xs text-[var(--color-forest-ink)] leading-relaxed">
                       <div className="font-bold flex items-center gap-1.5 mb-1 text-[var(--color-forest-ink)]">
-                        <span className="chip chip-good !py-0.5 !px-2 !text-[10px]">CORRECT</span>
+                        <span className="chip chip-good !py-0.5 !px-2 !text-xs">CORRECT</span>
                         AWS Lambda runs code without provisioning servers.
                       </div>
                       <p className="opacity-85">
@@ -519,24 +535,24 @@ export default function Settings() {
               <div className="space-y-4">
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
                   <div>
-                    <div className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-forest-ink)]/70 mb-2">
+                    <div className="text-xs font-mono font-bold text-[var(--muted)] mb-2">
                       Button Styles
                     </div>
                     <div className="flex flex-col gap-2">
-                      <button type="button" className="btn btn-primary w-full text-xs">
+                      <button type="button" className="btn btn-primary w-full">
                         Primary Button (.btn-primary)
                       </button>
-                      <button type="button" className="btn btn-accent w-full text-xs">
+                      <button type="button" className="btn btn-accent w-full">
                         Accent Highlighter (.btn-accent)
                       </button>
-                      <button type="button" className="btn btn-outline w-full text-xs">
+                      <button type="button" className="btn btn-outline w-full">
                         Outline Button (.btn-outline)
                       </button>
                     </div>
                   </div>
 
                   <div className="pt-3 border-t border-[var(--border)]">
-                    <div className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-forest-ink)]/70 mb-2">
+                    <div className="text-xs font-mono font-bold text-[var(--muted)] mb-2">
                       Status &amp; Chips
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -548,7 +564,7 @@ export default function Settings() {
                   </div>
 
                   <div className="pt-3 border-t border-[var(--border)]">
-                    <div className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-forest-ink)]/70 mb-2">
+                    <div className="text-xs font-mono font-bold text-[var(--muted)] mb-2">
                       Typography &amp; Glow
                     </div>
                     <div className="space-y-1.5 text-xs text-[var(--color-forest-ink)]">
@@ -565,10 +581,10 @@ export default function Settings() {
                     Ready to practice in this theme?
                   </div>
                   <div className="flex items-center justify-center gap-2 mt-2">
-                    <Link to="/practice" className="btn btn-primary !text-xs !py-1 !px-3 font-semibold no-underline">
+                    <Link to="/practice" className="btn btn-primary !px-3 font-semibold no-underline">
                       Start Practice
                     </Link>
-                    <Link to="/exam" className="btn btn-outline !text-xs !py-1 !px-3 font-semibold no-underline">
+                    <Link to="/exam" className="btn btn-outline !px-3 font-semibold no-underline">
                       Exam Sim
                     </Link>
                   </div>
@@ -579,31 +595,56 @@ export default function Settings() {
         </div>
       )}
 
+      {/* TAB: Study goals */}
+      {activeTab === 'study' && (
+        <div className="space-y-6">
+          <section className="card grid gap-3" aria-labelledby="study-h">
+            <h2 id="study-h" className="h2 text-[var(--color-forest-ink)]">{t('settings.studyTitle')}</h2>
+            <p className="text-xs text-[var(--muted)]">{t('settings.studyHelp')}</p>
+            <GoalEditor goal={data.settings.dailyGoal} onSave={(n) => setSettings({ dailyGoal: n })} />
+          </section>
+
+          <section className="card grid gap-3" aria-labelledby="translation-h">
+            <h2 id="translation-h" className="h2 text-[var(--color-forest-ink)]">{t('settings.translationTitle')}</h2>
+            <label className="flex items-center gap-2 text-sm text-[var(--color-forest-ink)]">
+              <input
+                type="checkbox"
+                checked={data.settings.showIndonesian}
+                onChange={(e) => setSettings({ showIndonesian: e.target.checked })}
+                aria-describedby="translation-help"
+              />
+              {t('settings.translationLabel')}
+            </label>
+            <p id="translation-help" className="text-xs text-[var(--muted)]">{t('settings.translationHelp')}</p>
+          </section>
+        </div>
+      )}
+
       {/* TAB 2: Study Progress */}
       {activeTab === 'progress' && (
-        <div className="space-y-6 fade-up">
+        <div className="space-y-6">
           <section className="card grid gap-4" aria-labelledby="progress-h">
             <h2 id="progress-h" className="h2 text-[var(--color-forest-ink)]">Your Progress Statistics</h2>
-            <p className="text-xs text-[var(--color-forest-ink)]/70">
+            <p className="text-xs text-[var(--muted)]">
               Overview of all recorded practice and exam activity stored on this browser or user account.
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-4 text-center">
                 <div className="text-2xl font-bold font-mono text-[var(--color-forest-ink)]">{data.sessions.length}</div>
-                <div className="text-[11px] font-medium text-[var(--color-forest-ink)]/70 uppercase tracking-wider mt-0.5">Exam Attempts</div>
+                <div className="text-xs font-medium text-[var(--muted)] mt-0.5">Exam Attempts</div>
               </div>
               <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-4 text-center">
                 <div className="text-2xl font-bold font-mono text-[var(--color-forest-ink)]">{data.bookmarks.length}</div>
-                <div className="text-[11px] font-medium text-[var(--color-forest-ink)]/70 uppercase tracking-wider mt-0.5">Bookmarks</div>
+                <div className="text-xs font-medium text-[var(--muted)] mt-0.5">Bookmarks</div>
               </div>
               <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-4 text-center">
                 <div className="text-2xl font-bold font-mono text-[var(--color-forest-ink)]">{Object.keys(data.answers).length}</div>
-                <div className="text-[11px] font-medium text-[var(--color-forest-ink)]/70 uppercase tracking-wider mt-0.5">Answered</div>
+                <div className="text-xs font-medium text-[var(--muted)] mt-0.5">Answered</div>
               </div>
               <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-4 text-center">
                 <div className="text-2xl font-bold font-mono text-[var(--color-forest-ink)]">{data.confusing.length}</div>
-                <div className="text-[11px] font-medium text-[var(--color-forest-ink)]/70 uppercase tracking-wider mt-0.5">Flagged</div>
+                <div className="text-xs font-medium text-[var(--muted)] mt-0.5">Flagged</div>
               </div>
             </div>
           </section>
@@ -611,13 +652,13 @@ export default function Settings() {
           <div className="card flex items-center justify-between gap-4">
             <div>
               <div className="text-sm font-bold text-[var(--color-forest-ink)]">Review Mistakes &amp; History</div>
-              <div className="text-xs text-[var(--color-forest-ink)]/65">Jump directly to your full mistake bank or attempt history logs.</div>
+              <div className="text-xs text-[var(--muted)]">Jump directly to your full mistake bank or attempt history logs.</div>
             </div>
             <div className="flex items-center gap-2">
-              <Link to="/history" className="btn btn-outline text-xs !py-1.5 !px-3 font-semibold no-underline">
+              <Link to="/history" className="btn btn-outline !px-3 font-semibold no-underline">
                 History
               </Link>
-              <Link to="/mistakes" className="btn btn-primary text-xs !py-1.5 !px-3 font-semibold no-underline">
+              <Link to="/mistakes" className="btn btn-primary !px-3 font-semibold no-underline">
                 Mistake Bank
               </Link>
             </div>
@@ -627,11 +668,11 @@ export default function Settings() {
 
       {/* TAB 3: Danger Zone */}
       {activeTab === 'danger' && (
-        <div className="space-y-6 fade-up">
+        <div className="space-y-6">
           <section className="card grid gap-4 border border-rose-300/80 bg-rose-50/20 dark:bg-rose-950/15" aria-labelledby="danger-h">
             <div>
               <h2 id="danger-h" className="h2 text-rose-700 dark:text-rose-400">Danger Zone</h2>
-              <p className="text-xs text-[var(--color-forest-ink)]/75 mt-1 leading-relaxed">
+              <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
                 This action cannot be undone. All your exam attempts, bookmarks, answers, and flagged questions will be permanently erased.
               </p>
             </div>
@@ -639,11 +680,11 @@ export default function Settings() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-lg border border-rose-200/80 dark:border-rose-900/60 bg-[var(--surface)] px-4 py-3.5">
               <div>
                 <div className="text-sm font-semibold text-[var(--color-forest-ink)]">Reset all progress data</div>
-                <div className="text-xs text-[var(--color-forest-ink)]/60">Start fresh from zero</div>
+                <div className="text-xs text-[var(--muted)]">Start fresh from zero</div>
               </div>
               <button
                 type="button"
-                className="btn btn-danger !rounded-[6px] text-xs font-semibold shrink-0"
+                className="btn btn-danger font-semibold shrink-0"
                 onClick={() => setConfirmReset(true)}
               >
                 Reset Progress

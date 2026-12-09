@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useT } from '../i18n'
 import type { DictKey } from '../i18n/en'
-import { allQuestions } from '../lib/questionService'
+import { useQuestions } from '../hooks/useQuestions'
+import { ErrorState, LoadingState } from '../components/LoadState'
 import type { Question } from '../types/question'
 
 type StatusFilter = 'all' | 'unverified' | 'verified' | 'needsReview'
@@ -21,6 +22,7 @@ function saveNotes(n: Record<string, ReviewNote>) {
 
 export default function DevReview() {
   const { t } = useT()
+  const { status: loadStatus, questions, error, retry } = useQuestions('all')
   const [notes, setNotes] = useState<Record<string, ReviewNote>>(loadNotes)
   const [domain, setDomain] = useState<number | 'all'>('all')
   const [status, setStatus] = useState<StatusFilter>('all')
@@ -37,7 +39,7 @@ export default function DevReview() {
 
   const results = useMemo<Question[]>(() => {
     const q = query.trim().toLowerCase()
-    return allQuestions.filter((x) => {
+    return questions.filter((x) => {
       if (domain !== 'all' && x.domain !== domain) return false
       const n = notes[x.id]
       if (status === 'verified' && !n?.verified) return false
@@ -46,7 +48,7 @@ export default function DevReview() {
       if (q) return x.id.includes(q) || x.question.toLowerCase().includes(q) || x.tags.some((t) => t.includes(q))
       return true
     })
-  }, [domain, status, query, notes])
+  }, [questions, domain, status, query, notes])
 
   const toggle = (id: string) =>
     setExpanded((s) => {
@@ -76,15 +78,19 @@ export default function DevReview() {
 
   return (
     <div className="grid gap-6">
-      <div className="fade-up flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="chip chip-warn mb-2">Development only</p>
           <h1 className="h1 text-[var(--color-forest-ink)]">{t('dev.title')}</h1>
-          <p className="text-sm text-[var(--color-forest-ink)]/70 mt-1">{t('dev.subtitle')}</p>
+          <p className="text-sm text-[var(--muted)] mt-1">{t('dev.subtitle')}</p>
         </div>
-        <button type="button" className="btn-pill !py-1.5 !px-4 !text-xs" onClick={exportNotes}>{t('dev.exportNotes')}</button>
+        <button type="button" className="btn-pill !px-4" onClick={exportNotes}>{t('dev.exportNotes')}</button>
       </div>
 
+      {loadStatus === 'loading' && <LoadingState />}
+      {loadStatus === 'error' && <ErrorState onRetry={retry} error={error} />}
+
+      {loadStatus === 'ready' && (<>
       <div className="card grid gap-3 sm:grid-cols-3">
         <div>
           <label className="label mb-1 block" htmlFor="dev-search">{t('dev.search')}</label>
@@ -126,14 +132,14 @@ export default function DevReview() {
               <div className="flex flex-wrap items-start gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex flex-wrap gap-2">
-                    <span className="chip font-mono !text-[11px] font-bold text-[#2563eb] bg-[#eff6ff] border-[#bfdbfe]">{q.id}</span>
-                    <span className="chip !text-[11px]">{t(`domain.short.${q.domain}` as DictKey)}</span>
-                    {n.verified && <span className="chip chip-good !text-[11px]">{t('dev.verified')}</span>}
-                    {n.needsReview && <span className="chip chip-bad !text-[11px]">{t('dev.needsReview')}</span>}
+                    <span className="chip font-mono !text-xs font-bold text-[#2563eb] bg-[#eff6ff] border-[#bfdbfe]">{q.id}</span>
+                    <span className="chip !text-xs">{t(`domain.short.${q.domain}` as DictKey)}</span>
+                    {n.verified && <span className="chip chip-good !text-xs">{t('dev.verified')}</span>}
+                    {n.needsReview && <span className="chip chip-bad !text-xs">{t('dev.needsReview')}</span>}
                   </div>
                   <p className="line-clamp-2 text-sm font-medium leading-snug text-[#0f172a]">{q.question}</p>
                 </div>
-                <button type="button" className="btn btn-sm !rounded-full flex-none text-xs font-semibold" onClick={() => toggle(q.id)}>
+                <button type="button" className="btn btn-sm flex-none font-semibold" onClick={() => toggle(q.id)}>
                   {isExp ? t('browse.hide') : t('browse.show')}
                 </button>
               </div>
@@ -188,6 +194,7 @@ export default function DevReview() {
           )
         })}
       </ul>
+      </>)}
     </div>
   )
 }

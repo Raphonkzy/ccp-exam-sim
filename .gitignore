@@ -29,6 +29,11 @@ docs/
 
 # Internal Audit & Scratch Scripts
 scripts/audit-*
+# The question-bank explanation audit is a project tool (npm run audit:explanations)
+!scripts/audit-explanations.ts
+# Generated outputs (recreated by the scripts that write them)
+scripts/out/
+.vitest/
 
 # Environment Variables & Secrets
 .env
@@ -83,3 +88,6 @@ coverage/
 *.tmp
 tmp/
 scratch/
+
+# Translation batch work files
+scripts/out/translate/

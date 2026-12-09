@@ -29,14 +29,14 @@ export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel
       ref={ref}
       onCancel={(e) => { e.preventDefault(); onCancel() }}
       aria-labelledby="dialog-title"
-      className="m-auto w-[min(92vw,30rem)] rounded-xl border p-0 shadow-lg backdrop:bg-black/40 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(92vw,30rem)] rounded-xl border p-0 shadow-[var(--shadow-float)] backdrop:bg-black/45"
       style={{ background: 'var(--surface-cream)', color: 'var(--text)', borderColor: 'var(--color-pencil-gray)' }}
     >
       <div className="p-6">
         <h2 id="dialog-title" className="h2 mb-2 text-[var(--color-forest-ink)]">{title}</h2>
-        <div className="mb-6 text-xs text-[var(--color-forest-ink)]/75 leading-relaxed">{children}</div>
+        <div className="mb-6 text-xs text-[var(--text-secondary)] leading-relaxed">{children}</div>
         <div className="flex justify-end gap-2.5">
-          <button type="button" className="btn !rounded-[6px] text-xs font-semibold" onClick={onCancel}>{cancelLabel ?? t('common.cancel')}</button>
+          <button type="button" className="btn font-semibold" onClick={onCancel}>{cancelLabel ?? t('common.cancel')}</button>
           <button type="button" className={`btn !rounded-[6px] text-xs font-semibold ${danger ? 'btn-danger' : 'btn-primary'}`} onClick={onConfirm} autoFocus>
             {confirmLabel ?? t('common.confirm')}
           </button>

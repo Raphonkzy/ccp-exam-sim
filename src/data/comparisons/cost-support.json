@@ -1,0 +1,556 @@
+[
+  {
+    "id": "budgets-cost-explorer-cur-pricing-calculator",
+    "title": "Budgets vs Cost Explorer vs CUR vs Pricing Calculator",
+    "summary": "Four cost tools with four jobs. Estimate before you build, analyze what you spent, get alerted at a limit, or export the most detailed data.",
+    "services": [
+      {
+        "name": "AWS Budgets",
+        "role": "Alerts when cost passes a limit",
+        "tagline": "Sets a cost or usage budget and sends alerts or runs actions when a threshold is passed.",
+        "keywords": [
+          "budget",
+          "alert",
+          "threshold",
+          "exceeds"
+        ],
+        "useWhen": [
+          "Email or SNS alert when actual or forecast cost passes a limit",
+          "Track usage such as instance hours, not only dollars",
+          "Watch Reserved Instance or Savings Plans coverage"
+        ]
+      },
+      {
+        "name": "AWS Cost Explorer",
+        "role": "Charts of past and forecast cost",
+        "tagline": "Views and analyzes cost and usage with graphs, filters, and grouping.",
+        "keywords": [
+          "visualize costs",
+          "spending trends",
+          "forecast",
+          "by service or tag"
+        ],
+        "useWhen": [
+          "Chart spending for recent months by service, account, or tag",
+          "See a cost forecast and Reserved Instance recommendations",
+          "Explore cost trends with no data pipeline"
+        ]
+      },
+      {
+        "name": "AWS Cost and Usage Report (CUR)",
+        "role": "Most detailed billing data",
+        "tagline": "Delivers the most complete cost and usage data as files to your S3 bucket.",
+        "keywords": [
+          "most detailed",
+          "hourly",
+          "S3 bucket",
+          "Athena"
+        ],
+        "useWhen": [
+          "Need line-item billing data by hour, product, or resource",
+          "Load cost data into Athena or Redshift",
+          "Store raw cost data in S3"
+        ]
+      },
+      {
+        "name": "AWS Pricing Calculator",
+        "role": "Estimate cost before you build",
+        "tagline": "Free web tool that estimates the cost of AWS services before you use them.",
+        "keywords": [
+          "estimate",
+          "before deploying",
+          "new architecture",
+          "TCO"
+        ],
+        "useWhen": [
+          "Plan a new architecture and need a cost estimate first",
+          "Compare estimates for different configurations",
+          "Export or share an estimate as CSV or PDF"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Main job",
+        "values": {
+          "AWS Budgets": "Track cost against a budget and alert",
+          "AWS Cost Explorer": "Analyze and visualize cost",
+          "AWS Cost and Usage Report (CUR)": "Most complete cost data as files",
+          "AWS Pricing Calculator": "Estimate cost of planned workloads"
+        }
+      },
+      {
+        "label": "When you use it",
+        "values": {
+          "AWS Budgets": "While running, against a limit",
+          "AWS Cost Explorer": "After cost happens, to see trends",
+          "AWS Cost and Usage Report (CUR)": "After cost happens, deep analysis",
+          "AWS Pricing Calculator": "Before cost happens, planning"
+        }
+      },
+      {
+        "label": "Output",
+        "values": {
+          "AWS Budgets": "Email or SNS alerts, optional actions",
+          "AWS Cost Explorer": "Graphs, tables, CSV download, API",
+          "AWS Cost and Usage Report (CUR)": "Files in your S3 bucket",
+          "AWS Pricing Calculator": "Saved link, CSV or PDF export"
+        }
+      },
+      {
+        "label": "Data source",
+        "values": {
+          "AWS Budgets": "Your actual and forecast cost and usage",
+          "AWS Cost Explorer": "Your cost data, up to 13 months back",
+          "AWS Cost and Usage Report (CUR)": "Your cost and usage, line by line",
+          "AWS Pricing Calculator": "AWS Price List and your inputs, not usage"
+        }
+      },
+      {
+        "label": "Tool price",
+        "values": {
+          "AWS Budgets": "Not stated in the cited docs",
+          "AWS Cost Explorer": "UI free; $0.01 per paginated API request",
+          "AWS Cost and Usage Report (CUR)": "Not stated in the cited docs",
+          "AWS Pricing Calculator": "Free"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "A team wants an email when its monthly AWS spend is forecast to pass $1,000.",
+        "answer": "AWS Budgets",
+        "why": "AWS Budgets compares actual or forecast cost with a limit and sends an alert when the threshold is crossed."
+      },
+      {
+        "prompt": "A manager wants a graph of the last six months of spending, grouped by service.",
+        "answer": "AWS Cost Explorer",
+        "why": "Cost Explorer charts past cost and usage and lets you filter and group by service, account, or tag."
+      },
+      {
+        "prompt": "A finance team needs hourly, resource-level billing data in S3 to query with Athena.",
+        "answer": "AWS Cost and Usage Report (CUR)",
+        "why": "CUR delivers the most detailed cost and usage data as files to an S3 bucket you own."
+      },
+      {
+        "prompt": "An architect must estimate the monthly cost of a new design before any resource is created.",
+        "answer": "AWS Pricing Calculator",
+        "why": "Pricing Calculator builds an estimate from the configuration you enter, before you run anything."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "Cost Explorer alerts you when cost passes a limit.",
+        "fact": "Alerts and automatic actions belong to AWS Budgets. Cost Explorer analyzes and forecasts."
+      },
+      {
+        "myth": "Pricing Calculator shows the bill you already have.",
+        "fact": "It only estimates cost from the configuration you enter. It does not read your usage."
+      },
+      {
+        "myth": "Budgets can only track cost in dollars.",
+        "fact": "A usage budget tracks amounts such as instance hours."
+      },
+      {
+        "myth": "Cost Explorer is the most detailed cost data source.",
+        "fact": "The most comprehensive data is in the Cost and Usage Report."
+      }
+    ],
+    "tips": [
+      "Keyword map: \"estimate before deploy\" = Pricing Calculator, \"past spending graph\" = Cost Explorer.",
+      "\"Alert at a limit\" = Budgets. \"Most detailed data to S3\" = CUR.",
+      "Budgets can also run actions, such as applying an IAM policy that blocks new resources."
+    ],
+    "relatedQuestionIds": [
+      "d1-0147",
+      "d4-0125",
+      "d4-0127",
+      "d4-0154",
+      "d4-0003",
+      "d4-0004",
+      "d4-0111",
+      "d4-0185"
+    ],
+    "sources": [
+      {
+        "title": "Use AWS Billing and Cost Management",
+        "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html"
+      },
+      {
+        "title": "Managing your costs with AWS Budgets",
+        "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
+      },
+      {
+        "title": "Analyzing your costs and usage with AWS Cost Explorer",
+        "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html"
+      },
+      {
+        "title": "What are AWS Cost and Usage Reports?",
+        "url": "https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html"
+      },
+      {
+        "title": "What is AWS Pricing Calculator?",
+        "url": "https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html"
+      }
+    ],
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "support-plans",
+    "title": "AWS Support plans: Basic to Unified Operations",
+    "summary": "Current plans are Basic, Business Support+, Enterprise Support, and Unified Operations. Exam differences: engineer access, response time, and a TAM.",
+    "services": [
+      {
+        "name": "Basic",
+        "role": "Free, account and billing help only",
+        "tagline": "Automatic for every AWS customer: account and billing help, forums, and service health checks.",
+        "keywords": [
+          "account and billing",
+          "forums",
+          "no technical support",
+          "free"
+        ],
+        "useWhen": [
+          "Only need account, billing, and service quota questions",
+          "Learning with no technical cases"
+        ]
+      },
+      {
+        "name": "Business Support+",
+        "role": "24x7 engineers, no TAM",
+        "tagline": "Generative AI help plus 24x7 access to Cloud Support Engineers by phone, web, and chat.",
+        "keywords": [
+          "24x7 phone",
+          "production workloads",
+          "Support API",
+          "Trusted Advisor checks"
+        ],
+        "useWhen": [
+          "Production workloads that need 24x7 engineer access",
+          "Need the AWS Support API and 500+ Trusted Advisor checks",
+          "No dedicated TAM needed"
+        ]
+      },
+      {
+        "name": "Enterprise Support",
+        "role": "Adds a TAM and 15-minute response",
+        "tagline": "All Business Support+ benefits plus a designated Technical Account Manager and responses up to 15 minutes.",
+        "keywords": [
+          "TAM",
+          "15 minutes",
+          "production-critical",
+          "Countdown"
+        ],
+        "useWhen": [
+          "Need a designated TAM for your account",
+          "Need up to 15 minute response for production-critical cases",
+          "Need strategic business reviews or AWS Countdown"
+        ]
+      },
+      {
+        "name": "Unified Operations",
+        "role": "Top plan, TAM plus DSE",
+        "tagline": "Top plan with a TAM and a Domain Specialist Engineer, architecture guidance, and infrastructure event management.",
+        "keywords": [
+          "DSE",
+          "Domain Specialist Engineer",
+          "event management",
+          "runbooks"
+        ],
+        "useWhen": [
+          "Need a TAM and a Domain Specialist Engineer",
+          "Need critical workload reviews and tailored runbooks",
+          "Need infrastructure event management"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Engineer access",
+        "values": {
+          "Basic": "No technical cases",
+          "Business Support+": "24x7 by phone, web, and chat",
+          "Enterprise Support": "Same as Business Support+",
+          "Unified Operations": "Not detailed on the plan page"
+        }
+      },
+      {
+        "label": "Critical case response",
+        "values": {
+          "Basic": "No technical case target",
+          "Business Support+": "Under 30 minutes, system down",
+          "Enterprise Support": "Up to 15 minutes, production-critical",
+          "Unified Operations": "Contact AWS"
+        }
+      },
+      {
+        "label": "TAM",
+        "values": {
+          "Basic": "None",
+          "Business Support+": "None",
+          "Enterprise Support": "Designated TAM",
+          "Unified Operations": "Designated TAM and DSE"
+        }
+      },
+      {
+        "label": "Typical extras",
+        "values": {
+          "Basic": "Forums, health checks, docs",
+          "Business Support+": "Generative AI help, Support API",
+          "Enterprise Support": "Business reviews, Countdown",
+          "Unified Operations": "Event management, workload reviews"
+        }
+      },
+      {
+        "label": "Price stated",
+        "values": {
+          "Basic": "Automatic for all customers",
+          "Business Support+": "Minimum $29 per month per account",
+          "Enterprise Support": "Minimum $5,000",
+          "Unified Operations": "Contact AWS"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "A student only needs help with billing questions and has no technical cases.",
+        "answer": "Basic",
+        "why": "Basic covers account and billing help for every customer at no extra plan cost."
+      },
+      {
+        "prompt": "A company needs the cheapest plan that offers 24x7 phone access to engineers.",
+        "answer": "Business Support+",
+        "why": "Business Support+ is the lowest plan with 24x7 phone, web, and chat access to Cloud Support Engineers."
+      },
+      {
+        "prompt": "A company wants a designated Technical Account Manager and a 15 minute response for critical cases.",
+        "answer": "Enterprise Support",
+        "why": "A designated TAM and the 15 minute target start at Enterprise Support."
+      },
+      {
+        "prompt": "A company needs a TAM plus a Domain Specialist Engineer and infrastructure event management.",
+        "answer": "Unified Operations",
+        "why": "DSE and infrastructure event management come with Unified Operations, not Enterprise Support."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "Basic Support includes technical cases with engineers.",
+        "fact": "Basic covers account, billing, and service quota questions only."
+      },
+      {
+        "myth": "Business Support+ includes a TAM.",
+        "fact": "A designated TAM starts at Enterprise Support."
+      },
+      {
+        "myth": "Business Support+ gives a 15 minute response.",
+        "fact": "Business Support+ targets under 30 minutes. 15 minutes belongs to Enterprise Support."
+      },
+      {
+        "myth": "Developer Support and Enterprise On-Ramp are still separate plans.",
+        "fact": "Developer and Business end on January 1, 2027. On-Ramp merges into Enterprise Support."
+      }
+    ],
+    "tips": [
+      "\"Cheapest plan with 24x7 phone\" = Business Support+. \"Cheapest with a TAM\" or \"15 minutes\" = Enterprise Support.",
+      "Old names (Developer, Business, Enterprise On-Ramp) end on January 1, 2027. Use the current names.",
+      "DSE and infrastructure event management mean Unified Operations."
+    ],
+    "relatedQuestionIds": [
+      "d4-0042",
+      "d4-0138",
+      "d4-0151",
+      "d4-0155",
+      "d4-0023",
+      "d4-0092",
+      "d4-0186",
+      "d4-0202"
+    ],
+    "sources": [
+      {
+        "title": "AWS Support Plans (AWS Support User Guide)",
+        "url": "https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html"
+      }
+    ],
+    "verifiedAt": "2026-12-08"
+  },
+  {
+    "id": "savings-plans-reserved-spot",
+    "title": "Savings Plans vs Reserved Instances vs Spot Instances",
+    "summary": "Three ways to cut EC2 cost versus On-Demand. Savings Plans and Reserved Instances trade a 1 or 3 year commitment for a lower price. Spot uses spare capacity but can be interrupted.",
+    "services": [
+      {
+        "name": "Savings Plans",
+        "role": "Flexible $/hour commitment",
+        "tagline": "Commit to a $/hour spend for 1 or 3 years in return for a lower price than On-Demand.",
+        "keywords": [
+          "$/hour commitment",
+          "Fargate and Lambda",
+          "flexible",
+          "1 or 3 year term"
+        ],
+        "useWhen": [
+          "Steady compute, but instance type or Region changes often",
+          "Want the top discount for one instance family in one Region",
+          "Usage spans EC2, AWS Fargate, and AWS Lambda"
+        ]
+      },
+      {
+        "name": "Reserved Instances",
+        "role": "Fixed instance configuration commitment",
+        "tagline": "Commit to a specific instance configuration for 1 or 3 years as a billing discount for EC2.",
+        "keywords": [
+          "reserved",
+          "Standard",
+          "Convertible",
+          "Marketplace"
+        ],
+        "useWhen": [
+          "Steady workload with a known instance configuration",
+          "Need to exchange configurations during the term (Convertible)",
+          "Need reserved capacity with zonal Reserved Instances"
+        ]
+      },
+      {
+        "name": "Spot Instances",
+        "role": "Cheapest, can be interrupted",
+        "tagline": "EC2 instances from spare capacity at a changing Spot price, which can be interrupted at any time.",
+        "keywords": [
+          "interrupted",
+          "fault tolerant",
+          "batch",
+          "lowest cost"
+        ],
+        "useWhen": [
+          "Flexible, interruption-tolerant jobs such as batch or data analysis",
+          "Work that can be split and restarted",
+          "Lowest cost matters and there is no strict deadline"
+        ]
+      }
+    ],
+    "dimensions": [
+      {
+        "label": "Commitment",
+        "values": {
+          "Savings Plans": "$/hour for 1 or 3 years",
+          "Reserved Instances": "Instance configuration, 1 or 3 years",
+          "Spot Instances": "None, pay the Spot price"
+        }
+      },
+      {
+        "label": "Discount vs On-Demand",
+        "values": {
+          "Savings Plans": "Compute up to 66%; EC2 Instance up to 72%",
+          "Reserved Instances": "Convertible up to 66%; Standard up to 72%",
+          "Spot Instances": "Up to 90%"
+        }
+      },
+      {
+        "label": "Flexibility",
+        "values": {
+          "Savings Plans": "Compute: any family, Region, Fargate, Lambda",
+          "Reserved Instances": "Standard: modify only. Convertible: exchange",
+          "Spot Instances": "Flexible timing, capacity can be reclaimed"
+        }
+      },
+      {
+        "label": "Interruption risk",
+        "values": {
+          "Savings Plans": "None, billing discount only",
+          "Reserved Instances": "None, billing discount only",
+          "Spot Instances": "Yes, 2-minute notice"
+        }
+      },
+      {
+        "label": "Best for",
+        "values": {
+          "Savings Plans": "Steady use with changing setup",
+          "Reserved Instances": "Steady use with fixed setup",
+          "Spot Instances": "Stateless, fault-tolerant, batch"
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "prompt": "A company has steady compute use but moves between instance families, Regions, and Fargate.",
+        "answer": "Savings Plans",
+        "why": "Compute Savings Plans apply across families, Regions, Fargate, and Lambda for a $/hour commitment."
+      },
+      {
+        "prompt": "A database runs 24x7 on one known instance configuration for the next 3 years.",
+        "answer": "Reserved Instances",
+        "why": "Reserved Instances discount a fixed, steady configuration in return for a 1 or 3 year commitment."
+      },
+      {
+        "prompt": "A nightly batch job can restart at any time and must cost as little as possible.",
+        "answer": "Spot Instances",
+        "why": "Spot offers the deepest discount, and a restartable job can handle the interruption."
+      },
+      {
+        "prompt": "A company wants one discount that covers both EC2 and Lambda usage.",
+        "answer": "Savings Plans",
+        "why": "Compute Savings Plans cover EC2, Fargate, and Lambda. Reserved Instances cover only EC2."
+      }
+    ],
+    "mistakes": [
+      {
+        "myth": "A Reserved Instance is a physical instance set aside for you.",
+        "fact": "It is a billing discount applied to matching On-Demand instances."
+      },
+      {
+        "myth": "Savings Plans guarantee capacity like a Capacity Reservation.",
+        "fact": "Savings Plans do not reserve capacity. They only lower the price."
+      },
+      {
+        "myth": "Spot suits stateful workloads that must always run.",
+        "fact": "EC2 can reclaim Spot capacity, so use it for interruption-tolerant work."
+      },
+      {
+        "myth": "Standard Reserved Instances can be exchanged like Convertible.",
+        "fact": "Standard can only be modified. Only Convertible can be exchanged."
+      }
+    ],
+    "tips": [
+      "\"Instance type or Region changes\" or \"EC2 plus Fargate and Lambda\" = Compute Savings Plans. \"Interrupted\" or \"fault tolerant\" = Spot.",
+      "Standard RI has the larger discount but no exchange. Convertible RI has a smaller discount and can be exchanged.",
+      "Unused Standard RIs can be sold in the Reserved Instance Marketplace."
+    ],
+    "relatedQuestionIds": [
+      "d4-0099",
+      "d4-0068",
+      "d4-0069",
+      "d4-0096",
+      "d4-0101",
+      "d4-0132",
+      "d4-0223",
+      "d4-0053"
+    ],
+    "sources": [
+      {
+        "title": "What are Savings Plans?",
+        "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html"
+      },
+      {
+        "title": "Compute Savings Plans and Reserved Instances",
+        "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-ris.html"
+      },
+      {
+        "title": "Reserved Instances for Amazon EC2 overview",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html"
+      },
+      {
+        "title": "Spot Instances (Amazon EC2 User Guide)",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html"
+      },
+      {
+        "title": "Amazon EC2 Spot Instances",
+        "url": "https://aws.amazon.com/ec2/spot/"
+      },
+      {
+        "title": "Amazon EC2 billing and purchasing options",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html"
+      }
+    ],
+    "verifiedAt": "2026-12-08"
+  }
+]

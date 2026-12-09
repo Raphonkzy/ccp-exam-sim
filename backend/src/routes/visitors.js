@@ -1,5 +1,6 @@
 // backend/src/routes/visitors.js
 import { Router } from 'express';
+import { asyncHandler } from '../middleware/asyncHandler.js';
 import crypto from 'crypto';
 import { query } from '../db/pool.js';
 import { requireAdmin } from '../middleware/auth.js';
@@ -40,21 +41,39 @@ function parseUserAgent(ua = '') {
   return { device, browser, os };
 }
 
+const DEV_IP_HASH_SALT = 'ccp-salt';
+let warnedDefaultSalt = false;
+
 /**
- * Anonymized SHA-256 IP hash for privacy-friendly tracking
+ * Anonymized SHA-256 IP hash pure function (deterministic, depends on ip and salt).
  */
-function hashIp(req) {
+export function hashIp(ip, salt) {
+  return crypto.createHash('sha256').update(String(ip) + String(salt)).digest('hex').substring(0, 16);
+}
+
+/** Salt from IP_HASH_SALT; dev fallback (with warning) outside production. */
+export function getIpHashSalt() {
+  const salt = process.env.IP_HASH_SALT;
+  if (salt) return salt;
+  if (!warnedDefaultSalt) {
+    warnedDefaultSalt = true;
+    console.warn('[visitors] IP_HASH_SALT is not set; using insecure development default salt');
+  }
+  return DEV_IP_HASH_SALT;
+}
+
+function hashRequestIp(req) {
   const forwarded = req.headers['x-forwarded-for'];
   const ip = (typeof forwarded === 'string' ? forwarded.split(',')[0].trim() : req.socket?.remoteAddress) || '127.0.0.1';
-  return crypto.createHash('sha256').update(ip + 'ccp-salt').digest('hex').substring(0, 16);
+  return hashIp(ip, getIpHashSalt());
 }
 
 // POST /api/visitors/ping - public beacon / heartbeat
-router.post('/ping', async (req, res) => {
+router.post('/ping', asyncHandler(async (req, res) => {
   try {
     let { visitorId, path, referrer, isPageView } = req.body || {};
     const ua = req.headers['user-agent'] || '';
-    const ipHash = hashIp(req);
+    const ipHash = hashRequestIp(req);
     const userId = req.user?.id || null;
     const userRole = req.user?.role || null;
 
@@ -139,10 +158,10 @@ router.post('/ping', async (req, res) => {
     console.error('Visitor ping error:', err.message);
     res.status(500).json({ error: 'Failed to record ping' });
   }
-});
+}));
 
 // GET /api/visitors/stats - comprehensive visitor metrics for developer dashboard
-router.get('/stats', requireAdmin, async (req, res) => {
+router.get('/stats', requireAdmin, asyncHandler(async (req, res) => {
   try {
     // Purge any admin or dev-dashboard rows that might have existed
     await query(`
@@ -369,6 +388,6 @@ router.get('/stats', requireAdmin, async (req, res) => {
     console.error('Failed to get visitor stats:', err);
     res.status(500).json({ error: 'Failed to load visitor monitoring metrics.' });
   }
-});
+}));
 
 export default router;

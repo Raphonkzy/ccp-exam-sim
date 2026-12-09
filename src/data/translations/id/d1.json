@@ -1,0 +1,1858 @@
+{
+  "d1-0001": {
+    "explanation": "DataSync menyediakan transfer otomatis dan terjadwal untuk data berukuran besar antara penyimpanan on-premises dan layanan penyimpanan AWS. DataSync juga mengenkripsi data saat transit dan memvalidasi data yang disalin, sehingga transfer tidak memerlukan skrip kustom.",
+    "optionExplanations": {
+      "A": "Benar. DataSync mengotomatisasi dan menjadwalkan transfer besar antara penyimpanan on-premises dan layanan seperti S3, EFS, dan FSx.",
+      "B": "Katalog perangkat lunak pihak ketiga adalah AWS Marketplace. DataSync hanya mentransfer data dan tidak menjual perangkat lunak.",
+      "C": "Gateway hybrid dengan akses cache ke penyimpanan AWS adalah AWS Storage Gateway. DataSync menyalin data secara massal dan tidak memberi aplikasi akses cache yang berkelanjutan.",
+      "D": "Kontainer seukuran truk untuk transfer data berukuran exabyte menggambarkan AWS Snowmobile, yang dihentikan AWS pada Maret 2024. DataSync bukan perangkat keras: ia memindahkan data melalui jaringan.",
+      "E": "Benar. DataSync mengenkripsi data saat transit dan menjalankan verifikasi integritas pada data yang disalinnya."
+    },
+    "keyConcept": "AWS DataSync menyediakan transfer massal terjadwal, terenkripsi, dan terverifikasi antara penyimpanan on-premises dan layanan penyimpanan AWS.",
+    "translatedFromVersion": "0f99d8248c28"
+  },
+  "d1-0002": {
+    "explanation": "Elasticity memungkinkan workload membesar saat puncak April dan menyusut sesudahnya, tanpa perlu membeli atau menghentikan perangkat keras. Hal ini menghilangkan kapasitas dan biaya yang menganggur. B salah karena keamanan berlapis melindungi workload, tetapi tidak mengubah jumlah kapasitas yang berjalan. C salah karena monolit menyatukan semuanya dalam satu unit, sehingga sulit menskalakan sebagiannya secara terpisah. Monolit tidak memberi perubahan kapasitas otomatis. D salah karena paralelisasi membagi pekerjaan ke banyak resource agar selesai lebih cepat. Paralelisasi saja tidak menambah atau mengurangi kapasitas sesuai permintaan.",
+    "optionExplanations": {
+      "A": "Benar. Elasticity berarti resource ditambah saat permintaan naik dan dilepas saat permintaan turun, sehingga perusahaan hanya membayar kapasitas yang dibutuhkan pada setiap saat.",
+      "B": "Keamanan berlapis melindungi workload. Keamanan berlapis tidak mengubah jumlah kapasitas yang berjalan.",
+      "C": "Monolit menyatukan semuanya dalam satu unit, sehingga sulit menskalakan sebagiannya secara terpisah. Monolit tidak memberi perubahan kapasitas otomatis.",
+      "D": "Paralelisasi membagi pekerjaan ke banyak resource agar selesai lebih cepat. Paralelisasi saja tidak menambah atau mengurangi kapasitas sesuai permintaan."
+    },
+    "keyConcept": "Elasticity",
+    "translatedFromVersion": "dddf3f7a5c4e"
+  },
+  "d1-0003": {
+    "explanation": "Menjalankan workload di AWS memungkinkan Anda menyediakan resource dalam hitungan menit, yang meningkatkan kecepatan dan kelincahan, dan AWS menangani keamanan fisik pusat datanya. Anda tetap bertanggung jawab atas keamanan di dalam cloud, seperti kontrol akses dan data. AWS tidak memberi Anda kendali atas infrastruktur fisik dan tidak menjalankan aplikasi Anda.",
+    "optionExplanations": {
+      "A": "Benar. Resource tersedia dalam hitungan menit, sehingga tim dapat bereksperimen dan mengirimkan hasil lebih cepat.",
+      "B": "Keamanan bersifat bersama. Pelanggan tetap mengamankan data, akses, dan konfigurasinya.",
+      "C": "AWS mengelola infrastruktur fisik, sehingga pelanggan tidak memiliki kendali fisik atasnya.",
+      "D": "Pelanggan menjalankan aplikasinya sendiri. AWS mengoperasikan infrastruktur yang mendasarinya.",
+      "E": "Benar. AWS mengamankan pusat data fisik, sehingga beban tersebut tidak lagi ditanggung pelanggan."
+    },
+    "keyConcept": "AWS mempercepat pengiriman dan menangani keamanan fisik pusat data; pelanggan menangani keamanan di dalam cloud.",
+    "translatedFromVersion": "b62a4441fb3f"
+  },
+  "d1-0004": {
+    "explanation": "Menempatkan antrean pesan seperti Amazon SQS di antara komponen akan memisahkan (decouple) komponen tersebut: ketergantungan berkurang, sehingga kegagalan atau perlambatan satu komponen tidak menjatuhkan komponen lain. Komponen pesanan tetap menerima pesanan dan antrean menyimpan pekerjaan sampai sisi pembayaran menyusul.",
+    "optionExplanations": {
+      "A": "Memperlakukan aplikasi sebagai satu unit yang terhubung erat menggambarkan monolit, yang menjadi penyebab crash. Decoupling melakukan hal sebaliknya.",
+      "B": "Decoupling berarti mengubah cara komponen berkomunikasi. Decoupling tidak memungkinkan monolit diperbarui tanpa perubahan apa pun.",
+      "C": "Merekam panggilan API adalah tugas AWS CloudTrail. Antrean menyimpan pesan dan tidak mencatat aktivitas API.",
+      "D": "Benar. Dengan antrean di antaranya, pesanan tetap diterima meskipun komponen pembayaran lambat, dan pesanan diproses saat komponen itu menyusul."
+    },
+    "keyConcept": "Decoupling dengan antrean mengurangi ketergantungan, sehingga komponen yang lambat atau gagal tidak menjatuhkan komponen lain.",
+    "translatedFromVersion": "c2edb5b13cee"
+  },
+  "d1-0005": {
+    "explanation": "Elasticity berarti resource disediakan dan dilepas secara otomatis saat permintaan berubah, sehingga kapasitas sesuai dengan workload dan Anda hanya membayar yang Anda gunakan. Elasticity berlaku untuk resource AWS, bukan resource on-premises, dan Elastic Load Balancing tidak menskalakan resource dengan sendirinya.",
+    "optionExplanations": {
+      "A": "Layanan penskalaan AWS tidak menskalakan resource on-premises.",
+      "B": "Elastic Load Balancing mendistribusikan lalu lintas. Auto Scaling yang menambah atau mengurangi resource.",
+      "C": "Mengurangi ketergantungan antar komponen adalah loose coupling, prinsip yang berbeda.",
+      "D": "Benar. Elasticity secara otomatis menyediakan resource yang dibutuhkan saat permintaan berubah."
+    },
+    "keyConcept": "Elasticity secara otomatis menyediakan dan melepas resource AWS saat permintaan berubah.",
+    "translatedFromVersion": "19add4b52263"
+  },
+  "d1-0006": {
+    "explanation": "Tiga model komputasi cloud utama adalah IaaS, PaaS, dan SaaS. \"Networking as a Service\" bukan salah satu model layanan cloud standar.",
+    "optionExplanations": {
+      "A": "PaaS adalah salah satu dari tiga model standar, contohnya AWS Elastic Beanstalk.",
+      "B": "IaaS adalah salah satu dari tiga model standar, contohnya Amazon EC2.",
+      "C": "SaaS adalah salah satu dari tiga model standar, contohnya Amazon Chime.",
+      "D": "Benar. NaaS bukan salah satu dari tiga model komputasi cloud standar."
+    },
+    "keyConcept": "Model layanan cloud adalah IaaS, PaaS, dan SaaS.",
+    "translatedFromVersion": "1d0112c1d9f9"
+  },
+  "d1-0007": {
+    "explanation": "Berpindah ke AWS mengganti belanja modal di muka yang besar (perangkat keras, pusat data) dengan biaya operasional bayar sesuai pemakaian, sehingga CapEx berkurang. Dukungan tidak gratis untuk perusahaan, perlindungan data tidak otomatis, dan pelanggan mengelola aplikasinya sendiri.",
+    "optionExplanations": {
+      "A": "AWS Support berbayar di atas paket Basic, dan Enterprise Support memiliki biaya.",
+      "B": "Perlindungan data tidak otomatis. Pelanggan harus mengonfigurasi enkripsi, backup, dan kontrol akses.",
+      "C": "Benar. Cloud menghilangkan pembelian perangkat keras di muka, sehingga CapEx turun.",
+      "D": "Pelanggan mengelola aplikasinya sendiri. AWS mengelola infrastruktur."
+    },
+    "keyConcept": "Berpindah ke AWS mengurangi belanja modal dengan menggantinya menjadi biaya bayar sesuai pemakaian.",
+    "translatedFromVersion": "d293513f8144"
+  },
+  "d1-0008": {
+    "explanation": "Dua prinsip desain cloud adalah mengotomatisasi sebisa mungkin, yang mengurangi kesalahan dan mempercepat perubahan, serta menghilangkan titik kegagalan tunggal, yang meningkatkan keandalan. Server sebaiknya diperlakukan sebagai resource sekali pakai, dan layanan Regional sering kali menjadi pilihan yang tepat.",
+    "optionExplanations": {
+      "A": "Banyak layanan bersifat Regional, dan memilih layanan global dibandingkan Regional bukan prinsip desain.",
+      "B": "Bayar sesuai pemakaian adalah fitur harga, dan untuk workload yang stabil reservasi bisa lebih murah, sehingga kata \"selalu\" salah.",
+      "C": "Server sebaiknya diperlakukan sebagai resource sekali pakai yang mudah diganti, bukan resource tetap.",
+      "D": "Benar. Otomatisasi meningkatkan konsistensi dan kecepatan.",
+      "E": "Benar. Menghilangkan titik kegagalan tunggal meningkatkan ketersediaan."
+    },
+    "keyConcept": "Rancang untuk cloud dengan mengotomatisasi dan menghilangkan titik kegagalan tunggal.",
+    "translatedFromVersion": "729624c947f1"
+  },
+  "d1-0009": {
+    "explanation": "Pilar Operational Excellence berfokus pada menjalankan dan memantau sistem untuk menghasilkan nilai bisnis serta terus meningkatkan proses dan prosedur. Pulih dari kegagalan adalah Reliability, dan penggunaan resource yang efisien adalah Performance Efficiency.",
+    "optionExplanations": {
+      "A": "Pulih dengan baik dari kegagalan menggambarkan pilar Reliability.",
+      "B": "Penggunaan resource komputasi yang efisien menggambarkan pilar Performance Efficiency.",
+      "C": "Benar. Memantau sistem dan meningkatkan proses serta prosedur adalah Operational Excellence.",
+      "D": "Mengelola operasi pusat data bukan sebuah pilar. AWS yang mengoperasikan pusat data."
+    },
+    "keyConcept": "Operational Excellence berfokus pada pemantauan sistem dan peningkatan proses secara berkelanjutan.",
+    "translatedFromVersion": "f7c06e626614"
+  },
+  "d1-0010": {
+    "explanation": "Amazon S3 menyimpan objek secara redundan di setidaknya tiga Availability Zones dalam sebuah Region, dan DynamoDB mereplikasi data ke tiga Availability Zones. Keduanya tetap berjalan jika satu zona gagal, tanpa perlu Anda konfigurasi.",
+    "optionExplanations": {
+      "A": "Cluster Redshift secara default berjalan di satu Availability Zone, sehingga kegagalan zona dapat mengganggunya kecuali Anda mengonfigurasi Multi-AZ atau memulihkan dari snapshot.",
+      "B": "Instance store adalah disk yang terpasang langsung pada satu host. Datanya hilang jika instance berhenti atau host gagal, dan ia berada di satu zona.",
+      "C": "Benar. S3 secara otomatis menyebarkan objek ke beberapa Availability Zones.",
+      "D": "Sebuah EBS volume berada di satu Availability Zone dan hanya direplikasi di dalamnya. Untuk ketahanan tingkat zona, Anda harus membuat snapshot atau membangun replikasi sendiri.",
+      "E": "Benar. DynamoDB mereplikasi setiap tabel ke beberapa Availability Zones secara otomatis."
+    },
+    "keyConcept": "S3 dan DynamoDB bersifat Multi-AZ secara desain; EBS dan instance store terikat pada satu zona.",
+    "translatedFromVersion": "db818b8db3a3"
+  },
+  "d1-0011": {
+    "explanation": "AWS mengoperasikan Regions dan edge locations di seluruh dunia, sehingga Anda dapat menjalankan aplikasi dekat dengan pengguna internasional atau menyajikan konten dari lokasi terdekat. Jarak jaringan yang lebih pendek menurunkan latensi tanpa mendesain ulang aplikasi. Inilah keunggulan jangkauan global dari cloud.",
+    "optionExplanations": {
+      "A": "Elasticity menambah atau mengurangi kapasitas saat permintaan berubah. Menambah server di Region jauh yang sama tidak akan memperpendek jalur jaringan ke pengguna.",
+      "B": "Benar. Jangkauan global memungkinkan Anda melakukan deployment di Regions atau memakai edge locations dekat pengguna, yang mengurangi latensi mereka.",
+      "C": "Durabilitas data adalah kemungkinan data yang tersimpan tidak hilang. Durabilitas melindungi data dan tidak membuat respons tiba lebih cepat bagi pengguna yang jauh.",
+      "D": "High availability menjaga aplikasi tetap berjalan saat sebuah komponen gagal. Aplikasi yang sepenuhnya tersedia di Region yang jauh tetap memiliki latensi tinggi bagi pengguna ini."
+    },
+    "keyConcept": "Jangkauan global memungkinkan Anda menempatkan aplikasi dan konten dekat dengan pengguna di seluruh dunia untuk mengurangi latensi.",
+    "translatedFromVersion": "474d91e5af47"
+  },
+  "d1-0012": {
+    "explanation": "Agar bertahan dari bencana alam tanpa downtime, jalankan workload di lebih dari satu Region, dengan pengaturan active-active di mana kedua Regions melayani lalu lintas. Beberapa AZs melindungi dari kegagalan pusat data tetapi tetap berada dalam satu Region.",
+    "optionExplanations": {
+      "A": "Edge locations hanya menyimpan cache konten untuk CloudFront. Edge locations tidak menjalankan aplikasi atau data Anda.",
+      "B": "Semua AZs di satu Region bisa terkena bencana regional, sehingga ini tidak menghasilkan nol downtime.",
+      "C": "Sebuah subnet berada di dalam satu AZ, sehingga backup di sana tidak melindungi dari bencana, dan pemulihan membutuhkan waktu.",
+      "D": "Benar. Active-active di Region lain tetap melayani pengguna jika satu Region hilang."
+    },
+    "keyConcept": "Untuk nol downtime saat bencana regional, gunakan desain active-active multi-Region.",
+    "translatedFromVersion": "dc977c0dd90a"
+  },
+  "d1-0013": {
+    "explanation": "Analisis TCO membandingkan biaya memiliki dan mengoperasikan infrastruktur on premises dengan AWS, sehingga mencakup hal seperti perangkat keras fisik, listrik, ruang, dan pemeliharaan. Pengembangan aplikasi, riset pasar, dan analisis bisnis sama saja di mana pun Anda menjalankannya.",
+    "optionExplanations": {
+      "A": "Biaya pengembangan aplikasi sama baik on premises maupun di AWS, sehingga tidak membedakan kedua pilihan.",
+      "B": "Riset pasar adalah aktivitas bisnis yang tidak berkaitan dengan biaya hosting.",
+      "C": "Analisis bisnis juga tidak bergantung pada tempat aplikasi berjalan.",
+      "D": "Benar. Perangkat keras adalah biaya besar on premises yang dihilangkan AWS."
+    },
+    "keyConcept": "Perbandingan TCO mencakup biaya infrastruktur seperti perangkat keras fisik.",
+    "translatedFromVersion": "28ada43667f9"
+  },
+  "d1-0014": {
+    "explanation": "Agility di cloud berarti Anda dapat menyediakan resource dalam hitungan menit, sehingga dapat bereksperimen dan bergerak lebih cepat. Menjalankan di beberapa Regions adalah jangkauan global, dan membayar di muka adalah pilihan harga.",
+    "optionExplanations": {
+      "A": "Menjalankan di beberapa Regions menggambarkan jangkauan global, bukan agility.",
+      "B": "AWS tidak menyediakan perangkat keras yang dapat disesuaikan dengan biaya terendah, dan biaya adalah manfaat yang berbeda.",
+      "C": "Benar. Menyediakan resource dalam hitungan menit adalah manfaat agility.",
+      "D": "Membayar di muka adalah pilihan harga (seperti Reserved Instances), bukan agility."
+    },
+    "keyConcept": "Agility berarti menyediakan resource dalam hitungan menit dan bereksperimen dengan cepat.",
+    "translatedFromVersion": "96b44b26fce4"
+  },
+  "d1-0015": {
+    "explanation": "Layanan terkelola AWS menangani tugas infrastruktur seperti penyediaan, patching, dan penskalaan, yang menurunkan kompleksitas operasional dan membuat tim dapat merilis solusi baru lebih cepat. Anda melepaskan sebagian kendali tingkat rendah, dan Anda tetap bertanggung jawab melindungi data Anda.",
+    "optionExplanations": {
+      "A": "Layanan terkelola menukar kendali atas infrastruktur dengan kemudahan, sehingga Anda tidak mendapat kendali penuh.",
+      "B": "Benar. Tim menghabiskan lebih sedikit waktu untuk operasi dan merilis lebih cepat.",
+      "C": "Benar. AWS menangani patching, penskalaan, dan pemeliharaan, sehingga operasi lebih sederhana.",
+      "D": "Enkripsi tetap menjadi tanggung jawab Anda, bahkan dengan layanan terkelola.",
+      "E": "AWS melakukan patching pada infrastruktur dan perangkat lunak terkelola. Anda tidak mengendalikan pembaruan tersebut."
+    },
+    "keyConcept": "Layanan terkelola menurunkan kompleksitas operasional dan mempercepat pengiriman, dengan kendali tingkat rendah yang lebih sedikit.",
+    "translatedFromVersion": "9c3ce2b4f00e"
+  },
+  "d1-0016": {
+    "explanation": "AWS menyediakan layanannya melalui APIs, sehingga Anda dapat membuat, mengonfigurasi, dan mengelola resource dengan kode atau skrip, misalnya dengan SDKs, CLI, dan infrastructure as code. Inilah pengelolaan secara terprogram.",
+    "optionExplanations": {
+      "A": "Menggunakan API tidak membuat resource itu sendiri berkinerja lebih baik.",
+      "B": "APIs mengotomatisasi penyediaan, tetapi manfaat utama yang diuji adalah pengelolaan terprogram, dan waktu penyediaan itu sendiri ditentukan oleh layanannya.",
+      "C": "APIs tidak mengurangi jumlah developer. APIs membantu developer yang sama mengotomatisasi pekerjaan.",
+      "D": "Benar. APIs memungkinkan Anda mengelola resource AWS secara terprogram."
+    },
+    "keyConcept": "AWS APIs memungkinkan pengelolaan resource secara terprogram.",
+    "translatedFromVersion": "90c17576adbe"
+  },
+  "d1-0017": {
+    "explanation": "AWS Service Catalog memungkinkan organisasi membuat dan mengelola katalog produk TI yang disetujui, seperti stack berbasis CloudFormation, sehingga tim dapat men-deploy resource yang umum dipakai dan patuh aturan dengan cara yang konsisten.",
+    "optionExplanations": {
+      "A": "Deskripsi dan kasus penggunaan layanan AWS ada di dokumentasi AWS, bukan di Service Catalog.",
+      "B": "Service Catalog bukan katalog semua layanan AWS. Service Catalog adalah katalog produk yang disetujui oleh organisasi Anda.",
+      "C": "Benar. Service Catalog mengatur dan mengelola layanan TI yang umum di-deploy.",
+      "D": "Men-deploy infrastruktur dengan bahasa pemrograman yang sudah dikenal adalah tujuan AWS CDK."
+    },
+    "keyConcept": "AWS Service Catalog mengatur dan mengelola layanan TI yang disetujui dan umum di-deploy.",
+    "translatedFromVersion": "e79fab096f0c"
+  },
+  "d1-0018": {
+    "explanation": "Tag adalah label pada resource. Tag membantu Anda menemukan resource milik suatu proyek dan, setelah diaktifkan sebagai cost allocation tags, melacak pengeluaran tiap proyek atau tim. Tag tidak merekam panggilan API atau resource yang sudah dihapus.",
+    "optionExplanations": {
+      "A": "Benar. Memberi tag berdasarkan proyek, pemilik, atau lingkungan membuat penyaringan cepat.",
+      "B": "Tag dipasang pada resource, bukan dipakai untuk mengidentifikasi solusi perangkat lunak di AWS.",
+      "C": "Panggilan API dilacak oleh AWS CloudTrail, bukan tag.",
+      "D": "Resource yang sudah dihapus tidak ada lagi dan tidak bisa ditemukan lewat tag. AWS Config menyimpan riwayat konfigurasi.",
+      "E": "Benar. Cost allocation tags mengelompokkan pengeluaran berdasarkan tag."
+    },
+    "keyConcept": "Tag mengidentifikasi resource berdasarkan proyek dan memungkinkan pelacakan pengeluaran.",
+    "translatedFromVersion": "92dc00c79d87"
+  },
+  "d1-0019": {
+    "explanation": "Prinsip desain Performance Efficiency mencakup go global in minutes dengan men-deploy di beberapa Regions, dan memakai arsitektur serverless agar tidak perlu mengelola server. Prinsip keamanan seperti kontrol akses dan logging termasuk pilar Security.",
+    "optionExplanations": {
+      "A": "Benar. Go global in minutes dengan arsitektur multi-Region mendukung kinerja bagi pelanggan global.",
+      "B": "Menerapkan keamanan di semua lapisan adalah prinsip pilar Security.",
+      "C": "Kontrol identitas dan akses yang kuat adalah prinsip pilar Security.",
+      "D": "Benar. Serverless menghilangkan pengelolaan server dan menskalakan untuk kinerja.",
+      "E": "Audit logging adalah prinsip pilar Security (traceability)."
+    },
+    "keyConcept": "Performance Efficiency mencakup go global in minutes dan memakai arsitektur serverless.",
+    "translatedFromVersion": "81d298f480c5"
+  },
+  "d1-0020": {
+    "explanation": "Startup memilih AWS karena mereka dapat mengeluarkan dana untuk bisnisnya, bukan untuk membangun dan mengoperasikan pusat data, sehingga waktu ke pasar lebih singkat. Mereka juga mengganti belanja modal yang besar dengan biaya variabel yang rendah dan hanya membayar seiring pertumbuhan.",
+    "optionExplanations": {
+      "A": "Bayar sesuai pemakaian berarti Anda membayar apa yang Anda gunakan saat Anda menggunakannya, bukan nanti ketika bisnis sukses.",
+      "B": "AWS tidak bersaing membangun pusat data tercepat, dan itu bukan manfaat bagi pelanggan.",
+      "C": "Benar. Startup dapat berfokus pada aktivitas bisnis dan mencapai pasar lebih cepat.",
+      "D": "AWS tidak menghilangkan kebutuhan akan belanja operasional. AWS menggeser pengeluaran menjadi biaya operasional bayar sesuai pemakaian.",
+      "E": "Benar. Mereka menghindari pembelian perangkat keras besar di muka dan membayar biaya variabel."
+    },
+    "keyConcept": "Startup memakai AWS untuk berfokus pada bisnis dan menukar belanja modal dengan biaya variabel.",
+    "translatedFromVersion": "40af0dd617ff"
+  },
+  "d1-0021": {
+    "explanation": "Sebuah Auto Scaling group meluncurkan dan menghentikan instance EC2 berdasarkan permintaan dan kesehatan, dan dapat menyebarkannya ke beberapa Availability Zones. Ini meningkatkan ketersediaan dan toleransi kegagalan. Auto Scaling group tidak menyimpan cache konten, tidak menskalakan lintas Regions, dan tidak mendistribusikan lalu lintas.",
+    "optionExplanations": {
+      "A": "Caching di edge locations dilakukan oleh Amazon CloudFront, bukan Auto Scaling group.",
+      "B": "Benar. Instance di beberapa AZs dan penggantian otomatis instance yang tidak sehat meningkatkan ketersediaan dan toleransi kegagalan.",
+      "C": "Sebuah Auto Scaling group bekerja dalam satu Region. Melayani pengguna secara global membutuhkan beberapa Regions atau CloudFront.",
+      "D": "Mendistribusikan lalu lintas ke beberapa AZs adalah tugas Elastic Load Balancing. Auto Scaling hanya mengubah jumlah instance."
+    },
+    "keyConcept": "Auto Scaling group menjaga jumlah instance sehat yang tepat di beberapa AZs untuk ketersediaan.",
+    "translatedFromVersion": "919e55304b66"
+  },
+  "d1-0022": {
+    "explanation": "AWS berulang kali menurunkan harga seiring pertumbuhan dan peningkatan efisiensinya (economies of scale), sehingga selisih total biaya kepemilikan dengan infrastruktur tradisional terus melebar. AWS tidak mendorong belanja modal, dan pelanggan tetap memiliki pekerjaan operasional.",
+    "optionExplanations": {
+      "A": "Cloud mengurangi belanja modal, bukan mendorongnya.",
+      "B": "AWS mengelola infrastruktur, tetapi pelanggan tetap mengoperasikan aplikasinya, sehingga tidak semua operasi diotomatisasi.",
+      "C": "Benar. Penurunan harga yang berkelanjutan memperlebar keunggulan TCO.",
+      "D": "AWS tidak mengamankan resource pelanggan secara gratis. Pelanggan bertanggung jawab atas keamanan di dalam cloud."
+    },
+    "keyConcept": "AWS terus menurunkan harga seiring skalanya, sehingga memperlebar keunggulan TCO dibanding infrastruktur tradisional.",
+    "translatedFromVersion": "9e1a9d5ced1b"
+  },
+  "d1-0023": {
+    "explanation": "Operational Excellence berfokus pada menjalankan dan memantau sistem serta meningkatkan proses. Prinsip desainnya mencakup melakukan operasi sebagai kode dan membuat perubahan kecil yang sering dan dapat dibatalkan. A salah karena Cost Optimization berfokus pada menghindari pengeluaran yang tidak perlu. Mengodekan operasi dan merilis perubahan kecil berkaitan dengan menjalankan dan meningkatkan operasi. B salah karena sustainability berfokus pada pengurangan dampak lingkungan. Sustainability tidak menjelaskan cara rilis dilakukan. C salah karena Performance Efficiency berfokus pada memilih dan memakai resource secara efisien untuk workload. Performance Efficiency tidak mencakup cara operasi dan rilis dikelola.",
+    "optionExplanations": {
+      "A": "Cost Optimization berfokus pada menghindari pengeluaran yang tidak perlu. Mengodekan operasi dan merilis perubahan kecil berkaitan dengan menjalankan dan meningkatkan operasi.",
+      "B": "Sustainability berfokus pada pengurangan dampak lingkungan. Sustainability tidak menjelaskan cara rilis dilakukan.",
+      "C": "Performance Efficiency berfokus pada memilih dan memakai resource secara efisien untuk workload. Performance Efficiency tidak mencakup cara operasi dan rilis dikelola.",
+      "D": "Benar. Melakukan operasi sebagai kode dan membuat perubahan kecil, sering, dan dapat dibatalkan adalah prinsip desain pilar Operational Excellence."
+    },
+    "keyConcept": "Well-Architected: pilar Operational Excellence",
+    "translatedFromVersion": "217b2d8a9632"
+  },
+  "d1-0024": {
+    "explanation": "Dengan Business Support+, AWS melibatkan engineer manusia dalam waktu kurang dari 30 menit untuk kasus kritis bisnis saat sistem down. Target 15 menit berlaku untuk kasus kritis produksi pada Enterprise Support, dan 12 atau 24 jam adalah target yang jauh lebih lambat untuk kasus yang tidak mendesak.",
+    "optionExplanations": {
+      "A": "12 jam jauh lebih lambat daripada target di bawah 30 menit untuk kasus kritis bisnis saat sistem down pada Business Support+.",
+      "B": "Benar. Business Support+ menargetkan kurang dari 30 menit untuk kasus kritis bisnis saat sistem down.",
+      "C": "24 jam jauh lebih lambat daripada target di bawah 30 menit untuk kasus kritis bisnis saat sistem down pada Business Support+.",
+      "D": "15 menit adalah target kritis produksi untuk Enterprise Support, bukan Business Support+."
+    },
+    "keyConcept": "Business Support+ menargetkan kurang dari 30 menit untuk kasus kritis bisnis saat sistem down.",
+    "translatedFromVersion": "15feb943e4d6"
+  },
+  "d1-0025": {
+    "explanation": "Analisis total biaya kepemilikan membandingkan semua biaya menjalankan aplikasi on premises dengan menjalankannya di AWS. On premises ini mencakup tenaga kerja staf TI serta listrik dan pendinginan pusat data, yang akan diambil alih oleh AWS.",
+    "optionExplanations": {
+      "A": "Benar. Tenaga kerja dan biaya TI adalah bagian dari biaya menjalankan infrastruktur on-premises.",
+      "B": "Benar. Listrik dan pendinginan server adalah biaya nyata pusat data on-premises.",
+      "C": "Amazon EBS adalah layanan penyimpanan blok untuk EC2, bukan ukuran daya komputasi. Ini adalah tagihan layanan AWS, bukan biaya on-premises yang dibandingkan.",
+      "D": "Arsitektur perangkat lunak adalah pilihan desain. Ini bukan item biaya dalam perbandingan TCO.",
+      "E": "Kompatibilitas perangkat lunak adalah pertimbangan teknis. Ini bukan item biaya dalam perbandingan TCO."
+    },
+    "keyConcept": "Analisis TCO mencakup biaya tenaga kerja, listrik, dan pendinginan untuk menjalankan pusat data on-premises.",
+    "translatedFromVersion": "05f59b9ef575"
+  },
+  "d1-0026": {
+    "explanation": "Loose coupling berarti komponen berinteraksi melalui antarmuka yang terdefinisi dengan baik, seperti antrean, sehingga kegagalan atau perubahan pada satu komponen tidak menjalar ke komponen lain. Ini adalah prinsip desain utama AWS.",
+    "optionExplanations": {
+      "A": "Elasticity berarti menambah dan mengurangi kapasitas saat permintaan berubah. \"Elastic coupling\" bukan nama untuk pengurangan ketergantungan antar komponen.",
+      "B": "Benar. Loose coupling meminimalkan ketergantungan antar komponen.",
+      "C": "Scalability berarti mampu menangani beban lebih besar. \"Scalable coupling\" bukan nama untuk pengurangan ketergantungan antar komponen, yang disebut loose coupling.",
+      "D": "Tight coupling adalah kebalikannya: kegagalan menyebar antar komponen."
+    },
+    "keyConcept": "Loose coupling meminimalkan ketergantungan agar satu kegagalan tidak memengaruhi komponen lain.",
+    "translatedFromVersion": "21adc9405e12"
+  },
+  "d1-0027": {
+    "explanation": "Menulis ke dua tempat sebelum mengonfirmasi transaksi hanya berjalan baik jika kedua tempat itu berdekatan dan jaringannya cepat. AWS membangun Availability Zones dalam sebuah Region dengan tautan berlatensi rendah sehingga replikasi sinkron ini dimungkinkan. A salah karena tautan privat ke pusat data disediakan oleh AWS Direct Connect, bukan oleh koneksi antar Availability Zones. B salah karena Availability Zones memberi high availability di dalam satu Region. Ketersediaan global membutuhkan beberapa Regions. D salah karena penyediaan komputasi tambahan dilakukan oleh layanan seperti EC2 Auto Scaling, bukan oleh tautan antar Availability Zones.",
+    "optionExplanations": {
+      "A": "Tautan privat ke pusat data disediakan oleh AWS Direct Connect, bukan oleh koneksi antar Availability Zones.",
+      "B": "Availability Zones memberi high availability di dalam satu Region. Ketersediaan global membutuhkan beberapa Regions.",
+      "C": "Benar. Replikasi sinkron menunggu kedua salinan selesai ditulis, sehingga tautannya harus cepat. Availability Zones dalam sebuah Region memiliki koneksi berlatensi rendah dan berbandwidth tinggi untuk tujuan ini.",
+      "D": "Penyediaan komputasi tambahan dilakukan oleh layanan seperti EC2 Auto Scaling, bukan oleh tautan antar Availability Zones."
+    },
+    "keyConcept": "Tautan berlatensi rendah antar Availability Zones",
+    "translatedFromVersion": "1e7dbdb60476"
+  },
+  "d1-0028": {
+    "explanation": "Deployment hybrid menghubungkan resource cloud dengan infrastruktur dan aplikasi on-premises yang sudah ada, sehingga keduanya bekerja bersama.",
+    "optionExplanations": {
+      "A": "On-premises berarti semuanya berjalan di pusat data Anda sendiri, tanpa koneksi ke cloud.",
+      "B": "\"Mixed\" bukan model deployment cloud standar.",
+      "C": "Benar. Hybrid menghubungkan resource cloud dan non-cloud.",
+      "D": "Deployment cloud berjalan sepenuhnya di cloud dan tidak melibatkan resource on-premises yang sudah ada."
+    },
+    "keyConcept": "Deployment hybrid menghubungkan resource cloud dengan resource on-premises.",
+    "translatedFromVersion": "4a49041c7117"
+  },
+  "d1-0029": {
+    "explanation": "AWS Elastic Disaster Recovery mereplikasi server secara terus-menerus ke area staging berbiaya rendah di Region pemulihan. Saat terjadi gangguan, layanan ini meluncurkan instance pemulihan dalam hitungan menit, sehingga memenuhi kebijakan standby dalam hitungan menit.",
+    "optionExplanations": {
+      "A": "Benar. Elastic Disaster Recovery menjaga salinan yang direplikasi terus-menerus di Region lain dan meluncurkannya dalam hitungan menit setelah gangguan.",
+      "B": "Application Migration Service mereplikasi server untuk memindahkannya ke AWS satu kali. Layanan ini dibuat untuk cutover migrasi, bukan untuk failover berkelanjutan ke Region standby.",
+      "C": "AWS Backup membuat dan menyimpan backup sesuai jadwal. Pemulihan dari backup memakan waktu lebih lama, dan layanan ini tidak menyiapkan lingkungan standby hasil replikasi yang siap dijalankan dalam hitungan menit.",
+      "D": "AWS Glue adalah layanan integrasi data serverless (ETL). Layanan ini tidak memiliki fungsi disaster recovery atau replikasi server."
+    },
+    "keyConcept": "AWS Elastic Disaster Recovery mereplikasi server secara terus-menerus sehingga lingkungan pemulihan dapat dijalankan dalam hitungan menit.",
+    "translatedFromVersion": "d959efd62c46"
+  },
+  "d1-0030": {
+    "explanation": "Untuk jangka waktu yang sama, Standard Reserved Instances dengan pembayaran All Upfront memberi diskon terbesar. Convertible RIs dan pembayaran di muka yang lebih kecil mengurangi diskon, dan On-Demand tidak memiliki diskon.",
+    "optionExplanations": {
+      "A": "On-Demand tidak mendapat diskon, dan tidak memiliki opsi upfront atau Convertible.",
+      "B": "Convertible RIs memiliki diskon lebih kecil daripada Standard RIs karena dapat ditukar.",
+      "C": "Standard dengan No Upfront lebih murah daripada On-Demand, tetapi diskonnya lebih kecil daripada All Upfront.",
+      "D": "Benar. Kelas Standard dengan pembayaran All Upfront memiliki diskon terbesar."
+    },
+    "keyConcept": "Kelas Standard dengan pembayaran All Upfront memberi diskon Reserved Instance terbesar.",
+    "translatedFromVersion": "30cc0ef24ce7"
+  },
+  "d1-0031": {
+    "explanation": "Economies of scale berarti karena AWS mengumpulkan pemakaian dari sangat banyak pelanggan, biaya per unitnya turun, dan AWS meneruskan penghematan itu dalam bentuk harga yang lebih rendah. Bayar sesuai pemakaian adalah prinsip harga yang terpisah.",
+    "optionExplanations": {
+      "A": "Harga tidak bergantung pada berapa lama Anda menjadi pelanggan. Penghematan berasal dari volume AWS.",
+      "B": "Harga tidak naik dari waktu ke waktu. Yang terjadi justru sebaliknya karena economies of scale.",
+      "C": "Benar. Seiring AWS tumbuh, biayanya turun, dan AWS menurunkan harga.",
+      "D": "Bayar sesuai pemakaian adalah model harga dan bukan arti dari economies of scale."
+    },
+    "keyConcept": "Economies of scale berarti AWS menurunkan harganya seiring pertumbuhan dan pengumpulan pemakaian.",
+    "translatedFromVersion": "4c7261bc1751"
+  },
+  "d1-0032": {
+    "explanation": "AWS CodeDeploy mengotomatisasi deployment aplikasi ke instance EC2, Lambda, ECS, dan server on-premises, sehingga cocok untuk arsitektur hybrid. Layanan lainnya menangani streaming, analitik, dan kueri.",
+    "optionExplanations": {
+      "A": "Amazon Kinesis menerima dan memproses data streaming. Layanan ini tidak men-deploy aplikasi.",
+      "B": "Amazon QuickSight adalah alat business intelligence untuk dasbor, bukan untuk deployment.",
+      "C": "Benar. CodeDeploy men-deploy aplikasi ke server AWS dan on-premises.",
+      "D": "Amazon Athena menjalankan kueri SQL pada data di S3. Layanan ini tidak men-deploy aplikasi."
+    },
+    "keyConcept": "AWS CodeDeploy men-deploy aplikasi ke server AWS maupun on-premises.",
+    "translatedFromVersion": "85d67944aff1"
+  },
+  "d1-0033": {
+    "explanation": "AWS Global Accelerator memberi aplikasi alamat IP anycast statis dan mengirim lalu lintas pengguna melalui jaringan global AWS ke endpoint terdekat yang paling sehat. Ini meningkatkan kinerja bagi pengguna di seluruh dunia dan melakukan failover secara otomatis.",
+    "optionExplanations": {
+      "A": "Benar. Global Accelerator mengarahkan pengguna melalui jaringan AWS ke endpoint sehat dengan kinerja terbaik.",
+      "B": "AWS Direct Connect adalah tautan privat khusus antara lokasi on-premises dan AWS. Layanan ini tidak mengarahkan pengguna publik ke endpoint terbaik.",
+      "C": "DAX adalah cache in-memory yang ditempatkan di depan tabel DynamoDB. DAX mempercepat pembacaan dan tidak mengarahkan lalu lintas pengguna antar endpoint.",
+      "D": "S3 Transfer Acceleration mempercepat unggahan ke bucket S3 melalui edge locations. Layanan ini bukan cara untuk memilih di antara endpoint aplikasi."
+    },
+    "keyConcept": "AWS Global Accelerator mengarahkan pengguna ke endpoint aplikasi terbaik melalui jaringan global AWS.",
+    "translatedFromVersion": "152106164ee8"
+  },
+  "d1-0034": {
+    "explanation": "Amazon CloudFront adalah content delivery network yang menyimpan cache konten di edge locations dekat pengguna. Ini menurunkan latensi bagi pengguna akhir dan mengurangi beban pada origin, yang juga membantu menjaga aplikasi tetap tersedia.",
+    "optionExplanations": {
+      "A": "Pelacakan aktivitas pengguna dan penggunaan API dilakukan oleh AWS CloudTrail.",
+      "B": "Benar. Caching di edge mengurangi beban origin dan membantu ketersediaan.",
+      "C": "Disaster recovery disediakan oleh layanan seperti AWS Elastic Disaster Recovery dan backup, bukan CloudFront.",
+      "D": "Penyimpanan arsip berbiaya rendah disediakan oleh kelas Amazon S3 Glacier.",
+      "E": "Benar. CloudFront mengirimkan konten ke pengguna dari edge locations terdekat dengan latensi rendah."
+    },
+    "keyConcept": "CloudFront menyimpan cache konten di edge untuk latensi rendah dan meringankan beban origin.",
+    "translatedFromVersion": "e18b525dc82f"
+  },
+  "d1-0035": {
+    "explanation": "AWS Cost and Usage Report adalah sumber data biaya yang paling rinci. Laporan ini dapat dikirim ke Amazon S3 dan dianalisis dengan alat seperti Amazon Athena. B salah karena Pricing Calculator memperkirakan biaya di masa depan. Pricing Calculator tidak melaporkan biaya yang sudah terjadi. C salah karena CloudWatch Logs menyimpan log aplikasi dan sistem, bukan data penagihan. D salah karena Flow Logs merekam informasi lalu lintas jaringan, bukan biaya.",
+    "optionExplanations": {
+      "A": "Benar. Cost and Usage Report berisi data biaya dan penggunaan yang paling rinci dan dikirim ke bucket S3 untuk dianalisis.",
+      "B": "Pricing Calculator memperkirakan biaya di masa depan. Pricing Calculator tidak melaporkan biaya yang sudah terjadi.",
+      "C": "CloudWatch Logs menyimpan log aplikasi dan sistem, bukan data penagihan.",
+      "D": "Flow Logs merekam informasi lalu lintas jaringan, bukan biaya."
+    },
+    "keyConcept": "AWS Cost and Usage Report",
+    "translatedFromVersion": "d7181bc86c8e"
+  },
+  "d1-0036": {
+    "explanation": "Prinsip desain cloud mencakup loose coupling, sehingga komponen dapat berubah dan gagal secara independen, serta memperlakukan resource sebagai sekali pakai, sehingga Anda dapat menggantinya alih-alih memperbaiki server yang tetap. Layanan terkelola biasanya lebih disukai daripada server yang dikelola sendiri.",
+    "optionExplanations": {
+      "A": "Kapasitas On-Demand tidak selalu lebih buruk daripada kapasitas reservasi. Pilihannya bergantung pada workload.",
+      "B": "Benar. Loose coupling mengurangi ketergantungan antar komponen.",
+      "C": "Layanan terkelola lebih disukai karena mengurangi pekerjaan operasional, bukan server yang dikelola sendiri.",
+      "D": "Benar. Resource sekali pakai mudah dibuat dan diganti, tidak seperti server yang tetap.",
+      "E": "Multi-AZ adalah dasar untuk ketersediaan, tetapi multi-Region mungkin juga diperlukan, sehingga ini bukan prinsip umum."
+    },
+    "keyConcept": "Utamakan loose coupling dan resource sekali pakai saat mendesain sistem cloud.",
+    "translatedFromVersion": "2dd0697def35"
+  },
+  "d1-0037": {
+    "explanation": "Memakai beberapa Availability Zones di beberapa Regions memberi redundansi dan toleransi kegagalan tertinggi, karena aplikasi tetap bertahan saat kehilangan satu AZ atau satu Region penuh. Ini juga menempatkan aplikasi lebih dekat dengan audiens global.",
+    "optionExplanations": {
+      "A": "AWS menyediakan infrastruktur redundan untuk Anda pakai, tetapi Anda harus mendesain aplikasi agar memanfaatkannya.",
+      "B": "Satu AZ adalah titik kegagalan tunggal.",
+      "C": "Beberapa AZs dalam satu Region melindungi dari kegagalan AZ tetapi tidak dari kegagalan seluruh Region.",
+      "D": "Benar. Multi-AZ dan multi-Region bersama-sama memberi redundansi dan toleransi kegagalan tertinggi."
+    },
+    "keyConcept": "Untuk redundansi tertinggi, deploy di beberapa AZs dan beberapa Regions.",
+    "translatedFromVersion": "fd75c51429c6"
+  },
+  "d1-0038": {
+    "explanation": "Amazon S3 menyimpan setiap objek secara redundan di beberapa Availability Zones, dan Amazon DynamoDB mereplikasi data tabel ke beberapa Availability Zones dalam sebuah Region. Karena itu keduanya tahan terhadap kegagalan server atau gangguan Availability Zone tanpa pelanggan perlu melakukan apa pun.",
+    "optionExplanations": {
+      "A": "Instance store adalah disk yang terpasang pada host instance EC2. Datanya tidak direplikasi dan hilang jika instance berhenti atau host gagal.",
+      "B": "Benar. S3 secara otomatis menyimpan objek di beberapa Availability Zones.",
+      "C": "Benar. DynamoDB secara otomatis mereplikasi data ke beberapa Availability Zones.",
+      "D": "Amazon Route 53 adalah layanan DNS global. Layanan ini me-resolve nama dan memeriksa kesehatan, dan tidak menyimpan data pelanggan yang direplikasi antar zona.",
+      "E": "AWS VPN membuat terowongan terenkripsi antar jaringan. Layanan ini membawa lalu lintas dan tidak menyimpan atau mereplikasi data."
+    },
+    "keyConcept": "Amazon S3 dan DynamoDB secara otomatis mereplikasi data ke beberapa Availability Zones.",
+    "translatedFromVersion": "b10f39838682"
+  },
+  "d1-0039": {
+    "explanation": "Prinsip desain Security mencakup mengaktifkan traceability (mencatat apa yang terjadi) dan fondasi identitas yang kuat dengan least privilege. CloudTrail dan izin yang sempit menerapkan keduanya. B salah karena Performance Efficiency berfokus pada menyesuaikan resource dengan kebutuhan workload. Mencatat panggilan API dan membatasi izin tidak membuat workload lebih cepat. C salah karena Cost Optimization berfokus pada mengurangi pengeluaran. Tindakan ini justru melindungi akun. D salah karena sustainability berfokus pada pengurangan dampak lingkungan. Tindakan ini tidak berkaitan langsung dengannya.",
+    "optionExplanations": {
+      "A": "Benar. Mengaktifkan traceability dan menerapkan least privilege adalah prinsip desain pilar Security.",
+      "B": "Performance Efficiency berfokus pada menyesuaikan resource dengan kebutuhan workload. Mencatat panggilan API dan membatasi izin tidak membuat workload lebih cepat.",
+      "C": "Cost Optimization berfokus pada mengurangi pengeluaran. Tindakan ini justru melindungi akun.",
+      "D": "Sustainability berfokus pada pengurangan dampak lingkungan. Tindakan ini tidak berkaitan langsung dengannya."
+    },
+    "keyConcept": "Well-Architected: pilar Security",
+    "translatedFromVersion": "b066cbc65643"
+  },
+  "d1-0040": {
+    "explanation": "Tag adalah label yang Anda pasang pada resource AWS. Setelah mengaktifkan cost allocation tags, Anda dapat menyaring resource dan membagi biaya berdasarkan proyek atau tim. A salah karena alarm memantau metrik dan mengirim notifikasi. Alarm tidak memberi label resource berdasarkan pemilik atau proyek. B salah karena Service Catalog memungkinkan Anda menawarkan produk yang disetujui kepada pengguna. Service Catalog tidak mengelompokkan resource yang sudah ada berdasarkan proyek dan pemilik. C salah karena Directory Service menyediakan direktori terkelola untuk pengguna dan perangkat. Directory Service tidak mengategorikan resource.",
+    "optionExplanations": {
+      "A": "Alarm memantau metrik dan mengirim notifikasi. Alarm tidak memberi label resource berdasarkan pemilik atau proyek.",
+      "B": "Service Catalog memungkinkan Anda menawarkan produk yang disetujui kepada pengguna. Service Catalog tidak mengelompokkan resource yang sudah ada berdasarkan proyek dan pemilik.",
+      "C": "Directory Service menyediakan direktori terkelola untuk pengguna dan perangkat. Directory Service tidak mengategorikan resource.",
+      "D": "Benar. Tag adalah label key-value, seperti Project atau Team, yang Anda pasang pada resource agar dapat dicari, dikelompokkan, dan dipakai untuk mengalokasikan biaya."
+    },
+    "keyConcept": "Tag resource",
+    "translatedFromVersion": "e2e9c3bb1f13"
+  },
+  "d1-0041": {
+    "explanation": "Business Support+ dan Enterprise Support menyertakan akses 24x7 ke Cloud Support Engineers lewat telepon, web, dan chat. Basic Support tidak mencakup kasus teknis, dan \"Standard Support\" serta \"Premium Support\" bukan nama paket.",
+    "optionExplanations": {
+      "A": "Basic Support hanya mencakup pertanyaan akun dan penagihan, sehingga tidak memiliki engineer dukungan teknis.",
+      "B": "Tidak ada paket bernama \"Standard Support\" dalam jajaran AWS Support saat ini.",
+      "C": "Benar. Enterprise Support menyertakan akses 24x7 ke Cloud Support Engineers.",
+      "D": "\"Premium Support\" adalah sebutan umum untuk penawaran AWS Support berbayar, bukan salah satu paketnya.",
+      "E": "Benar. Business Support+ menyertakan akses 24x7 lewat telepon, web, dan chat."
+    },
+    "keyConcept": "Akses 24x7 ke Cloud Support Engineers dimulai dari Business Support+.",
+    "translatedFromVersion": "dbe0cf3339b4"
+  },
+  "d1-0042": {
+    "explanation": "Dalam model deployment cloud, AWS memiliki dan mengoperasikan pusat data, sehingga Anda tidak menjalankan atau memelihara fasilitas fisik. On-premises mengharuskan Anda menjalankannya, dan IaaS serta PaaS adalah model layanan, bukan model deployment.",
+    "optionExplanations": {
+      "A": "On-premises berarti Anda menjalankan dan memelihara pusat data Anda sendiri.",
+      "B": "IaaS adalah model layanan yang menjelaskan apa yang Anda peroleh (server virtual). IaaS bukan model deployment.",
+      "C": "PaaS juga model layanan dan bukan model deployment.",
+      "D": "Benar. Di cloud, penyedia yang menjalankan pusat data."
+    },
+    "keyConcept": "Model deployment cloud menghilangkan kebutuhan untuk menjalankan pusat data fisik.",
+    "translatedFromVersion": "10a623565340"
+  },
+  "d1-0043": {
+    "explanation": "Replikasi otomatis sebuah EBS volume di dalam Availability Zone-nya melindungi data dari kegagalan satu komponen yang mendasarinya. Perlindungan itu adalah durability: data tetap ada saat perangkat keras gagal.",
+    "optionExplanations": {
+      "A": "Elasticity adalah kemampuan menambah atau mengurangi kapasitas saat permintaan berubah. Mereplikasi volume tidak mengubah jumlah kapasitas yang tersedia.",
+      "B": "Benar. Durability berarti data bertahan dari kegagalan komponen, yang disediakan oleh replikasi di dalam zona.",
+      "C": "Traceability berarti melacak siapa melakukan apa, yang disediakan oleh layanan seperti CloudTrail. Mereplikasi volume tidak merekam aktivitas.",
+      "D": "Accessibility menggambarkan seberapa mudah pengguna menjangkau sebuah resource. Replikasi melindungi data yang tersimpan dan tidak mengubah cara data dijangkau."
+    },
+    "keyConcept": "Mereplikasi EBS volumes di dalam Availability Zone memberi durability terhadap kegagalan perangkat keras.",
+    "translatedFromVersion": "b811840fcab2"
+  },
+  "d1-0044": {
+    "explanation": "Elasticity adalah menambah dan mengurangi resource saat permintaan berubah, sehingga Anda hanya membayar yang Anda butuhkan. EC2 Auto Scaling dan layanan serverless melakukannya secara otomatis. Multi-AZ, multi-Region, dan load balancing meningkatkan ketersediaan dan distribusi, bukan elasticity.",
+    "optionExplanations": {
+      "A": "Beberapa AZs meningkatkan ketersediaan, bukan kemampuan menskalakan sesuai permintaan.",
+      "B": "Benar. Auto Scaling menambah dan mengurangi instance saat permintaan berubah.",
+      "C": "Region lain membantu latensi atau pemulihan, tetapi bukan penskalaan elastis.",
+      "D": "Elastic Load Balancing menyebarkan lalu lintas. Perubahan kapasitas berasal dari Auto Scaling.",
+      "E": "Benar. Layanan serverless menskalakan secara otomatis dan menagih hanya untuk pemakaian."
+    },
+    "keyConcept": "Gunakan Auto Scaling dan layanan serverless untuk mendapatkan manfaat elasticity.",
+    "translatedFromVersion": "c62e14bce149"
+  },
+  "d1-0045": {
+    "explanation": "Pelanggan dapat men-deploy infrastruktur ke beberapa AWS Regions, yang merupakan wilayah geografis terpisah, sehingga bencana yang memengaruhi satu Region tidak memengaruhi salinan di Region lain.",
+    "optionExplanations": {
+      "A": "Benar. Beberapa Regions memberi pemisahan geografis untuk disaster recovery.",
+      "B": "\"Perangkat transportasi\" bukan target deployment. Perangkat Snowball memindahkan data tetapi tidak dipakai untuk men-deploy infrastruktur.",
+      "C": "Paket dukungan memberi akses ke bantuan AWS. Paket dukungan tidak menjalankan infrastruktur.",
+      "D": "Edge locations mengirimkan konten dan tidak dipakai untuk men-deploy infrastruktur Anda demi pemulihan."
+    },
+    "keyConcept": "Deploy ke beberapa Regions untuk disaster recovery.",
+    "translatedFromVersion": "39386699d3ed"
+  },
+  "d1-0046": {
+    "explanation": "Pilar Performance Efficiency berfokus pada penggunaan resource komputasi secara efisien, termasuk memilih jenis dan ukuran resource yang tepat untuk workload serta menjaganya tetap mutakhir.",
+    "optionExplanations": {
+      "A": "Operational Excellence mencakup menjalankan workload dan meningkatkan operasi.",
+      "B": "Security mencakup melindungi data dan sistem.",
+      "C": "Benar. Performance Efficiency memandu pemilihan resource komputasi yang tepat untuk kebutuhan workload.",
+      "D": "Reliability mencakup pemulihan dari kegagalan dan pemenuhan permintaan."
+    },
+    "keyConcept": "Performance Efficiency mencakup pemilihan resource yang tepat untuk workload.",
+    "translatedFromVersion": "f1b1fd2a1d07"
+  },
+  "d1-0047": {
+    "explanation": "Minimal dua Availability Zones adalah dasar untuk high availability, sehingga jika satu gagal, yang lain tetap melayani. Satu AZ adalah titik kegagalan tunggal, dan lebih dari dua diperbolehkan tetapi bukan minimum.",
+    "optionExplanations": {
+      "A": "Satu AZ adalah titik kegagalan tunggal.",
+      "B": "Benar. Dua AZs adalah minimum untuk bertahan dari hilangnya satu AZ.",
+      "C": "Tiga AZs memberi ruang lebih, tetapi dua adalah minimum untuk high availability.",
+      "D": "Empat atau lebih bukan persyaratan minimum untuk high availability."
+    },
+    "keyConcept": "Gunakan setidaknya dua Availability Zones untuk high availability.",
+    "translatedFromVersion": "4ce61f1f3470"
+  },
+  "d1-0048": {
+    "explanation": "AWS menjalankan infrastrukturnya di banyak Regions geografis yang terpisah, masing-masing terdiri dari beberapa Availability Zones. Jangkauan di seluruh dunia ini disebut AWS Global Infrastructure.",
+    "optionExplanations": {
+      "A": "Agility adalah kecepatan Anda dapat menyediakan resource dan mencoba ide baru. Agility menggambarkan seberapa cepat Anda bekerja, bukan di mana AWS menempatkan fasilitasnya.",
+      "B": "Benar. Beberapa Regions di seluruh dunia membentuk AWS Global Infrastructure.",
+      "C": "Elasticity adalah menaikkan dan menurunkan skala resource sesuai permintaan. Regions adalah lokasi, bukan kemampuan penskalaan.",
+      "D": "Harga bayar sesuai pemakaian berarti Anda hanya membayar apa yang Anda gunakan. Ini adalah model penagihan dan tidak berkaitan dengan tempat AWS beroperasi."
+    },
+    "keyConcept": "AWS Regions dan Availability Zones bersama-sama membentuk AWS Global Infrastructure.",
+    "translatedFromVersion": "3aac4b12b398"
+  },
+  "d1-0049": {
+    "explanation": "Elasticity memungkinkan workload menambah kapasitas saat permintaan pengguna naik dan melepasnya saat permintaan turun. Harga bayar sesuai pemakaian hanya menagih yang digunakan, sehingga perusahaan tidak membayar kapasitas yang menganggur pada masa sepi.",
+    "optionExplanations": {
+      "A": "High availability menjaga aplikasi tetap berjalan saat terjadi kegagalan dengan memakai beberapa Availability Zones. High availability meningkatkan uptime dan tidak mengubah berapa yang Anda bayar saat permintaan berubah-ubah.",
+      "B": "Dalam shared responsibility model, tugas keamanan antara AWS dan pelanggan. Model ini tidak memengaruhi biaya permintaan yang bervariasi.",
+      "C": "Benar. Elasticity menyesuaikan kapasitas dengan permintaan, sehingga perusahaan tidak membayar resource yang tidak terpakai.",
+      "D": "Benar. Harga bayar sesuai pemakaian hanya menagih resource yang digunakan.",
+      "E": "Reliability adalah kemampuan workload untuk pulih dari kegagalan dan terus berfungsi. Reliability mendukung uptime dan tidak menurunkan biaya permintaan yang bervariasi."
+    },
+    "keyConcept": "Elasticity dan harga bayar sesuai pemakaian menjaga biaya selaras dengan permintaan yang berubah.",
+    "translatedFromVersion": "e24b7a3d3617"
+  },
+  "d1-0050": {
+    "explanation": "Pilar Sustainability berfokus pada meminimalkan dampak lingkungan dari menjalankan workload. Menjaga resource tetap terpakai secara tinggi dan memakai perangkat keras yang efisien adalah praktik utamanya. B salah karena penghematan biaya mungkin menyusul, tetapi tujuan yang disebutkan adalah dampak lingkungan, yang menjadi cakupan Sustainability. C salah karena security melindungi data dan akses. Tujuan di sini bukan soal perlindungan. D salah karena Performance Efficiency berfokus pada memenuhi permintaan dengan resource yang sesuai. Tujuan di sini adalah dampak lingkungan yang lebih rendah.",
+    "optionExplanations": {
+      "A": "Benar. Memaksimalkan pemanfaatan dan memakai perangkat keras yang lebih efisien adalah prinsip desain pilar Sustainability, yang bertujuan mengurangi dampak lingkungan.",
+      "B": "Penghematan biaya mungkin menyusul, tetapi tujuan yang disebutkan adalah dampak lingkungan, yang menjadi cakupan Sustainability.",
+      "C": "Security melindungi data dan akses. Tujuan di sini bukan soal perlindungan.",
+      "D": "Performance Efficiency berfokus pada memenuhi permintaan dengan resource yang sesuai. Tujuan di sini adalah dampak lingkungan yang lebih rendah."
+    },
+    "keyConcept": "Well-Architected: pilar Sustainability",
+    "translatedFromVersion": "99cd8cfa25f3"
+  },
+  "d1-0051": {
+    "explanation": "AWS Well-Architected Framework memiliki enam pilar: operational excellence, security, reliability, performance efficiency, cost optimization, dan sustainability. Performance efficiency dan security adalah dua di antaranya.",
+    "optionExplanations": {
+      "A": "Beberapa Availability Zones adalah teknik desain untuk toleransi kegagalan. Ini bukan salah satu dari enam pilar.",
+      "B": "Benar. Performance efficiency adalah pilar dari Framework.",
+      "C": "Benar. Security adalah pilar dari Framework.",
+      "D": "Penggunaan enkripsi adalah praktik keamanan yang termasuk dalam pilar security. Enkripsi bukan pilar tersendiri.",
+      "E": "High availability adalah hasil yang dibantu dicapai oleh pilar reliability. High availability bukan pilar tersendiri."
+    },
+    "keyConcept": "Enam pilar Well-Architected mencakup performance efficiency dan security.",
+    "translatedFromVersion": "eb067e800f8e"
+  },
+  "d1-0052": {
+    "explanation": "Saat memecah monolit, terapkan loose coupling agar bagian-bagiannya dapat berubah dan gagal secara independen, dan rancang untuk scalability agar tiap bagian dapat tumbuh sesuai permintaan. Pemantauan manual, server tetap, dan ketergantungan pada komponen individual bertentangan dengan prinsip cloud.",
+    "optionExplanations": {
+      "A": "Praktik terbaik cloud adalah mengotomatisasi pemantauan, bukan melakukannya secara manual.",
+      "B": "Server tetap menghalangi penskalaan. Resource sekali pakai yang mudah diganti adalah norma.",
+      "C": "Benar. Komponen yang terhubung secara longgar dapat diubah dan diskalakan secara independen.",
+      "D": "Bergantung pada komponen individual menciptakan titik kegagalan tunggal.",
+      "E": "Benar. Mendesain untuk scalability memungkinkan tiap bagian tumbuh sesuai permintaan."
+    },
+    "keyConcept": "Rancang ulang monolit dengan loose coupling dan scalability.",
+    "translatedFromVersion": "40136225f98a"
+  },
+  "d1-0053": {
+    "explanation": "AWS CAF mengelompokkan saran adopsi cloud ke dalam enam perspektif. Perspektif Business berfokus pada strategi, portofolio, dan nilai, sehingga inilah yang menghubungkan setiap proyek cloud dengan hasil bisnis. B salah karena people mencakup budaya, pelatihan, dan perubahan organisasi. People membantu staf beradaptasi, tetapi tidak menentukan hasil bisnis mana yang membenarkan pendanaan. C salah karena platform mencakup arsitektur, penyediaan, dan membangun lingkungan teknis. Platform tidak mengaitkan pengeluaran dengan hasil bisnis. D salah karena security mencakup identitas, perlindungan data, dan deteksi ancaman. Security tidak bertugas mengaitkan proyek dengan nilai bisnis.",
+    "optionExplanations": {
+      "A": "Benar. Perspektif Business memastikan investasi cloud mempercepat transformasi digital dan dikaitkan dengan hasil bisnis, tepat seperti tujuan ini yaitu menghubungkan setiap proyek dengan hasil yang terukur.",
+      "B": "People mencakup budaya, pelatihan, dan perubahan organisasi. People membantu staf beradaptasi, tetapi tidak menentukan hasil bisnis mana yang membenarkan pendanaan.",
+      "C": "Platform mencakup arsitektur, penyediaan, dan membangun lingkungan teknis. Platform tidak mengaitkan pengeluaran dengan hasil bisnis.",
+      "D": "Security mencakup identitas, perlindungan data, dan deteksi ancaman. Security tidak bertugas mengaitkan proyek dengan nilai bisnis."
+    },
+    "keyConcept": "Perspektif Business pada AWS CAF",
+    "translatedFromVersion": "1072a7d48a9d"
+  },
+  "d1-0054": {
+    "explanation": "Kekhawatiran tentang peran, keterampilan, dan budaya adalah masalah people. Dalam AWS CAF, perspektif People adalah yang merencanakan pelatihan, keselarasan organisasi, dan kepemimpinan perubahan. A salah karena security mencakup melindungi data dan mendeteksi ancaman. Security tidak merencanakan pelatihan atau perubahan peran bagi staf. B salah karena platform mencakup arsitektur teknis dan penyediaan lingkungan cloud, bukan sisi manusia dari perubahan. C salah karena operations mencakup menjalankan dan memantau workload setelah berada di cloud. Operations tidak mencakup mempersiapkan staf dan budaya untuk perpindahan.",
+    "optionExplanations": {
+      "A": "Security mencakup melindungi data dan mendeteksi ancaman. Security tidak merencanakan pelatihan atau perubahan peran bagi staf.",
+      "B": "Platform mencakup arsitektur teknis dan penyediaan lingkungan cloud, bukan sisi manusia dari perubahan.",
+      "C": "Operations mencakup menjalankan dan memantau workload setelah berada di cloud. Operations tidak mencakup mempersiapkan staf dan budaya untuk perpindahan.",
+      "D": "Benar. Perspektif People menjembatani teknologi dan bisnis dengan menangani keterampilan, pelatihan, perubahan peran, dan manajemen perubahan, yang dibutuhkan tim ini."
+    },
+    "keyConcept": "Perspektif People pada AWS CAF",
+    "translatedFromVersion": "08ea1c9e239a"
+  },
+  "d1-0055": {
+    "explanation": "Karena AWS beroperasi dalam skala masif, biaya per unitnya turun, dan AWS meneruskan penghematan itu kepada pelanggan dalam bentuk penurunan harga secara berkala. Jenis instance baru, elasticity, dan keandalan perangkat keras adalah manfaat lain.",
+    "optionExplanations": {
+      "A": "Benar. Penurunan harga adalah hasil dari economies of scale AWS.",
+      "B": "Jenis instance baru berasal dari inovasi AWS, bukan economies of scale.",
+      "C": "Menaikkan dan menurunkan skala adalah elasticity, manfaat yang berbeda.",
+      "D": "Keandalan perangkat keras berkaitan dengan kualitas infrastruktur, bukan economies of scale."
+    },
+    "keyConcept": "Economies of scale memungkinkan AWS menurunkan harga secara berkala.",
+    "translatedFromVersion": "e7a220e58075"
+  },
+  "d1-0056": {
+    "explanation": "AWS menawarkan dua model lisensi untuk banyak produk: license included, yaitu biaya lisensi sudah masuk ke harga per jam, dan bring your own license. Memakai kembali lisensi yang sudah dibayar perusahaan disebut BYOL, sehingga lisensi tidak dibayar dua kali.",
+    "optionExplanations": {
+      "A": "Benar. Dengan BYOL, Anda memakai lisensi yang sudah dimiliki di AWS, misalnya pada Amazon EC2 Dedicated Hosts bila ketentuan lisensi mewajibkannya, sehingga Anda tidak membayar lisensi dua kali.",
+      "B": "Pada license included, biaya lisensi menjadi bagian dari harga instance per jam, sehingga perusahaan akan membayar lisensi lagi.",
+      "C": "Savings Plans memberi diskon pemakaian komputasi sebagai imbalan atas komitmen. Itu adalah diskon harga dan tidak memungkinkan Anda memakai ulang lisensi yang sudah ada.",
+      "D": "Free Tier memberi pemakaian gratis terbatas bagi pelanggan baru. Ini bukan model lisensi dan tidak mencakup lisensi SQL Server untuk produksi."
+    },
+    "keyConcept": "Bring your own license (BYOL) memungkinkan Anda memakai ulang lisensi yang sudah dimiliki di AWS.",
+    "translatedFromVersion": "d05026baeb04"
+  },
+  "d1-0057": {
+    "explanation": "Rightsizing berarti memilih ukuran resource yang sesuai dengan kebutuhan sebenarnya. AWS Compute Optimizer menganalisis metrik pemakaian dan merekomendasikan tipe instance yang lebih tepat, sehingga pemborosan berkurang. A salah karena instance yang lebih besar lebih mahal, padahal instance yang ada hampir tidak terpakai. B salah karena langkah ini mengunci pembayaran untuk instance yang terlalu besar dan tidak menghilangkan pemborosan. C salah karena instance tambahan menaikkan biaya dan tidak mengatasi pemakaian yang rendah.",
+    "optionExplanations": {
+      "A": "Instance yang lebih besar lebih mahal, padahal instance yang ada hampir tidak terpakai.",
+      "B": "Langkah ini mengunci pembayaran untuk instance yang terlalu besar dan tidak menghilangkan pemborosan.",
+      "C": "Instance tambahan menaikkan biaya dan tidak mengatasi pemakaian yang rendah.",
+      "D": "Benar. Rightsizing menyesuaikan ukuran instance dengan pemakaian sebenarnya, dan Compute Optimizer menganalisis utilisasi untuk merekomendasikan tipe yang lebih kecil atau lebih sesuai."
+    },
+    "keyConcept": "Rightsizing dengan AWS Compute Optimizer",
+    "translatedFromVersion": "1e062cfa4c36"
+  },
+  "d1-0058": {
+    "explanation": "Cloud menurunkan total cost of ownership karena menghilangkan biaya perangkat keras dan data center serta menurunkan biaya operasional. Cloud juga mengganti belanja modal dengan biaya variabel, sehingga capex turun, bukan naik. Rencana pembayaran tertunda dan jalur kredit bukan fitur harga AWS.",
+    "optionExplanations": {
+      "A": "Benar. Cloud menurunkan TCO dengan menghilangkan biaya perangkat keras dan data center.",
+      "B": "Cloud mengurangi belanja modal (capex), bukan menambahnya.",
+      "C": "Benar. Infrastruktur yang perlu dikelola lebih sedikit, sehingga biaya operasional seperti listrik, fasilitas, dan administrasi ikut turun.",
+      "D": "AWS tidak menyediakan rencana pembayaran tertunda bagi startup sebagai fitur harga standar.",
+      "E": "AWS tidak menawarkan jalur kredit bisnis. Kredit adalah promosi, bukan jalur kredit."
+    },
+    "keyConcept": "Cloud menurunkan TCO dan biaya operasional serta mengurangi belanja modal.",
+    "translatedFromVersion": "1cc5b520cc23"
+  },
+  "d1-0059": {
+    "explanation": "Perbandingan TCO mencakup biaya memiliki dan menjalankan infrastruktur: server, penyimpanan, jaringan, listrik, dan fasilitas data center, termasuk keamanannya. Manajemen proyek, lisensi antivirus, dan pengembangan perangkat lunak sama di mana pun aplikasi berjalan, sehingga tidak dibandingkan.",
+    "optionExplanations": {
+      "A": "Biaya manajemen proyek sama di on-premises maupun di AWS, sehingga tidak memengaruhi perbandingan.",
+      "B": "Lisensi antivirus adalah biaya perangkat lunak yang dibayar di kedua model, sehingga bukan bagian dari perbandingan infrastruktur.",
+      "C": "Benar. Keamanan data center adalah biaya fasilitas yang ditanggung di on-premises dan dihilangkan di AWS.",
+      "D": "Biaya pengembangan perangkat lunak sama di kedua lingkungan."
+    },
+    "keyConcept": "Perbandingan TCO mencakup biaya infrastruktur dan data center, bukan biaya pengembangan atau proyek.",
+    "translatedFromVersion": "32d7d928b809"
+  },
+  "d1-0060": {
+    "explanation": "Pelacakan portofolio, manajemen risiko, dan manajemen keuangan cloud adalah kapabilitas tata kelola. Perspektif Governance membantu organisasi memaksimalkan manfaat dan meminimalkan risiko selama bertransformasi. A salah karena Platform berkaitan dengan merancang dan membangun lingkungan teknis, bukan mengelola risiko program atau anggaran. B salah karena People mencakup pelatihan dan budaya, bukan melacak proyek, risiko, atau biaya cloud. D salah karena Security melindungi data dan workload. Mengelola kemajuan program dan pengeluaran termasuk Governance, bukan Security.",
+    "optionExplanations": {
+      "A": "Platform berkaitan dengan merancang dan membangun lingkungan teknis, bukan mengelola risiko program atau anggaran.",
+      "B": "People mencakup pelatihan dan budaya, bukan melacak proyek, risiko, atau biaya cloud.",
+      "C": "Benar. Perspektif Governance menyelaraskan inisiatif cloud dengan tujuan bisnis sambil mengelola kemajuan program, risiko, dan manajemen keuangan cloud di seluruh portofolio.",
+      "D": "Security melindungi data dan workload. Mengelola kemajuan program dan pengeluaran termasuk Governance, bukan Security."
+    },
+    "keyConcept": "Perspektif Governance pada AWS CAF",
+    "translatedFromVersion": "d95af380fe8e"
+  },
+  "d1-0061": {
+    "explanation": "Aplikasi di AWS sebaiknya memakai komponen yang loosely coupled, sehingga setiap komponen dapat diskalakan atau gagal sendiri tanpa memengaruhi yang lain. Tight coupling menyebarkan kegagalan antarkomponen.",
+    "optionExplanations": {
+      "A": "Komponen yang tightly coupled meneruskan kegagalan, sehingga satu kegagalan dapat menjatuhkan seluruh aplikasi.",
+      "B": "Benar. Komponen yang loosely coupled mengurangi dampak kegagalan dan perubahan.",
+      "C": "\"Infrequently coupled\" bukan prinsip desain.",
+      "D": "\"Frequently coupled\" menambah ketergantungan, yang berlawanan dengan tujuan."
+    },
+    "keyConcept": "Rancang aplikasi dengan komponen yang loosely coupled.",
+    "translatedFromVersion": "6583c920f55d"
+  },
+  "d1-0062": {
+    "explanation": "Karena resource dapat disediakan sesuai permintaan lewat console atau APIs, lab tidak perlu membeli atau memasang perangkat keras. AWS sudah memiliki kapasitasnya, sehingga satu permintaan membuat server dalam hitungan menit. Kecepatan swalayan ini adalah manfaat agility dari cloud.",
+    "optionExplanations": {
+      "A": "Antrean tiket tetap bergantung pada orang untuk memproses tiap permintaan. Penyediaan di AWS bersifat swalayan dan otomatis, sehingga tidak perlu tiket.",
+      "B": "AWS tidak memeriksa kode aplikasi sebelum membuat server, dan pemeriksaan seperti itu tidak akan membuat server muncul lebih cepat.",
+      "C": "Benar. AWS sudah memiliki kapasitasnya, sehingga permintaan lewat console, command line, atau API membuat resource dalam hitungan menit.",
+      "D": "AWS tidak memesan perangkat keras dari vendor milik lab. Pelanggan tidak perlu membeli perangkat keras sama sekali karena AWS yang memiliki kapasitasnya."
+    },
+    "keyConcept": "Agility berarti menyediakan resource sesuai permintaan dalam hitungan menit secara swalayan, tanpa menunggu perangkat keras.",
+    "translatedFromVersion": "438df4bcca25"
+  },
+  "d1-0063": {
+    "explanation": "Pelanggan bertanggung jawab penuh atas kontrol keamanan di dalam lingkungannya sendiri, seperti mengatur rute lalu lintas aplikasi dengan security groups dan pengaturan jaringan (zone security). Menambal dan memelihara infrastruktur beserta kontrol fisiknya adalah tanggung jawab AWS.",
+    "optionExplanations": {
+      "A": "AWS menambal komponen infrastruktur yang dioperasikannya.",
+      "B": "AWS memelihara infrastruktur yang mendasarinya.",
+      "C": "Kontrol fisik dan lingkungan adalah tanggung jawab AWS.",
+      "D": "Benar. Pelanggan menentukan bagaimana lalu lintas aplikasi dirutekan dan dikendalikan di jaringannya."
+    },
+    "keyConcept": "Pelanggan mengendalikan rute lalu lintas ke aplikasinya; AWS memelihara infrastruktur dan kontrol fisik.",
+    "translatedFromVersion": "fa13a0ec0a3f"
+  },
+  "d1-0064": {
+    "explanation": "Merancang arsitektur, mengotomatiskan penyediaan, dan membangun pipeline adalah tugas teknis platform. Di AWS CAF, pekerjaan itu termasuk perspektif Platform. B salah karena Business menghubungkan investasi cloud dengan hasil bisnis, bukan merancang infrastruktur atau pipeline. C salah karena People mencakup keterampilan, pelatihan, dan budaya, bukan membangun lingkungan teknis. D salah karena Governance mengelola risiko dan biaya program, bukan merancang arsitektur atau membangun pipeline deployment.",
+    "optionExplanations": {
+      "A": "Benar. Perspektif Platform mencakup arsitektur platform, penyediaan dan orkestrasi, serta CI/CD, yaitu bahan dasar teknis yang dibutuhkan tim ini.",
+      "B": "Business menghubungkan investasi cloud dengan hasil bisnis, bukan merancang infrastruktur atau pipeline.",
+      "C": "People mencakup keterampilan, pelatihan, dan budaya, bukan membangun lingkungan teknis.",
+      "D": "Governance mengelola risiko dan biaya program, bukan merancang arsitektur atau membangun pipeline deployment."
+    },
+    "keyConcept": "Perspektif Platform pada AWS CAF",
+    "translatedFromVersion": "1bc6297e219b"
+  },
+  "d1-0065": {
+    "explanation": "Menyebar workload ke beberapa Availability Zones membuatnya tetap berjalan bila satu zona gagal. Ini sesuai prinsip design for failure, yang menganggap komponen pasti bisa gagal dan membangun sistem agar tidak ada satu kegagalan pun yang menjatuhkan aplikasi.",
+    "optionExplanations": {
+      "A": "Implement automation mengganti tugas manual dengan proses otomatis, misalnya deployment. Prinsip ini tidak menggambarkan penyebaran workload ke beberapa zona.",
+      "B": "Design for agility berkaitan dengan kecepatan menyediakan dan mengubah resource. Memakai beberapa Availability Zones tidak mempercepat perubahan.",
+      "C": "Benar. Memakai beberapa Availability Zones menyiapkan workload menghadapi kegagalan satu zona.",
+      "D": "Implement elasticity berarti menambah dan mengurangi kapasitas sesuai permintaan. Memakai lebih dari satu zona tidak dengan sendirinya mengubah kapasitas mengikuti permintaan."
+    },
+    "keyConcept": "Design for failure berarti memakai beberapa Availability Zones agar satu kegagalan tidak menghentikan aplikasi.",
+    "translatedFromVersion": "d9b38697b4e9"
+  },
+  "d1-0066": {
+    "explanation": "Manajemen identitas, deteksi ancaman, perlindungan data, dan respons insiden semuanya adalah kapabilitas keamanan. Perspektif Security pada AWS CAF membantu menjaga data dan workload tetap rahasia, utuh, dan tersedia. A salah karena Business mengaitkan proyek cloud dengan hasil bisnis, bukan menetapkan kontrol identitas atau respons insiden. B salah karena People mencakup pelatihan dan manajemen perubahan, bukan menyiapkan deteksi ancaman atau perlindungan data. D salah karena Platform membangun lingkungan teknis dan pipeline. Melindungi data dan menangani insiden termasuk Security.",
+    "optionExplanations": {
+      "A": "Business mengaitkan proyek cloud dengan hasil bisnis, bukan menetapkan kontrol identitas atau respons insiden.",
+      "B": "People mencakup pelatihan dan manajemen perubahan, bukan menyiapkan deteksi ancaman atau perlindungan data.",
+      "C": "Benar. Perspektif Security mencakup identity and access management, deteksi ancaman, perlindungan data, dan respons insiden, persis daftar yang diminta auditor.",
+      "D": "Platform membangun lingkungan teknis dan pipeline. Melindungi data dan menangani insiden termasuk Security."
+    },
+    "keyConcept": "Perspektif Security pada AWS CAF",
+    "translatedFromVersion": "a6b6a4394642"
+  },
+  "d1-0067": {
+    "explanation": "Layanan terkelola AWS dapat mengambil alih tugas TI rutin seperti menambal perangkat lunak basis data dan mencadangkan basis data (misalnya dengan Amazon RDS). Pengujian rilis, perancangan skema, dan penetration test tetap menjadi pekerjaan pelanggan.",
+    "optionExplanations": {
+      "A": "Benar. Dengan basis data terkelola seperti RDS, AWS menambal perangkat lunak basis datanya.",
+      "B": "Menguji rilis aplikasi adalah tugas pelanggan, karena AWS tidak mengenal aplikasi Anda.",
+      "C": "Benar. Layanan terkelola seperti RDS membuat cadangan otomatis.",
+      "D": "Membuat skema basis data bergantung pada aplikasi Anda dan menjadi tugas pelanggan.",
+      "E": "Penetration testing pada workload Anda sendiri adalah tugas pelanggan."
+    },
+    "keyConcept": "Layanan terkelola mengambil alih penambalan dan pencadangan; pelanggan menangani pekerjaan khusus aplikasi.",
+    "translatedFromVersion": "f98fb5b2bcbd"
+  },
+  "d1-0068": {
+    "explanation": "Otomatisasi mengubah pekerjaan manual yang berulang menjadi kode. Hasilnya menghemat tenaga kerja, mengurangi kesalahan, dan memudahkan penghapusan lingkungan yang tidak terpakai, yang semuanya adalah manfaat biaya. A salah karena otomatisasi tidak menghapus tagihan. Resource tetap berbiaya selama berjalan. B salah karena memakai CloudFormation tidak mengubah harga AWS. CloudFormation sendiri tidak dikenai biaya tambahan untuk sebagian besar tipe resource. D salah karena pada shared responsibility model, pelanggan tetap mengamankan aplikasinya. Otomatisasi tidak mengubah hal itu.",
+    "optionExplanations": {
+      "A": "Otomatisasi tidak menghapus tagihan. Resource tetap berbiaya selama berjalan.",
+      "B": "Memakai CloudFormation tidak mengubah harga AWS. CloudFormation sendiri tidak dikenai biaya tambahan untuk sebagian besar tipe resource.",
+      "C": "Benar. Otomatisasi menghemat waktu staf, mengurangi kesalahan manusia, dan memungkinkan tim menghapus lingkungan yang tidak diperlukan sehingga tidak lagi menimbulkan biaya.",
+      "D": "Pada shared responsibility model, pelanggan tetap mengamankan aplikasinya. Otomatisasi tidak mengubah hal itu."
+    },
+    "keyConcept": "Manfaat biaya dari otomatisasi (infrastructure as code)",
+    "translatedFromVersion": "5df5ce3a441b"
+  },
+  "d1-0069": {
+    "explanation": "Memiliki perangkat keras membutuhkan belanja modal besar di muka. Di AWS tidak ada perangkat keras yang dibeli, dan perusahaan membayar biaya operasional yang mengikuti pemakaian. A salah karena itu kebalikan dari yang terjadi saat pindah ke cloud. B salah karena pemakaian cloud bayar sesuai pemakaian adalah biaya operasional, bukan belanja modal. C salah karena perusahaan tetap membayar resource AWS yang dipakainya, yang merupakan biaya operasional.",
+    "optionExplanations": {
+      "A": "Ini kebalikan dari yang terjadi saat pindah ke cloud.",
+      "B": "Pemakaian cloud bayar sesuai pemakaian adalah biaya operasional, bukan belanja modal.",
+      "C": "Perusahaan tetap membayar resource AWS yang dipakainya, yang merupakan biaya operasional.",
+      "D": "Benar. Alih-alih membeli perangkat keras di muka, perusahaan membayar resource sesuai pemakaian, dan biayanya tercatat sebagai biaya operasional."
+    },
+    "keyConcept": "Dari belanja modal (capex) ke biaya operasional (opex) yang variabel",
+    "translatedFromVersion": "598f732de040"
+  },
+  "d1-0070": {
+    "explanation": "Menjalankan workload sehari-hari, termasuk pemantauan, insiden, penambalan, dan kapasitas, adalah pekerjaan operasional. Di AWS CAF, hal ini termasuk perspektif Operations. A salah karena People mencakup keterampilan dan budaya selama perubahan, bukan menjalankan pemantauan, penambalan, atau penanganan insiden. C salah karena Business berfokus pada strategi dan nilai bisnis, bukan menjalankan workload harian. D salah karena Governance mengelola risiko dan biaya program. Pemantauan dan penambalan harian adalah pekerjaan operasional.",
+    "optionExplanations": {
+      "A": "People mencakup keterampilan dan budaya selama perubahan, bukan menjalankan pemantauan, penambalan, atau penanganan insiden.",
+      "B": "Benar. Perspektif Operations mencakup observability, manajemen insiden, penambalan, dan manajemen kapasitas, yang menjaga layanan cloud berjalan pada tingkat yang disepakati.",
+      "C": "Business berfokus pada strategi dan nilai bisnis, bukan menjalankan workload harian.",
+      "D": "Governance mengelola risiko dan biaya program. Pemantauan dan penambalan harian adalah pekerjaan operasional."
+    },
+    "keyConcept": "Perspektif Operations pada AWS CAF",
+    "translatedFromVersion": "482d5dc8997e"
+  },
+  "d1-0071": {
+    "explanation": "Memindahkan server apa adanya, tanpa perubahan, disebut rehosting atau lift and shift. Strategi ini sering dipilih saat tenggat waktu ketat, dan workload dapat dioptimalkan setelah berjalan di AWS. A salah karena refactor mengubah arsitektur dan kode aplikasi, misalnya menjadi microservices. Rencananya tanpa perubahan kode, dan refactoring akan memakan waktu jauh lebih lama dari tiga bulan. B salah karena repurchase mengganti aplikasi dengan produk lain, biasanya SaaS. Di sini server yang sama dipindahkan, bukan diganti. C salah karena retire mematikan aplikasi yang tidak dibutuhkan lagi. Server ini masih dibutuhkan dan sedang dipindahkan.",
+    "optionExplanations": {
+      "A": "Refactor mengubah arsitektur dan kode aplikasi, misalnya menjadi microservices. Rencananya tanpa perubahan kode, dan refactoring akan memakan waktu jauh lebih lama dari tiga bulan.",
+      "B": "Repurchase mengganti aplikasi dengan produk lain, biasanya SaaS. Di sini server yang sama dipindahkan, bukan diganti.",
+      "C": "Retire mematikan aplikasi yang tidak dibutuhkan lagi. Server ini masih dibutuhkan dan sedang dipindahkan.",
+      "D": "Benar. Rehost, disebut juga lift and shift, memindahkan aplikasi ke AWS tanpa mengubahnya, dan ini cara tercepat untuk memenuhi tenggat yang ketat."
+    },
+    "keyConcept": "Strategi migrasi: Rehost (lift and shift)",
+    "translatedFromVersion": "236c8d7157d3"
+  },
+  "d1-0072": {
+    "explanation": "Anda dapat berinteraksi dengan layanan AWS lewat Management Console, command line interface, SDKs, dan APIs. On-premises, SaaS, dan hybrid menggambarkan model deployment atau penyampaian, bukan cara berinteraksi dengan AWS.",
+    "optionExplanations": {
+      "A": "Benar. AWS CLI memungkinkan Anda mengelola layanan dari terminal.",
+      "B": "On-premises adalah model deployment dan bukan cara berinteraksi dengan layanan AWS.",
+      "C": "Benar. SDKs memungkinkan kode Anda memanggil layanan AWS.",
+      "D": "Software as a service adalah model penyampaian aplikasi, bukan cara berinteraksi dengan AWS.",
+      "E": "Hybrid adalah model deployment yang menggabungkan sistem cloud dan on-premises."
+    },
+    "keyConcept": "Anda berinteraksi dengan AWS lewat console, CLI, SDKs, dan APIs.",
+    "translatedFromVersion": "dbb00e513909"
+  },
+  "d1-0073": {
+    "explanation": "Perusahaan sebaiknya men-deploy aplikasi di AWS Regions yang dekat dengan tiap kelompok pelanggan, yaitu di Jepang dan Jerman. Menempatkan resource di Regions dekat pengguna memperpendek jalur jaringan, dan dengan AWS perusahaan dapat menjangkau pasar global dalam hitungan menit tanpa membangun fasilitas.",
+    "optionExplanations": {
+      "A": "Benar. AWS memiliki Regions di seluruh dunia, sehingga perusahaan dapat menempatkan aplikasinya dekat pengguna dalam hitungan menit, yang menurunkan latensi tanpa memiliki fasilitas di sana.",
+      "B": "Fault tolerance membantu aplikasi bertahan saat terjadi kegagalan, tetapi tidak memperpendek jarak antara pengguna dan server.",
+      "C": "Bayar sesuai pemakaian (pay-as-you-go) menurunkan biaya, tetapi tidak mengubah tempat aplikasi berjalan, sehingga tidak mengubah latensi.",
+      "D": "Satu Availability Zone di Brasil jauh dari pengguna di Jepang dan Jerman, sehingga latensi tetap tinggi. Selain itu, tidak ada redundansi."
+    },
+    "keyConcept": "Men-deploy di AWS Regions dekat pelanggan menurunkan latensi tanpa membangun data center.",
+    "translatedFromVersion": "d16f5e1e23fa"
+  },
+  "d1-0074": {
+    "explanation": "AWS memudahkan perancangan untuk ketersediaan tinggi, misalnya dengan beberapa AZs, serta menaikkan atau menurunkan skala saat permintaan berubah. AWS tidak mengoperasikan aplikasi Anda, tidak menambalnya, dan tidak otomatis mereplikasi data Anda ke seluruh dunia.",
+    "optionExplanations": {
+      "A": "Data tetap berada di Region yang Anda pilih kecuali Anda mengatur replikasi, sehingga data tidak otomatis tersebar secara global.",
+      "B": "Pelanggan mengoperasikan aplikasinya sendiri. AWS mengoperasikan infrastrukturnya.",
+      "C": "Benar. Beberapa AZs dan layanan terkelola memudahkan pembangunan sistem dengan ketersediaan tinggi.",
+      "D": "Benar. Resource dapat naik dan turun skalanya mengikuti permintaan.",
+      "E": "Menambal perangkat lunak aplikasi adalah tanggung jawab pelanggan."
+    },
+    "keyConcept": "AWS memudahkan ketersediaan tinggi dan menyesuaikan diri dengan perubahan permintaan.",
+    "translatedFromVersion": "e19427f8ef25"
+  },
+  "d1-0075": {
+    "explanation": "Solusi yang tumbuh mengikuti pengguna, lalu lintas, atau data tanpa kehilangan performa digambarkan oleh elastisitas dan skalabilitas: resource ditambah saat permintaan naik dan dilepas saat turun. Paralelisme, decoupling, dan design for failure adalah prinsip lain.",
+    "optionExplanations": {
+      "A": "\"Think parallel\" berarti membagi pekerjaan agar berjalan paralel. Prinsip ini tidak menggambarkan penskalaan mengikuti pertumbuhan.",
+      "B": "Benar. Elastisitas membuat kapasitas mengikuti pertumbuhan permintaan.",
+      "C": "Decoupling mengurangi ketergantungan antarkomponen. Itu tidak berarti sistem dapat diskalakan.",
+      "D": "Design for failure berkaitan dengan bertahan saat komponen gagal, bukan pertumbuhan."
+    },
+    "keyConcept": "Elastisitas membuat solusi tumbuh sesuai permintaan tanpa kehilangan performa.",
+    "translatedFromVersion": "2982a8a881ed"
+  },
+  "d1-0076": {
+    "explanation": "Elastisitas membuat kapasitas naik dan turun mengikuti permintaan sebenarnya, sehingga pengguna tidak perlu memperkirakan pemakaian infrastruktur di masa depan. Mereka menyediakan apa yang dibutuhkan sekarang dan menyesuaikannya nanti, alih-alih menebak dan membeli kapasitas di muka.",
+    "optionExplanations": {
+      "A": "Men-deploy dengan cepat di beberapa Regions adalah manfaat jangkauan global. Hal ini mempercepat penyampaian ke pengguna dan tidak menghilangkan kebutuhan memperkirakan kapasitas.",
+      "B": "Keamanan AWS Cloud melindungi workload dan data. Hal ini tidak memengaruhi cara pengguna merencanakan kapasitas.",
+      "C": "Benar. Elastisitas menyesuaikan kapasitas dengan permintaan, sehingga kapasitas tidak perlu diperkirakan di muka.",
+      "D": "Biaya variabel yang lebih rendah berasal dari AWS yang menggabungkan pemakaian banyak pelanggan untuk memperoleh skala ekonomi. Hal ini menurunkan harga dan tidak menghilangkan kebutuhan memperkirakan pemakaian."
+    },
+    "keyConcept": "Elastisitas menghilangkan kebutuhan menebak kapasitas di masa depan karena resource menyesuaikan diri dengan permintaan.",
+    "translatedFromVersion": "f64db2c7b14f"
+  },
+  "d1-0077": {
+    "explanation": "AWS memiliki biaya variabel yang lebih rendah berkat skala ekonomi, dan biaya di muka yang lebih rendah karena Anda tidak membeli perangkat keras atau membangun data center. Data center tradisional dan tervirtualisasi membutuhkan investasi awal yang besar.",
+    "optionExplanations": {
+      "A": "Biaya di muka AWS lebih rendah, bukan lebih besar, karena tidak ada perangkat keras yang perlu dibeli.",
+      "B": "Biaya AWS bersifat variabel dan berdasarkan pemakaian, bukan tetap.",
+      "C": "Biaya variabelnya memang lebih rendah, tetapi biaya di muka juga lebih rendah, bukan lebih besar.",
+      "D": "Benar. AWS menawarkan biaya variabel dan biaya di muka yang lebih rendah."
+    },
+    "keyConcept": "AWS memiliki biaya variabel dan biaya di muka yang lebih rendah daripada data center tradisional.",
+    "translatedFromVersion": "690df0020eb4"
+  },
+  "d1-0078": {
+    "explanation": "Auto Scaling group menjaga jumlah instance sehat yang tepat dengan meluncurkan instance baru dan mengganti yang gagal di beberapa Availability Zones. Dengan begitu, aplikasi web tetap tersedia bila sebuah instance atau AZ gagal.",
+    "optionExplanations": {
+      "A": "Auto Scaling group bekerja di dalam satu Region, sehingga tidak dapat menambah instance di Regions lain.",
+      "B": "Benar. Instance ditambah atau diganti di beberapa AZs agar aplikasi tetap tersedia.",
+      "C": "Menempatkan konten statis lebih dekat ke pengguna dilakukan oleh Amazon CloudFront.",
+      "D": "Mendistribusikan permintaan ke beberapa instance dilakukan oleh Elastic Load Balancing, bukan Auto Scaling."
+    },
+    "keyConcept": "Auto Scaling group menambah atau mengganti instance di beberapa AZs agar aplikasi tetap tersedia.",
+    "translatedFromVersion": "99c4e0ba065e"
+  },
+  "d1-0079": {
+    "explanation": "Replatforming memindahkan workload disertai perubahan kecil untuk memanfaatkan cloud, seperti memakai Amazon RDS alih-alih mengelola MySQL sendiri. Kode aplikasi tetap sama, dan inilah yang membedakannya dari lift and shift biasa.",
+    "optionExplanations": {
+      "A": "Benar. Replatform, atau lift, tinker, and shift, melakukan optimasi kecil saat pemindahan, seperti mengganti basis data yang dikelola sendiri dengan layanan terkelola, tanpa menulis ulang aplikasi.",
+      "B": "Rehost menyalin server apa adanya, tanpa optimasi. Di sini basis data pindah ke layanan terkelola yang berbeda, sehingga lebih dari sekadar lift and shift biasa.",
+      "C": "Retain membiarkan workload di tempatnya untuk sementara. Basis data ini tidak tetap di tempat, karena dipindahkan ke Amazon RDS.",
+      "D": "Retire mematikan aplikasi yang tidak dibutuhkan siapa pun. Basis data ini masih dipakai dan dipindahkan, bukan dimatikan."
+    },
+    "keyConcept": "Replatform berarti optimasi kecil saat migrasi, seperti memindahkan basis data yang dikelola sendiri ke Amazon RDS.",
+    "translatedFromVersion": "6f3ec8a9ea70"
+  },
+  "d1-0080": {
+    "explanation": "Pilar Cost Optimization berkaitan dengan memberikan nilai bisnis dengan harga serendah mungkin. Membayar hanya untuk konsumsi, melacak pengeluaran per tim, dan tidak mengerjakan undifferentiated heavy lifting adalah prinsip-prinsipnya. A salah karena Reliability berkaitan dengan pemulihan dari kegagalan, bukan cara pengeluaran dilacak. B salah karena Security melindungi data dan akses. Memberi tag pengeluaran per tim bukan kontrol keamanan. C salah karena Operational Excellence berkaitan dengan menjalankan operasi dengan baik. Tujuan keuangan di sini berkaitan dengan pengeluaran, bukan operasi.",
+    "optionExplanations": {
+      "A": "Reliability berkaitan dengan pemulihan dari kegagalan, bukan cara pengeluaran dilacak.",
+      "B": "Security melindungi data dan akses. Memberi tag pengeluaran per tim bukan kontrol keamanan.",
+      "C": "Operational Excellence berkaitan dengan menjalankan operasi dengan baik. Tujuan keuangan di sini berkaitan dengan pengeluaran, bukan operasi.",
+      "D": "Benar. Menerapkan model konsumsi, mengaitkan pengeluaran dengan tim, dan menghindari undifferentiated heavy lifting adalah prinsip desain pilar Cost Optimization."
+    },
+    "keyConcept": "Well-Architected: pilar Cost Optimization",
+    "translatedFromVersion": "0617c220dd07"
+  },
+  "d1-0081": {
+    "explanation": "Membatalkan sistem lama berlisensi dan berlangganan pengganti SaaS adalah strategi Repurchase. Perusahaan berhenti menjalankan perangkat lunak itu sendiri dan membayar layanan yang di-hosting. A salah karena Rehost memindahkan aplikasi yang sama ke AWS. Di sini aplikasi lama ditinggalkan, bukan dipindahkan. B salah karena relocate memindahkan infrastruktur, seperti virtual machine VMware, ke AWS tanpa perubahan. Tidak ada yang dipindahkan di sini. D salah karena refactor merancang ulang dan membangun kembali aplikasi yang ada. Perusahaan membeli produk lain, bukan membangun ulang miliknya.",
+    "optionExplanations": {
+      "A": "Rehost memindahkan aplikasi yang sama ke AWS. Di sini aplikasi lama ditinggalkan, bukan dipindahkan.",
+      "B": "Relocate memindahkan infrastruktur, seperti virtual machine VMware, ke AWS tanpa perubahan. Tidak ada yang dipindahkan di sini.",
+      "C": "Benar. Repurchase, disebut juga drop and shop, mengganti aplikasi dengan produk lain, sering kali SaaS, alih-alih memindahkan yang lama.",
+      "D": "Refactor merancang ulang dan membangun kembali aplikasi yang ada. Perusahaan membeli produk lain, bukan membangun ulang miliknya."
+    },
+    "keyConcept": "Strategi migrasi: Repurchase (drop and shop)",
+    "translatedFromVersion": "dc7cbe310996"
+  },
+  "d1-0082": {
+    "explanation": "Membangun ulang monolit menjadi microservices di Lambda dan API Gateway adalah perubahan arsitektur, yang oleh AWS disebut Refactor atau Re-architect. Strategi ini membutuhkan usaha paling besar di antara strategi migrasi dan memberi manfaat cloud terbesar. A salah karena Rehost memindahkan aplikasi tanpa perubahan. Perusahaan ini membangun ulang desainnya, jadi bukan lift and shift biasa. B salah karena retain membiarkan aplikasi di tempatnya. Perusahaan ini mengubahnya. C salah karena repurchase membeli produk lain. Perusahaan ini membangun ulang aplikasinya sendiri.",
+    "optionExplanations": {
+      "A": "Rehost memindahkan aplikasi tanpa perubahan. Perusahaan ini membangun ulang desainnya, jadi bukan lift and shift biasa.",
+      "B": "Retain membiarkan aplikasi di tempatnya. Perusahaan ini mengubahnya.",
+      "C": "Repurchase membeli produk lain. Perusahaan ini membangun ulang aplikasinya sendiri.",
+      "D": "Benar. Refactoring merancang ulang aplikasi agar memakai layanan cloud-native, yang membutuhkan usaha pengembangan tetapi memberi skalabilitas dan agility terbesar."
+    },
+    "keyConcept": "Strategi migrasi: Refactor (re-architect)",
+    "translatedFromVersion": "bc7b55340fb5"
+  },
+  "d1-0083": {
+    "explanation": "Rencana migrasi yang baik menyingkirkan apa yang tidak dibutuhkan lagi sebelum memindahkan apa pun. Server tanpa pengguna adalah kandidat untuk strategi Retire, yang menghemat usaha migrasi dan biaya berkelanjutan. A salah karena rehosting berarti membayar untuk memindahkan dan menjalankan server yang tidak dipakai siapa pun. C salah karena retain untuk aplikasi yang masih dibutuhkan tetapi belum bisa dipindahkan. Server ini sama sekali tidak dipakai. D salah karena relocating juga memindahkan dan membayar server yang tidak dipakai. Pilihan yang lebih baik adalah mematikannya.",
+    "optionExplanations": {
+      "A": "Rehosting berarti membayar untuk memindahkan dan menjalankan server yang tidak dipakai siapa pun.",
+      "B": "Benar. Retire berarti mematikan aplikasi yang sudah tidak berguna, sehingga biaya turun dan jumlah yang harus dimigrasikan dan diamankan berkurang.",
+      "C": "Retain untuk aplikasi yang masih dibutuhkan tetapi belum bisa dipindahkan. Server ini sama sekali tidak dipakai.",
+      "D": "Relocating juga memindahkan dan membayar server yang tidak dipakai. Pilihan yang lebih baik adalah mematikannya."
+    },
+    "keyConcept": "Strategi migrasi: Retire",
+    "translatedFromVersion": "3e5f48eb58c5"
+  },
+  "d1-0084": {
+    "explanation": "Reliability adalah kemampuan workload menjalankan fungsinya dengan benar dan pulih dari kegagalan. Melatih kegagalan dan pulih secara otomatis adalah dua prinsip desain utamanya. A salah karena Cost Optimization berfokus pada menghindari pemborosan. Pengujian kegagalan tidak berkaitan dengan biaya. B salah karena Performance Efficiency berkaitan dengan memakai resource secara efisien sesuai permintaan workload, bukan pemulihan dari kegagalan. D salah karena Sustainability berkaitan dengan dampak lingkungan workload, bukan pengujian pemulihan.",
+    "optionExplanations": {
+      "A": "Cost Optimization berfokus pada menghindari pemborosan. Pengujian kegagalan tidak berkaitan dengan biaya.",
+      "B": "Performance Efficiency berkaitan dengan memakai resource secara efisien sesuai permintaan workload, bukan pemulihan dari kegagalan.",
+      "C": "Benar. Menguji prosedur pemulihan dan pulih otomatis dari kegagalan adalah prinsip desain pilar Reliability.",
+      "D": "Sustainability berkaitan dengan dampak lingkungan workload, bukan pengujian pemulihan."
+    },
+    "keyConcept": "Well-Architected: pilar Reliability",
+    "translatedFromVersion": "b45631289ea7"
+  },
+  "d1-0085": {
+    "explanation": "Membiarkan workload di tempatnya karena aturan kepatuhan atau investasi yang baru dilakukan, dan berencana meninjaunya kembali nanti, adalah strategi Retain. A salah karena retire mematikan aplikasi. Aplikasi ini masih dibutuhkan dan tetap dijalankan. B salah karena replatform memindahkan aplikasi dengan optimasi kecil. Bisnis memutuskan tidak memindahkannya. D salah karena repurchase mengganti aplikasi dengan produk baru. Tidak ada yang diganti di sini.",
+    "optionExplanations": {
+      "A": "Retire mematikan aplikasi. Aplikasi ini masih dibutuhkan dan tetap dijalankan.",
+      "B": "Replatform memindahkan aplikasi dengan optimasi kecil. Bisnis memutuskan tidak memindahkannya.",
+      "C": "Benar. Retain berarti membiarkan aplikasi di tempatnya untuk sementara, karena alasan seperti kepatuhan atau investasi yang baru dilakukan, lalu meninjau keputusan itu nanti.",
+      "D": "Repurchase mengganti aplikasi dengan produk baru. Tidak ada yang diganti di sini."
+    },
+    "keyConcept": "Strategi migrasi: Retain",
+    "translatedFromVersion": "78bccae1b4f8"
+  },
+  "d1-0086": {
+    "explanation": "Memindahkan seluruh lingkungan VMware ke VMware Cloud on AWS tanpa mengubah virtual machine adalah strategi Relocate. Ini salah satu cara tercepat untuk memindahkan dalam skala besar. B salah karena refactor merancang ulang aplikasi agar memakai layanan cloud-native. Di sini virtual machine tetap persis seperti semula. C salah karena repurchase mengganti aplikasi dengan produk lain. Di sini virtual machine yang sama yang dipindahkan. D salah karena retire mematikan aplikasi yang tidak dibutuhkan. Virtual machine ini masih dibutuhkan dan sedang dipindahkan.",
+    "optionExplanations": {
+      "A": "Benar. Relocate memindahkan banyak server, seperti virtual machine VMware, ke versi cloud dari platform yang sama tanpa perangkat keras baru, penulisan ulang, atau perubahan operasional.",
+      "B": "Refactor merancang ulang aplikasi agar memakai layanan cloud-native. Di sini virtual machine tetap persis seperti semula.",
+      "C": "Repurchase mengganti aplikasi dengan produk lain. Di sini virtual machine yang sama yang dipindahkan.",
+      "D": "Retire mematikan aplikasi yang tidak dibutuhkan. Virtual machine ini masih dibutuhkan dan sedang dipindahkan."
+    },
+    "keyConcept": "Strategi migrasi: Relocate (VMware Cloud on AWS)",
+    "translatedFromVersion": "c5ad49e6fdd6"
+  },
+  "d1-0087": {
+    "explanation": "Performance Efficiency berkaitan dengan memakai resource komputasi secara efisien dan mempertahankan efisiensi itu saat permintaan berubah. Memakai layanan serverless dan menjalankan eksperimen adalah dua prinsip desainnya. A salah karena Security melindungi data dan sistem. Membandingkan tipe instance lewat load test bukan kegiatan keamanan. C salah karena Sustainability berfokus pada pengurangan dampak lingkungan. Tim ini membandingkan performa, bukan dampak karbon. D salah karena Reliability berkaitan dengan pemulihan dari kegagalan. Load test untuk membandingkan opsi berkaitan dengan kecepatan dan kecocokan, bukan pemulihan.",
+    "optionExplanations": {
+      "A": "Security melindungi data dan sistem. Membandingkan tipe instance lewat load test bukan kegiatan keamanan.",
+      "B": "Benar. Memakai arsitektur serverless dan lebih sering bereksperimen untuk menemukan resource yang paling sesuai adalah prinsip desain pilar Performance Efficiency.",
+      "C": "Sustainability berfokus pada pengurangan dampak lingkungan. Tim ini membandingkan performa, bukan dampak karbon.",
+      "D": "Reliability berkaitan dengan pemulihan dari kegagalan. Load test untuk membandingkan opsi berkaitan dengan kecepatan dan kecocokan, bukan pemulihan."
+    },
+    "keyConcept": "Well-Architected: pilar Performance Efficiency",
+    "translatedFromVersion": "fb415b6b8bf5"
+  },
+  "d1-0088": {
+    "explanation": "Implement elasticity adalah prinsip desain cloud yang utama: menyediakan dan melepas resource secara otomatis sesuai permintaan, alih-alih menentukan ukuran untuk puncak terbesar yang diperkirakan. Menyediakan kapasitas untuk beban puncak dan selalu memilih instance terbesar adalah praktik lingkungan tradisional.",
+    "optionExplanations": {
+      "A": "Memakai instance terbesar membuang uang saat permintaan lebih rendah, dan satu instance besar tetap menjadi satu titik kegagalan. Rightsizing dan scaling out lebih disarankan.",
+      "B": "Menyediakan kapasitas untuk beban puncak membuat resource menganggur hampir sepanjang waktu. Itu pendekatan tradisional, sedangkan di cloud Anda dapat menskalakan sesuai permintaan.",
+      "C": "Scrum adalah proses pengembangan perangkat lunak. Itu bukan prinsip arsitektur untuk aplikasi cloud.",
+      "D": "Benar. Elastisitas menyediakan dan melepas resource sesuai permintaan, sehingga tidak ada biaya untuk resource yang menganggur."
+    },
+    "keyConcept": "Rancang untuk elastisitas: skalakan resource sesuai permintaan, bukan menyediakan untuk beban puncak.",
+    "translatedFromVersion": "f3733728f317"
+  },
+  "d1-0089": {
+    "explanation": "Saat keahlian belum ada, perusahaan dapat melibatkan AWS Professional Services atau AWS Partners. Mereka menawarkan keahlian migrasi, yaitu resource yang mendukung perjalanan migrasi. A salah karena Trusted Advisor memeriksa akun untuk peningkatan biaya, keamanan, dan performa, bukan menyediakan tenaga untuk menjalankan migrasi. B salah karena AWS Artifact memberi akses ke laporan kepatuhan dan perjanjian, bukan keahlian migrasi. C salah karena AWS Budgets mengatur peringatan pengeluaran, bukan bantuan migrasi langsung.",
+    "optionExplanations": {
+      "A": "Trusted Advisor memeriksa akun untuk peningkatan biaya, keamanan, dan performa. Layanan ini tidak menyediakan tenaga untuk menjalankan migrasi.",
+      "B": "AWS Artifact memberi akses ke laporan kepatuhan dan perjanjian. Layanan ini tidak menyediakan keahlian migrasi.",
+      "C": "AWS Budgets mengatur peringatan pengeluaran. Layanan ini tidak memberi bantuan migrasi langsung.",
+      "D": "Benar. AWS Professional Services dan AWS Partners menyediakan konsultan berpengalaman dan spesialis migrasi yang membantu merencanakan dan menjalankan migrasi."
+    },
+    "keyConcept": "Bantuan migrasi: AWS Professional Services dan AWS Partners",
+    "translatedFromVersion": "26d2d3af8f40"
+  },
+  "d1-0090": {
+    "explanation": "Implement loose coupling adalah prinsip desain AWS: komponen berinteraksi lewat perantara seperti antrean, bukan lewat panggilan langsung titik ke titik. Kegagalan atau perlambatan satu komponen tidak menghentikan yang lain, dan pesan menunggu sampai sistem pulih.",
+    "optionExplanations": {
+      "A": "Single point of failure justru dihindari oleh desain yang baik. Satu komponen yang gagal dapat menjatuhkan seluruh aplikasi.",
+      "B": "Benar. Komponen yang loosely coupled dapat gagal atau diskalakan secara independen.",
+      "C": "Desain monolitik mengikat semua fungsi menjadi satu, sehingga perubahan atau kegagalan di satu bagian memengaruhi seluruhnya. AWS menyarankan layanan yang terpisah (decoupled).",
+      "D": "Vertical scaling memperbesar satu instance. Cara ini ada batasnya dan tetap menyisakan satu titik kegagalan, sedangkan cloud lebih menyukai scaling out secara horizontal."
+    },
+    "keyConcept": "Loose coupling membuat komponen dapat gagal dan diskalakan secara independen, sehingga ketahanan meningkat.",
+    "translatedFromVersion": "6bf4454d75bf"
+  },
+  "d1-0091": {
+    "explanation": "Memakai beberapa Availability Zones adalah prinsip desain penting karena aplikasi tetap berjalan bila satu AZ gagal. Tight coupling dan penyediaan kapasitas berlebih tidak dianjurkan, dan pemakaian open source bukan prinsip desain.",
+    "optionExplanations": {
+      "A": "Benar. Beberapa AZs menghilangkan single point of failure.",
+      "B": "Tight coupling membuat kegagalan menyebar, sehingga loose coupling yang disarankan.",
+      "C": "Memakai perangkat lunak open source adalah pilihan lisensi dan bukan prinsip desain arsitektur.",
+      "D": "Menyediakan kapasitas ekstra membuang uang. Di cloud Anda menskalakan sesuai kebutuhan."
+    },
+    "keyConcept": "Pakai beberapa Availability Zones untuk merancang ketersediaan.",
+    "translatedFromVersion": "797f9fa5db0d"
+  },
+  "d1-0092": {
+    "explanation": "Kapasitas tetap yang dibeli untuk puncak berarti membayar server yang menganggur. Biaya variabel di AWS mengikuti permintaan, sehingga biaya naik di minggu sibuk dan turun di minggu sepi. A salah karena sewa yang lebih besar menaikkan biaya tetap dan menambah kapasitas menganggur di bulan-bulan sepi. C salah karena langkah ini tetap membayar kapasitas sebesar puncak sepanjang tahun, termasuk bulan-bulan saat kapasitas itu menganggur. D salah karena perangkat keras yang lebih baru tidak menghilangkan kapasitas menganggur. Perusahaan tetap memiliki lebih dari yang dibutuhkan hampir sepanjang tahun.",
+    "optionExplanations": {
+      "A": "Sewa yang lebih besar menaikkan biaya tetap dan menambah kapasitas menganggur di bulan-bulan sepi.",
+      "B": "Benar. Dengan harga bayar sesuai pemakaian, perusahaan menambah kapasitas untuk minggu sibuk dan hanya membayar yang dipakai, sehingga tidak ada perangkat keras menganggur yang harus dibayar.",
+      "C": "Langkah ini tetap membayar kapasitas sebesar puncak sepanjang tahun, termasuk bulan-bulan saat kapasitas itu menganggur.",
+      "D": "Perangkat keras yang lebih baru tidak menghilangkan kapasitas menganggur. Perusahaan tetap memiliki lebih dari yang dibutuhkan hampir sepanjang tahun."
+    },
+    "keyConcept": "Biaya variabel sebagai pengganti kapasitas tetap",
+    "translatedFromVersion": "7d5b9371cb09"
+  },
+  "d1-0093": {
+    "explanation": "AWS Application Migration Service adalah layanan AWS utama untuk rehosting. Layanan ini menjaga salinan tiap server sumber tetap diperbarui di AWS, sehingga Anda dapat menguji lalu melakukan cutover dengan downtime minimal. A salah karena AWS DMS memindahkan basis data, bukan seluruh server. C salah karena DataSync menyalin file dan objek antar sistem penyimpanan, bukan mereplikasi seluruh server untuk diluncurkan sebagai instance EC2. D salah karena Migration Hub melacak kemajuan migrasi di satu tempat, bukan mereplikasi server.",
+    "optionExplanations": {
+      "A": "AWS DMS memindahkan basis data, bukan seluruh server.",
+      "B": "Benar. Application Migration Service mereplikasi server sumber ke AWS secara terus-menerus, memungkinkan Anda meluncurkan instance uji, lalu melakukan cutover dengan downtime kecil.",
+      "C": "DataSync menyalin file dan objek antar sistem penyimpanan. Layanan ini tidak mereplikasi seluruh server untuk diluncurkan sebagai instance EC2.",
+      "D": "Migration Hub melacak kemajuan migrasi di satu tempat. Layanan ini sendiri tidak mereplikasi server."
+    },
+    "keyConcept": "AWS Application Migration Service (MGN) untuk rehosting server",
+    "translatedFromVersion": "f6e1e448d9b1"
+  },
+  "d1-0094": {
+    "explanation": "Availability Zone adalah satu atau lebih data center terpisah di sebuah Region dengan daya dan jaringan yang independen. Menjalankan aplikasi di lebih dari satu Availability Zone membuatnya tetap tersedia bila satu zona gagal.",
+    "optionExplanations": {
+      "A": "AWS Direct Connect adalah tautan jaringan privat dari on-premises ke AWS. Layanan ini meningkatkan konektivitas dan tidak menambah redundansi bagi aplikasi.",
+      "B": "Benar. Menyebar ke beberapa Availability Zones memberi isolasi kegagalan untuk ketersediaan tinggi.",
+      "C": "Satu data center adalah single point of failure. Availability Zones memakai data center terpisah, dan itulah yang memberi isolasi kegagalan.",
+      "D": "Amazon VPC mendefinisikan jaringan virtual dan subnets Anda. VPC tidak memberi ketersediaan tinggi kecuali resource disebar ke beberapa Availability Zones."
+    },
+    "keyConcept": "Men-deploy di beberapa Availability Zones adalah cara AWS untuk mencapai ketersediaan tinggi.",
+    "translatedFromVersion": "463a75edcb86"
+  },
+  "d1-0095": {
+    "explanation": "AWS DMS mendukung migrasi basis data disertai replikasi basis data: layanan ini melakukan full load, lalu menerapkan perubahan berkelanjutan dari sumber, sehingga aplikasi dapat terus berjalan sampai saat peralihan. A salah karena cara ini bisa berhasil tetapi menyebabkan downtime panjang, yang tidak dapat diterima toko. B salah karena Application Discovery Service hanya mengumpulkan informasi tentang server, bukan menyalin data. D salah karena Migration Evaluator menyusun business case biaya, bukan memindahkan data.",
+    "optionExplanations": {
+      "A": "Cara ini bisa berhasil tetapi menyebabkan downtime panjang, yang tidak dapat diterima toko.",
+      "B": "Application Discovery Service hanya mengumpulkan informasi tentang server. Layanan ini tidak menyalin data.",
+      "C": "Benar. DMS menyalin data yang ada lalu mereplikasi perubahan berkelanjutan, sehingga sumber tetap online dan cutover akhir singkat.",
+      "D": "Migration Evaluator menyusun business case biaya. Layanan ini tidak memindahkan data."
+    },
+    "keyConcept": "AWS DMS dengan replikasi berkelanjutan",
+    "translatedFromVersion": "ff66b7dc6832"
+  },
+  "d1-0096": {
+    "explanation": "Perpindahan antar mesin basis data yang berbeda disebut heterogen. AWS SCT (atau DMS Schema Conversion) menerjemahkan skema dan kode, dan AWS DMS memigrasikan datanya. A salah karena layanan tersebut memindahkan dan melacak server, bukan mengonversi skema basis data antar mesin. B salah karena DataSync menyalin file dan Backup membuat cadangan. Keduanya tidak mengonversi kode Oracle ke PostgreSQL. C salah karena layanan tersebut memperkirakan biaya, bukan mengonversi atau memindahkan basis data.",
+    "optionExplanations": {
+      "A": "Layanan tersebut memindahkan dan melacak server. Layanan itu tidak mengonversi skema basis data antar mesin.",
+      "B": "DataSync menyalin file dan Backup membuat cadangan. Keduanya tidak mengonversi kode Oracle ke PostgreSQL.",
+      "C": "Layanan tersebut memperkirakan biaya. Layanan itu tidak mengonversi atau memindahkan basis data.",
+      "D": "Benar. Bila mesin sumber dan target berbeda, alat konversi skema menerjemahkan skema dan kode, lalu DMS memindahkan dan mereplikasi datanya."
+    },
+    "keyConcept": "AWS SCT dengan AWS DMS untuk migrasi heterogen",
+    "translatedFromVersion": "8494312bf7c3"
+  },
+  "d1-0097": {
+    "explanation": "AWS Solutions Library menyediakan solusi dan reference architecture yang sudah diperiksa dan siap di-deploy, dibuat oleh AWS dan partner berdasarkan praktik terbaik AWS. Administrator dapat meluncurkan solusi TI populer dengan cepat, tanpa merancang dan membangunnya dari nol.",
+    "optionExplanations": {
+      "A": "Dokumentasi Well-Architected Framework menjelaskan praktik terbaik desain. Dokumentasi ini memandu keputusan desain, tetapi tidak memberi solusi yang siap diluncurkan.",
+      "B": "Amazon CloudFront adalah content delivery network yang menyimpan cache konten di dekat penonton. Layanan ini tidak menyediakan solusi TI siap pakai untuk di-deploy.",
+      "C": "AWS CodeCommit meng-host repositori Git untuk kode sumber. Layanan ini menyimpan kode dan tidak menawarkan solusi yang dapat di-deploy.",
+      "D": "Benar. Solutions Library menyediakan solusi yang sudah diperiksa dan dapat di-deploy dengan cepat."
+    },
+    "keyConcept": "AWS Solutions Library menyediakan solusi yang sudah diperiksa dan dapat di-deploy untuk kebutuhan umum.",
+    "translatedFromVersion": "b66779cf3581"
+  },
+  "d1-0098": {
+    "explanation": "AWS Budgets dibuat untuk menetapkan ambang pengeluaran dan memberi peringatan saat biaya aktual atau perkiraan melampauinya, sehingga bagian keuangan tidak perlu memeriksa tagihan secara manual. A salah karena Pricing Calculator memperkirakan biaya resource yang direncanakan, bukan memantau pengeluaran nyata atau mengirim peringatan. C salah karena AWS Artifact menyediakan laporan kepatuhan, bukan melacak pengeluaran. D salah karena Route 53 adalah layanan DNS dan tidak berkaitan dengan peringatan biaya.",
+    "optionExplanations": {
+      "A": "Pricing Calculator memperkirakan biaya resource yang direncanakan. Layanan ini tidak memantau pengeluaran nyata atau mengirim peringatan.",
+      "B": "Benar. AWS Budgets memungkinkan Anda menetapkan ambang biaya dan mengirim peringatan saat pengeluaran aktual atau perkiraan hampir melampauinya.",
+      "C": "AWS Artifact menyediakan laporan kepatuhan. Layanan ini tidak melacak pengeluaran.",
+      "D": "Route 53 adalah layanan DNS. Layanan ini tidak berkaitan dengan peringatan biaya."
+    },
+    "keyConcept": "Peringatan AWS Budgets",
+    "translatedFromVersion": "1a8940a05f4d"
+  },
+  "d1-0099": {
+    "explanation": "AWS Health Dashboard menampilkan kejadian layanan dan perubahan terjadwal yang dapat memengaruhi Anda. Tampilan account health-nya dipersonalisasi sesuai resource yang Anda pakai. A salah karena Trusted Advisor meninjau akun Anda untuk peningkatan sesuai praktik terbaik, bukan melaporkan kejadian layanan AWS yang memengaruhi resource Anda. B salah karena CloudTrail merekam aktivitas API di akun Anda, bukan melaporkan kejadian layanan AWS. C salah karena AWS Config melacak perubahan konfigurasi resource Anda, bukan memperingatkan tentang kejadian layanan AWS.",
+    "optionExplanations": {
+      "A": "Trusted Advisor meninjau akun Anda untuk peningkatan sesuai praktik terbaik. Layanan ini tidak melaporkan kejadian layanan AWS yang memengaruhi resource Anda.",
+      "B": "CloudTrail merekam aktivitas API di akun Anda. Layanan ini tidak melaporkan kejadian layanan AWS.",
+      "C": "AWS Config melacak perubahan konfigurasi resource Anda. Layanan ini tidak memperingatkan Anda tentang kejadian layanan AWS.",
+      "D": "Benar. Tampilan akun pada AWS Health Dashboard menunjukkan kejadian yang memengaruhi resource Anda sendiri dan memberi panduan tindakan yang perlu dilakukan."
+    },
+    "keyConcept": "AWS Health Dashboard (account health) menampilkan kejadian yang memengaruhi resource Anda.",
+    "translatedFromVersion": "e3936b41c7ff"
+  },
+  "d1-0100": {
+    "explanation": "Trusted Advisor mengelompokkan pemeriksaannya ke dalam kategori: Cost Optimization, Performance, Security, Fault Tolerance, Service Limits (Service Quotas), dan Operational Excellence. Fault Tolerance dan Performance adalah dua di antaranya.",
+    "optionExplanations": {
+      "A": "Benar. Fault Tolerance adalah kategori Trusted Advisor.",
+      "B": "\"Instance Usage\" bukan kategori. Instance yang menganggur muncul di bawah Cost Optimization.",
+      "C": "\"Infrastructure\" bukan kategori Trusted Advisor.",
+      "D": "Benar. Performance adalah kategori Trusted Advisor.",
+      "E": "\"Storage Capacity\" bukan kategori Trusted Advisor, sehingga tidak sesuai dengan pertanyaan."
+    },
+    "keyConcept": "Kategori Trusted Advisor meliputi Cost Optimization, Performance, Security, Fault Tolerance, dan Service Limits.",
+    "translatedFromVersion": "048b839a7c3f"
+  },
+  "d1-0101": {
+    "explanation": "AWS Migration Evaluator mengumpulkan data tentang lingkungan Anda saat ini dan memperkirakan biaya menjalankannya di AWS, yang mendukung keputusan untuk bermigrasi. A salah karena Migration Hub melacak kemajuan migrasi, bukan menyusun perbandingan biaya. B salah karena DMS memindahkan basis data, bukan membuat business case. D salah karena layanan ini memindahkan server setelah keputusan diambil, bukan membandingkan biaya sebelumnya.",
+    "optionExplanations": {
+      "A": "Migration Hub melacak kemajuan migrasi. Layanan ini tidak menyusun perbandingan biaya.",
+      "B": "DMS memindahkan basis data. Layanan ini tidak membuat business case.",
+      "C": "Benar. Migration Evaluator menganalisis inventaris dan pemakaian server Anda saat ini, lalu menghasilkan business case berbasis data dengan proyeksi biaya AWS yang disesuaikan ukurannya.",
+      "D": "Layanan ini memindahkan server setelah keputusan diambil. Layanan ini tidak membandingkan biaya sebelumnya."
+    },
+    "keyConcept": "AWS Migration Evaluator untuk business case migrasi",
+    "translatedFromVersion": "096ad2ec4bc7"
+  },
+  "d1-0102": {
+    "explanation": "Elastisitas memungkinkan Anda memperbesar atau memperkecil kapasitas saat lalu lintas berubah, dan agility memungkinkan Anda menyediakan infrastruktur dalam hitungan menit, bukan minggu. Keduanya adalah manfaat inti AWS Cloud.",
+    "optionExplanations": {
+      "A": "Tidak ada penyedia yang dapat menjanjikan uptime tanpa batas. AWS menawarkan desain ketersediaan tinggi dan service level agreement, tetapi bukan layanan tanpa gangguan.",
+      "B": "Benar. Elastisitas menyesuaikan kapasitas dengan permintaan, sehingga Anda tidak membayar resource yang menganggur.",
+      "C": "Benar. Agility memungkinkan tim menyediakan infrastruktur dalam hitungan menit dan berinovasi lebih cepat.",
+      "D": "Colocation berarti menyewa ruang di data center untuk perangkat keras milik sendiri. Ini alternatif dari cloud, bukan manfaat cloud.",
+      "E": "Capital expenses adalah belanja di muka untuk perangkat keras. Cloud menggantinya dengan biaya operasional variabel, sehingga capital expenses bukan manfaat cloud."
+    },
+    "keyConcept": "Elastisitas dan agility adalah manfaat AWS Cloud: skala mengikuti permintaan dan penyediaan dalam hitungan menit.",
+    "translatedFromVersion": "c7d3cf818f7c"
+  },
+  "d1-0103": {
+    "explanation": "Saat membandingkan TCO, sertakan biaya infrastruktur yang Anda bayar di on-premises, seperti perangkat keras penyimpanan dan server fisik. Pengembangan perangkat lunak, manajemen proyek, dan lisensi antivirus adalah biaya yang ada di kedua lingkungan.",
+    "optionExplanations": {
+      "A": "Biaya pengembangan perangkat lunak sama di AWS maupun on-premises.",
+      "B": "Biaya manajemen proyek sama di kedua lingkungan.",
+      "C": "Benar. Perangkat keras penyimpanan adalah biaya on-premises yang besar dan dihilangkan oleh AWS.",
+      "D": "Benar. Server fisik adalah biaya inti on-premises.",
+      "E": "Lisensi antivirus dibutuhkan di kedua lingkungan, sehingga tidak membedakan keduanya."
+    },
+    "keyConcept": "Perbandingan TCO mencakup infrastruktur seperti server dan perangkat keras penyimpanan.",
+    "translatedFromVersion": "1fb5c40af265"
+  },
+  "d1-0104": {
+    "explanation": "Analisis total cost of ownership membandingkan seluruh biaya menjalankan data center dengan biaya AWS. Analisis ini harus mencakup konsumsi daya data center dan biaya tenaga kerja untuk mengganti dan memelihara server lama, yang akan diambil alih AWS.",
+    "optionExplanations": {
+      "A": "Ketersediaan instance EC2 adalah sifat layanan AWS yang akan Anda pakai. Ini bukan biaya menjalankan data center Anda yang ada.",
+      "B": "Benar. Listrik untuk server dan pendinginan adalah biaya on-premises yang nyata dan hilang saat pindah ke AWS.",
+      "C": "Benar. Tenaga kerja untuk mengganti dan memelihara server adalah biaya on-premises yang termasuk dalam perbandingan.",
+      "D": "Waktu developer dipakai untuk aplikasi di kedua lingkungan. Biaya ini tidak berbeda antara data center dan AWS, sehingga tidak termasuk dalam perbandingan.",
+      "E": "Kapasitas mesin basis data adalah detail teknis ukuran. Itu bukan biaya kepemilikan data center."
+    },
+    "keyConcept": "Analisis TCO menghitung biaya data center seperti daya dan tenaga kerja yang dapat dihilangkan dengan pindah ke AWS.",
+    "translatedFromVersion": "1bfc33b2fae0"
+  },
+  "d1-0105": {
+    "explanation": "Strategi disaster recovery menukar biaya dengan kecepatan pemulihan. Multi-site active-active adalah yang tercepat dan termahal karena kedua lokasi menangani lalu lintas setiap saat. B salah karena backup harus dipulihkan setelah kegagalan, sehingga memakan waktu terlama dan downtime terbanyak. C salah karena pilot light hanya menjalankan komponen inti, sehingga butuh waktu tambahan untuk menaikkan skala setelah kegagalan. D salah karena warm standby menjalankan salinan berskala kecil, sehingga pulih cepat tetapi tetap butuh waktu untuk menaikkan skala. Downtime-nya bukan yang terendah.",
+    "optionExplanations": {
+      "A": "Benar. Active-active menjalankan kapasitas produksi penuh di lebih dari satu lokasi secara bersamaan, sehingga lalu lintas terus berjalan bila satu lokasi gagal. Waktu pemulihannya paling rendah dan biayanya paling tinggi.",
+      "B": "Backup harus dipulihkan setelah kegagalan, sehingga memakan waktu terlama dan downtime terbanyak.",
+      "C": "Pilot light hanya menjalankan komponen inti, sehingga butuh waktu tambahan untuk menaikkan skala setelah kegagalan.",
+      "D": "Warm standby menjalankan salinan berskala kecil, sehingga pulih cepat tetapi tetap butuh waktu untuk menaikkan skala. Downtime-nya bukan yang terendah."
+    },
+    "keyConcept": "Strategi disaster recovery: multi-site active-active",
+    "translatedFromVersion": "216ac56ef1df"
+  },
+  "d1-0106": {
+    "explanation": "Pada model cloud, Anda menukar belanja modal di muka dengan biaya operasional bayar sesuai pemakaian secara penuh, karena Anda tidak membeli perangkat keras. Hybrid masih memiliki biaya modal on-premises, dan PaaS adalah model layanan, bukan model deployment.",
+    "optionExplanations": {
+      "A": "On-premises membutuhkan belanja modal untuk perangkat keras dan data center.",
+      "B": "Hybrid mempertahankan sebagian infrastruktur di on-premises, sehingga belanja modal tetap ada.",
+      "C": "Benar. Cloud memungkinkan Anda mengganti belanja modal sepenuhnya dengan biaya operasional.",
+      "D": "PaaS adalah model layanan, bukan model deployment."
+    },
+    "keyConcept": "Model deployment cloud menukar belanja modal sepenuhnya dengan biaya operasional.",
+    "translatedFromVersion": "779194a3427d"
+  },
+  "d1-0107": {
+    "explanation": "EC2 Auto Scaling menjaga jumlah instance yang berjalan tetap tepat. Layanan ini menambah kapasitas untuk puncak jam makan siang dan menguranginya sesudahnya, sehingga tercipta elastisitas. A salah karena load balancer menyebarkan lalu lintas ke instance yang sudah ada, bukan menambah atau menghapus instance sendiri. C salah karena resource groups mengatur resource untuk dilihat dan dikelola, bukan mengubah kapasitas. D salah karena lifecycle policies memindahkan atau menghapus objek tersimpan dan tidak berkaitan dengan jumlah instance.",
+    "optionExplanations": {
+      "A": "Load balancer menyebarkan lalu lintas ke instance yang sudah ada. Load balancer tidak menambah atau menghapus instance sendiri.",
+      "B": "Benar. Auto Scaling meluncurkan instance saat permintaan naik dan menghentikannya saat turun, berdasarkan aturan yang Anda tentukan.",
+      "C": "Resource groups mengatur resource untuk dilihat dan dikelola. Fitur ini tidak mengubah kapasitas.",
+      "D": "Lifecycle policies memindahkan atau menghapus objek tersimpan. Fitur ini tidak berkaitan dengan jumlah instance."
+    },
+    "keyConcept": "Amazon EC2 Auto Scaling menambah dan menghapus instance sesuai permintaan.",
+    "translatedFromVersion": "157ce0c91878"
+  },
+  "d1-0108": {
+    "explanation": "Pada loose coupling, komponen berinteraksi lewat antarmuka yang terdefinisi dengan baik, sehingga kegagalan satu komponen tidak menjalar ke komponen lain. Inilah manfaat utamanya.",
+    "optionExplanations": {
+      "A": "Loose coupling bukan terutama soal latensi, dan antrean bahkan bisa menambahnya sedikit.",
+      "B": "Alur kerja yang saling bergantung adalah tight coupling, kebalikan dari prinsip ini.",
+      "C": "Benar. Komponen yang terisolasi mencegah kegagalan menyebar.",
+      "D": "Menjalankan data center fisik tidak berkaitan dengan loose coupling."
+    },
+    "keyConcept": "Loose coupling mencegah kegagalan berantai antarkomponen.",
+    "translatedFromVersion": "c0d42858a35a"
+  },
+  "d1-0109": {
+    "explanation": "Aplikasi gagal seluruhnya saat satu komponen gagal karena komponennya tightly coupled. Memisahkannya (decoupling), sehingga tiap komponen tetap bekerja saat yang lain gagal, menyelesaikan masalah itu. Elastisitas, instance paralel, dan menggandakan kapasitas tidak mengatasi ketergantungan.",
+    "optionExplanations": {
+      "A": "Elastisitas membantu menghadapi permintaan yang berubah, bukan kegagalan yang menjalar lewat ketergantungan.",
+      "B": "Menjalankan instance secara paralel meningkatkan performa tetapi tidak menghilangkan ketergantungan antarkomponen.",
+      "C": "Benar. Decoupling mengisolasi kegagalan sehingga komponen lain tetap bekerja.",
+      "D": "Menggandakan kapasitas tidak membantu bila komponen masih saling bergantung."
+    },
+    "keyConcept": "Pisahkan komponen (decouple) agar kegagalan satu komponen tidak menjatuhkan aplikasi.",
+    "translatedFromVersion": "563f895a4405"
+  },
+  "d1-0110": {
+    "explanation": "AWS Migration Hub menyediakan dashboard pusat untuk migrasi yang dijalankan dengan berbagai alat, sehingga manajer program melihat status setiap aplikasi di satu tempat. A salah karena CloudWatch memantau performa resource yang berjalan, bukan melacak tugas migrasi. B salah karena Trusted Advisor meninjau akun terhadap praktik terbaik dan tidak menampilkan status migrasi. C salah karena AWS Config merekam perubahan konfigurasi resource dan tidak melacak kemajuan migrasi.",
+    "optionExplanations": {
+      "A": "CloudWatch memantau performa resource yang berjalan. Layanan ini tidak melacak tugas migrasi.",
+      "B": "Trusted Advisor meninjau akun terhadap praktik terbaik. Layanan ini tidak menampilkan status migrasi.",
+      "C": "AWS Config merekam perubahan konfigurasi resource. Layanan ini tidak melacak kemajuan migrasi.",
+      "D": "Benar. Migration Hub adalah satu lokasi untuk melacak kemajuan migrasi di AWS dan alat partner."
+    },
+    "keyConcept": "AWS Migration Hub untuk melacak migrasi di satu tempat",
+    "translatedFromVersion": "5a7e2410cfce"
+  },
+  "d1-0111": {
+    "explanation": "Penemuan (discovery) dilakukan sebelum perencanaan. AWS Application Discovery Service mengumpulkan spesifikasi server, tingkat pemakaian, dan dependensi, sehingga perusahaan tahu apa saja yang harus dimigrasikan. A salah karena Direct Connect adalah koneksi jaringan privat ke AWS dan tidak membuat inventaris server. B salah karena DMS memindahkan database, bukan menemukan server atau dependensinya. D salah karena layanan ini memindahkan server yang sudah dipilih dan tidak menemukan lingkungan Anda.",
+    "optionExplanations": {
+      "A": "Direct Connect adalah koneksi jaringan privat ke AWS. Layanan ini tidak membuat inventaris server.",
+      "B": "DMS memindahkan database. Layanan ini tidak menemukan server atau dependensinya.",
+      "C": "Benar. Application Discovery Service mengumpulkan data konfigurasi server, performa, dan dependensi jaringan untuk membantu merencanakan migrasi.",
+      "D": "Layanan ini memindahkan server yang sudah dipilih. Layanan ini tidak menemukan lingkungan Anda."
+    },
+    "keyConcept": "AWS Application Discovery Service: menemukan inventaris dan dependensi server",
+    "translatedFromVersion": "32d59d1339d1"
+  },
+  "d1-0112": {
+    "explanation": "Di cloud Anda tidak perlu menebak kebutuhan kapasitas di masa depan, karena Anda bisa menambah atau mengurangi kapasitas sesuai permintaan. Pada on-premises Anda harus membeli kapasitas lebih dulu dan berisiko menyia-nyiakannya atau kehabisan kapasitas.",
+    "optionExplanations": {
+      "A": "Benar. Cloud menghilangkan kebutuhan menebak kapasitas jauh-jauh hari.",
+      "B": "Kontrak perangkat keras yang sudah ada tidak berlaku di AWS, karena Anda tidak membeli perangkat keras.",
+      "C": "Biaya bersifat bayar sesuai pemakaian dan berubah mengikuti penggunaan, jadi tidak bisa dibuat tetap berapa pun trafiknya.",
+      "D": "Pelanggan tidak bisa menghindari audit. Mereka bisa memakai laporan AWS, seperti dari AWS Artifact, untuk mendukung audit mereka."
+    },
+    "keyConcept": "Cloud menghilangkan kebutuhan menebak kapasitas di muka.",
+    "translatedFromVersion": "84b0cd723b88"
+  },
+  "d1-0113": {
+    "explanation": "AWS memungkinkan start-up memakai resource on-demand untuk puncak pemakaian lalu melepasnya setelahnya, sehingga hanya membayar yang dipakai. Start-up tidak perlu membeli server untuk hari tersibuk, sehingga biaya lebih rendah seiring pertumbuhan perusahaan.",
+    "optionExplanations": {
+      "A": "Benar. Resource on-demand untuk puncak pemakaian menghindari pembayaran untuk kapasitas yang menganggur.",
+      "B": "Mengotomatiskan lingkungan developer menghemat waktu, tetapi tidak dengan sendirinya membuat komputasi lebih murah seperti halnya harga AWS.",
+      "C": "Customer relationship management adalah aplikasi bisnis. Aplikasi ini tidak mengurangi biaya komputasi.",
+      "D": "AWS memakai harga bayar sesuai pemakaian dan tidak mewajibkan anggaran komputasi bulanan yang tetap."
+    },
+    "keyConcept": "Resource on-demand memungkinkan start-up yang bertumbuh membayar hanya komputasi yang dipakai, termasuk saat puncak.",
+    "translatedFromVersion": "52f278fa5441"
+  },
+  "d1-0114": {
+    "explanation": "Agility adalah kemampuan menyediakan resource dengan cepat dan mengubah arah dengan biaya murah. Startup dapat meluncurkan infrastruktur dalam hitungan menit dan menyesuaikannya saat kebutuhan berubah, tanpa membeli perangkat keras.",
+    "optionExplanations": {
+      "A": "Elasticity menyesuaikan kapasitas dengan permintaan. Ini tidak membantu tim lebih cepat masuk ke pasar atau mengubah kebutuhan aplikasi.",
+      "B": "Reliability adalah kemampuan workload pulih dari kegagalan dan tetap berjalan. Ini tidak mempercepat pembuatan dan perubahan aplikasi.",
+      "C": "Performance menyangkut seberapa efisien resource memenuhi permintaan. Ini tidak membuat pengembangan dan perubahan lebih cepat.",
+      "D": "Benar. Agility memungkinkan startup melakukan deployment dengan cepat dan beradaptasi saat kebutuhan berubah."
+    },
+    "keyConcept": "Agility adalah keunggulan cloud berupa penyediaan resource yang cepat dan perubahan yang mudah, sehingga mempersingkat waktu menuju pasar.",
+    "translatedFromVersion": "39e2c717d760"
+  },
+  "d1-0115": {
+    "explanation": "Biaya fasilitas dan biaya siklus hidup perangkat keras adalah jawaban yang benar. AWS memiliki dan mengoperasikan data center (gedung, listrik, pendinginan, keamanan fisik) serta servernya, sehingga pelanggan tidak lagi membayar untuk membeli, menampung, merawat, atau mengganti perangkat keras tersebut. Compute, storage, dan data transfer tidak hilang: semuanya menjadi biaya berbasis pemakaian di tagihan AWS, sehingga tetap ada dalam model TCO sebagai biaya AWS.",
+    "optionExplanations": {
+      "A": "Salah di sini. Compute tetap menjadi biaya di AWS, ditagih berdasarkan pemakaian (misalnya Amazon EC2 per detik atau per jam). Biaya ini bagian dari sisi AWS dalam model TCO, bukan biaya yang berhenti Anda bayar.",
+      "B": "Benar. Listrik, pendinginan, ruang rak, dan keamanan fisik disediakan AWS di data center-nya, sehingga pelanggan tidak lagi menanggung biaya fasilitas ini.",
+      "C": "Salah di sini. Storage tetap ditagih di AWS, misalnya per GB-bulan untuk Amazon S3 atau Amazon EBS. Biayanya berpindah dari pembelian perangkat keras menjadi biaya pemakaian.",
+      "D": "Salah di sini. Data transfer adalah biaya AWS, terutama untuk data yang keluar dari AWS ke internet. Biaya ini ditambahkan ke sisi AWS dalam model, bukan dihilangkan.",
+      "E": "Benar. Di on-premises Anda membeli server, lalu memperbarui dan menggantinya setiap beberapa tahun. AWS memiliki dan memperbarui perangkat keras fisik, sehingga biaya modal dan penggantian ini hilang dari sisi pelanggan."
+    },
+    "keyConcept": "Cloud Economics: biaya yang hilang saat pindah dari on-premises ke AWS",
+    "translatedFromVersion": "369e0b9ea59c"
+  },
+  "d1-0116": {
+    "explanation": "AWS DataSync memindahkan data file dalam jumlah besar secara online antara penyimpanan on-premises dan layanan AWS seperti Amazon S3, dengan penjadwalan dan pemeriksaan integritas bawaan. A salah karena DMS memigrasikan database, sedangkan ini adalah file server. C salah karena layanan ini mereplikasi seluruh server ke EC2, padahal tujuannya hanya menyalin file ke S3. D salah karena Migration Evaluator memperkirakan biaya dan tidak memindahkan data.",
+    "optionExplanations": {
+      "A": "DMS memigrasikan database. Ini adalah file server.",
+      "B": "Benar. DataSync mengotomatiskan dan menjadwalkan transfer online antara penyimpanan on-premises dan penyimpanan AWS, serta memverifikasi data yang disalinnya.",
+      "C": "Layanan ini mereplikasi seluruh server ke EC2. Tujuan di sini hanya menyalin file ke S3.",
+      "D": "Migration Evaluator memperkirakan biaya. Layanan ini tidak memindahkan data."
+    },
+    "keyConcept": "AWS DataSync",
+    "translatedFromVersion": "2cfadf5a7a3b"
+  },
+  "d1-0117": {
+    "explanation": "High availability berarti aplikasi tetap dapat diakses meski sebuah komponen gagal, misalnya dengan berjalan di beberapa Availability Zones. Akses dukungan, harga on-demand, dan Regions global adalah manfaat yang berbeda.",
+    "optionExplanations": {
+      "A": "Akses dukungan sepanjang waktu adalah fitur dukungan, bukan high availability.",
+      "B": "Benar. Tetap dapat diakses saat sebuah resource gagal adalah high availability.",
+      "C": "Membayar sesuai permintaan adalah model harga, bukan ketersediaan.",
+      "D": "Melakukan deployment di banyak Regions adalah jangkauan global, bukan high availability dengan sendirinya."
+    },
+    "keyConcept": "High availability berarti aplikasi tetap dapat diakses meski sebuah resource gagal.",
+    "translatedFromVersion": "9aabe30d86af"
+  },
+  "d1-0118": {
+    "explanation": "Migration Acceleration Program (MAP) dirancang untuk membantu organisasi bermigrasi dalam skala besar dengan menyediakan metodologi, tooling, bantuan partner, dan kredit. Perusahaan yang minim pengalaman migrasi mendapat bantuan terstruktur dan pendanaan untuk mengimbangi biaya.",
+    "optionExplanations": {
+      "A": "Free Tier memberi pemakaian gratis terbatas untuk beberapa layanan. Ini bukan program migrasi.",
+      "B": "AWS Budgets mengirim peringatan biaya saat pengeluaran melewati ambang batas. Layanan ini tidak menawarkan metode migrasi atau kredit.",
+      "C": "Trusted Advisor memberi pemeriksaan best practice untuk sebuah akun. Layanan ini tidak menawarkan dukungan migrasi.",
+      "D": "Benar. MAP adalah program untuk migrasi besar yang menggabungkan metodologi, tools, dukungan pakar dan partner, serta pendanaan untuk menekan biaya migrasi."
+    },
+    "keyConcept": "Migration Acceleration Program (MAP) menggabungkan metodologi, tools, bantuan partner, dan kredit untuk migrasi.",
+    "translatedFromVersion": "99975ee9bdc7"
+  },
+  "d1-0119": {
+    "explanation": "AWS menggabungkan permintaan dari banyak pelanggan, sehingga membeli dan menjalankan infrastruktur dengan biaya per unit yang lebih rendah. AWS lalu menurunkan harga dari waktu ke waktu, dan pelanggan merasakannya tanpa melakukan apa pun. B salah karena keunggulan ini berarti Anda bisa menyesuaikan skala dengan permintaan, dan tidak menjelaskan turunnya harga. C salah karena keunggulan ini tentang meluncurkan resource dengan cepat dan tidak menurunkan harga instance. D salah karena keunggulan ini tentang deployment di banyak Regions dengan cepat dan tidak mengubah harga.",
+    "optionExplanations": {
+      "A": "Benar. AWS menggabungkan pemakaian sangat banyak pelanggan, mendapatkan biaya per unit yang lebih rendah, dan meneruskan penghematannya kepada pelanggan lewat harga yang lebih murah.",
+      "B": "Keunggulan ini berarti Anda bisa menyesuaikan skala dengan permintaan. Ini tidak menjelaskan turunnya harga.",
+      "C": "Keunggulan ini tentang meluncurkan resource dengan cepat. Ini tidak menurunkan harga instance.",
+      "D": "Keunggulan ini tentang deployment di banyak Regions dengan cepat. Ini tidak mengubah harga."
+    },
+    "keyConcept": "Economies of scale menurunkan harga bayar sesuai pemakaian",
+    "translatedFromVersion": "b0f394494737"
+  },
+  "d1-0120": {
+    "explanation": "Elasticity adalah kemampuan menambah resource saat permintaan naik dan menguranginya saat permintaan turun. Dengan begitu pasokan resource sesuai dengan permintaan workload yang berubah, sehingga kapasitas tidak terbuang saat permintaan rendah.",
+    "optionExplanations": {
+      "A": "Security melindungi data dan workload. Ini tidak menyesuaikan jumlah resource dengan permintaan.",
+      "B": "Reliability adalah kemampuan pulih dari kegagalan dan tetap berjalan. Ini tidak mengubah kapasitas saat permintaan berubah.",
+      "C": "Benar. Elasticity menambah dan mengurangi resource mengikuti permintaan.",
+      "D": "High availability menjaga aplikasi tetap berjalan saat terjadi kegagalan dengan memakai beberapa Availability Zones. Ini meningkatkan uptime dan tidak menyesuaikan skala resource dengan permintaan."
+    },
+    "keyConcept": "Elasticity menyesuaikan pasokan resource dengan permintaan yang berubah.",
+    "translatedFromVersion": "1fae37a3770e"
+  },
+  "d1-0121": {
+    "explanation": "AWS Organizations mengelompokkan akun dalam sebuah hierarki dan menerapkan service control policy ke akun-akun tersebut. Kebijakan ini menetapkan izin maksimum yang tersedia di seluruh akun, sehingga aturan akses dikelola secara terpusat.",
+    "optionExplanations": {
+      "A": "AWS Service Catalog memungkinkan administrator menerbitkan produk yang disetujui untuk diluncurkan pengguna. Layanan ini mengontrol apa yang boleh di-deploy dan tidak menetapkan kebijakan akses lintas akun.",
+      "B": "AWS Config merekam konfigurasi resource dan memeriksanya terhadap aturan. Layanan ini mengevaluasi kepatuhan dan tidak mengelola kebijakan akses.",
+      "C": "AWS Trusted Advisor memberi rekomendasi untuk biaya, keamanan, dan performa. Layanan ini hanya menyarankan dan tidak menegakkan kebijakan akses.",
+      "D": "Benar. Organizations menerapkan service control policy ke banyak akun dari satu tempat."
+    },
+    "keyConcept": "AWS Organizations mengelola akun secara terpusat dan menerapkan service control policy ke seluruh akun.",
+    "translatedFromVersion": "b1cd0e8b86d3"
+  },
+  "d1-0122": {
+    "explanation": "AWS Well-Architected Tool adalah layanan gratis di konsol untuk mengulas workload terhadap pilar-pilar Well-Architected Framework, lengkap dengan daftar risiko dan saran perbaikan. A salah karena Trusted Advisor memeriksa resource akun untuk rekomendasi biaya, keamanan, dan performa, dan tidak memandu ulasan desain workload berbasis pilar. B salah karena AWS Config merekam dan mengevaluasi konfigurasi resource, bukan mengulas arsitektur terhadap framework. D salah karena Amazon Inspector memindai workload untuk mencari kerentanan perangkat lunak dan tidak menilai seluruh workload terhadap pilar.",
+    "optionExplanations": {
+      "A": "Trusted Advisor memeriksa resource akun untuk rekomendasi biaya, keamanan, dan performa. Layanan ini tidak memandu Anda melalui ulasan desain workload berbasis pilar.",
+      "B": "AWS Config merekam dan mengevaluasi konfigurasi resource. Layanan ini tidak mengulas arsitektur terhadap framework.",
+      "C": "Benar. Well-Architected Tool memandu Anda lewat pertanyaan berdasarkan pilar framework, mengidentifikasi risiko pada workload Anda, dan memberi panduan perbaikan.",
+      "D": "Amazon Inspector memindai workload untuk mencari kerentanan perangkat lunak. Layanan ini tidak menilai seluruh workload terhadap pilar."
+    },
+    "keyConcept": "AWS Well-Architected Tool",
+    "translatedFromVersion": "8a8f1c106ce1"
+  },
+  "d1-0123": {
+    "explanation": "AWS menggambarkan perjalanan migrasi dalam tiga fase: Assess, Mobilize, dan Migrate and modernize. Strategi seperti rehost atau retire dipilih untuk tiap aplikasi di dalam fase-fase berikutnya. B salah karena ini terdengar seperti proyek perangkat lunak, bukan model fase migrasi AWS. C salah karena Rehost dan Retire adalah strategi migrasi untuk tiap aplikasi, bukan fase dari seluruh program. D salah karena Refactor dan Retain juga strategi migrasi, bukan fase program.",
+    "optionExplanations": {
+      "A": "Benar. Assess memeriksa kesiapan dan menyusun business case, Mobilize membangun fondasi dan merencanakan perpindahan, dan Migrate and modernize melaksanakan perpindahan.",
+      "B": "Ini terdengar seperti proyek perangkat lunak, tetapi bukan model fase migrasi AWS.",
+      "C": "Rehost dan Retire adalah strategi migrasi untuk tiap aplikasi, bukan fase dari seluruh program.",
+      "D": "Refactor dan Retain juga strategi migrasi, bukan fase program."
+    },
+    "keyConcept": "Fase migrasi: Assess, Mobilize, Migrate and modernize",
+    "translatedFromVersion": "b45e3e903092"
+  },
+  "d1-0124": {
+    "explanation": "Manfaat langsung cloud adalah mengganti biaya modal dengan biaya variabel dan meningkatkan agility, karena resource tersedia dalam hitungan menit. AWS tidak menghilangkan tanggung jawab keamanan Anda sendiri, dan cloud tidak menambah staf IT.",
+    "optionExplanations": {
+      "A": "Cloud mengurangi jumlah staf yang dibutuhkan untuk memelihara infrastruktur.",
+      "B": "Benar. Biaya modal menjadi biaya variabel bayar sesuai pemakaian.",
+      "C": "Pelanggan memiliki kendali yang lebih sedikit atas infrastruktur fisik, karena AWS yang mengelolanya.",
+      "D": "Benar. Resource tersedia dalam hitungan menit, sehingga tim bergerak lebih cepat.",
+      "E": "AWS bertanggung jawab atas keamanan cloud. Keamanan di dalam cloud tetap menjadi tanggung jawab pelanggan."
+    },
+    "keyConcept": "Manfaat langsung cloud mencakup biaya variabel menggantikan biaya modal dan agility yang meningkat.",
+    "translatedFromVersion": "348ad190501d"
+  },
+  "d1-0125": {
+    "explanation": "High availability berarti workload tetap tersedia saat sebagian komponennya gagal. Instance redundan di beberapa Availability Zones di belakang load balancer adalah pola standarnya. A salah karena elasticity adalah menyesuaikan kapasitas dengan permintaan, sedangkan tujuan di sini adalah tetap hidup saat terjadi kegagalan. B salah karena agility tentang meluncurkan dan mengubah resource dengan cepat, bukan bertahan dari kegagalan. D salah karena economies of scale menjelaskan harga lebih murah dari volume besar, bukan desain ini.",
+    "optionExplanations": {
+      "A": "Elasticity adalah menyesuaikan kapasitas dengan permintaan. Tujuan di sini adalah tetap hidup saat terjadi kegagalan.",
+      "B": "Agility tentang meluncurkan dan mengubah resource dengan cepat. Ini tidak menggambarkan bertahan dari kegagalan.",
+      "C": "Benar. Menjalankan salinan redundan di Availability Zones yang terpisah membuat aplikasi tetap berjalan bila satu komponen atau lokasi gagal.",
+      "D": "Economies of scale menjelaskan harga yang lebih rendah dari volume besar. Ini tidak menggambarkan desain ini."
+    },
+    "keyConcept": "High availability",
+    "translatedFromVersion": "84c169d059be"
+  },
+  "d1-0126": {
+    "explanation": "Arsitektur hybrid cloud menggabungkan resource di AWS Cloud dengan resource yang tetap berada di on-premises, yang dihubungkan agar bekerja bersama.",
+    "optionExplanations": {
+      "A": "Semua resource di on-premises adalah arsitektur on-premises penuh, tanpa cloud.",
+      "B": "On-premises ditambah colocation center adalah susunan tradisional, tanpa AWS Cloud.",
+      "C": "Semua resource di AWS Cloud adalah arsitektur khusus cloud (all-in).",
+      "D": "Benar. Hybrid berarti sebagian resource di on-premises dan sebagian di AWS Cloud."
+    },
+    "keyConcept": "Hybrid cloud berarti sebagian resource di on-premises dan sebagian di AWS Cloud.",
+    "translatedFromVersion": "b00c41ccb1cd"
+  },
+  "d1-0127": {
+    "explanation": "AWS menurunkan TCO terutama dengan meminimalkan belanja modal yang besar, karena Anda tidak membeli perangkat keras, dan menggantinya dengan biaya bayar sesuai pemakaian. Anda tetap bertanggung jawab atas lisensi pihak ketiga, biaya operasional, dan aplikasi Anda.",
+    "optionExplanations": {
+      "A": "Benar. Menghindari belanja modal yang besar adalah inti penghematan TCO.",
+      "B": "Pelanggan tetap bertanggung jawab atas biaya lisensi pihak ketiga, kecuali lisensi tersebut sudah termasuk dalam harga layanan.",
+      "C": "Belanja operasional tidak hilang. Biayanya menjadi bayar sesuai pemakaian.",
+      "D": "AWS mengelola infrastruktur, bukan aplikasi milik pelanggan."
+    },
+    "keyConcept": "AWS menurunkan TCO dengan meminimalkan belanja modal besar di awal.",
+    "translatedFromVersion": "7f224be1deea"
+  },
+  "d1-0128": {
+    "explanation": "Perbandingan TCO menghitung biaya infrastruktur saat berjalan di on-premises, seperti membeli dan memasang server, serta biaya mengadministrasikannya: sistem operasi, patch, backup, dan pemulihan dari kegagalan. Biaya kartu kredit, penetration testing, dan iklan adalah biaya bisnis yang terpisah.",
+    "optionExplanations": {
+      "A": "Biaya pemrosesan pembayaran bergantung pada bisnis Anda dan sama di mana pun aplikasi berjalan.",
+      "B": "Benar. Membeli dan memasang perangkat keras adalah biaya utama on-premises yang dihilangkan oleh cloud.",
+      "C": "Benar. Administrasi infrastruktur adalah biaya yang dikurangi AWS untuk infrastruktur terkelola.",
+      "D": "Penetration testing oleh pihak ketiga adalah aktivitas keamanan yang mungkin Anda perlukan di kedua lingkungan, sehingga tidak membedakan keduanya.",
+      "E": "Iklan tidak ada kaitannya dengan biaya infrastruktur."
+    },
+    "keyConcept": "Perbandingan TCO mencakup biaya pembelian perangkat keras dan administrasi infrastruktur.",
+    "translatedFromVersion": "22b3ae46ead0"
+  },
+  "d1-0129": {
+    "explanation": "Merancang untuk high availability, agar workload tetap berjalan saat komponen gagal, adalah best practice desain AWS. Tight coupling, single point of failure, dan overprovisioning adalah hal yang harus dihindari.",
+    "optionExplanations": {
+      "A": "Tight coupling menyebarkan kegagalan, sehingga loose coupling lebih disukai.",
+      "B": "Single point of failure mengancam ketersediaan dan harus dihilangkan.",
+      "C": "Benar. High availability adalah best practice desain.",
+      "D": "Overprovisioning memboroskan uang. Gunakan elasticity untuk menyesuaikan kapasitas dengan permintaan."
+    },
+    "keyConcept": "High availability adalah best practice desain cloud; hindari tight coupling, single point of failure, dan overprovisioning.",
+    "translatedFromVersion": "d98c55cb1237"
+  },
+  "d1-0130": {
+    "explanation": "Untuk workload yang bervariasi, AWS lebih murah karena Anda meluncurkan instance EC2 saat dibutuhkan dan menghentikannya setelahnya, sehingga hanya membayar yang dipakai. Data center tradisional harus dibangun untuk beban puncak sepanjang waktu.",
+    "optionExplanations": {
+      "A": "EC2 ditagih per detik atau per jam, bukan bulanan, dan frekuensi penagihan bukan penyebab penghematan.",
+      "B": "Akses administratif juga tersedia di lingkungan tradisional dan tidak membuat AWS lebih murah.",
+      "C": "Benar. Meluncurkan instance sesuai permintaan menghindari pembayaran untuk kapasitas yang menganggur.",
+      "D": "Menjalankan instance terus-menerus untuk beban puncak memboroskan uang. Begitulah cara data center tradisional ditentukan ukurannya."
+    },
+    "keyConcept": "Meluncurkan instance sesuai permintaan membuat Anda hanya membayar yang dipakai.",
+    "translatedFromVersion": "ef60be7c8d67"
+  },
+  "d1-0131": {
+    "explanation": "Amazon CloudFront menyimpan salinan konten di cache pada edge locations, yaitu lokasi di banyak kota di seluruh dunia. Penonton dilayani dari edge location terdekat, bukan dari origin yang jauh, sehingga latensi lebih rendah.",
+    "optionExplanations": {
+      "A": "Region adalah area geografis berisi beberapa Availability Zones tempat Anda menjalankan workload. CloudFront mengirim dari edge locations yang jumlahnya lebih banyak, bukan dari Regions.",
+      "B": "Benar. CloudFront menyajikan konten yang di-cache dari edge locations yang dekat dengan penonton.",
+      "C": "Availability Zones adalah data center terpisah di dalam sebuah Region yang menyediakan toleransi kegagalan. Ini bukan lokasi cache yang mendekatkan konten ke penonton.",
+      "D": "Amazon VPC menyediakan jaringan virtual terisolasi untuk resource Anda. Ini adalah konstruksi jaringan dan bukan lokasi pengiriman konten."
+    },
+    "keyConcept": "CloudFront mengirim konten dengan latensi rendah dari edge locations yang dekat dengan penonton.",
+    "translatedFromVersion": "1dbae8ac9b5a"
+  },
+  "d1-0132": {
+    "explanation": "Best practice AWS adalah scale horizontally, yaitu mendistribusikan beban ke beberapa resource, sehingga tidak ada single point of failure dan kapasitas bisa bertambah. Dependensi tetap, instance tunggal, dan satu AZ menciptakan titik lemah.",
+    "optionExplanations": {
+      "A": "Dependensi tetap membuat kegagalan menyebar antar komponen.",
+      "B": "Menaruh banyak layanan di satu instance menciptakan single point of failure.",
+      "C": "Satu AZ adalah single point of failure.",
+      "D": "Benar. Mendistribusikan beban ke beberapa resource meningkatkan ketersediaan dan skalabilitas."
+    },
+    "keyConcept": "Distribusikan beban ke beberapa resource, jangan bergantung pada satu resource.",
+    "translatedFromVersion": "fc236e6dc81c"
+  },
+  "d1-0133": {
+    "explanation": "Aplikasi yang dirancang mencakup beberapa Availability Zones tetap berjalan bila satu data center gagal, karena zona lain terus melayani trafik. Sifat itu disebut highly available.",
+    "optionExplanations": {
+      "A": "Benar. Menyebar di beberapa Availability Zones membuat aplikasi tetap hidup saat satu zona gagal.",
+      "B": "Global reach berarti melakukan deployment di Regions yang dekat dengan pengguna di seluruh dunia. Availability Zones berada di dalam satu Region dan tidak memberikan hal itu.",
+      "C": "Economy of scale berarti AWS menurunkan harga karena banyak pelanggan berbagi infrastrukturnya. Ini manfaat biaya dan bukan tentang tata letak aplikasi.",
+      "D": "Elasticity menyesuaikan kapasitas dengan permintaan. Menyebar di beberapa zona meningkatkan toleransi kegagalan dan tidak menyesuaikan skala resource dengan beban."
+    },
+    "keyConcept": "Mencakup beberapa Availability Zones membuat aplikasi highly available.",
+    "translatedFromVersion": "1f91e112ade4"
+  },
+  "d1-0134": {
+    "explanation": "Men-deploy RDS di beberapa Availability Zones menjaga sebuah standby di AZ lain dengan failover otomatis, sehingga database bertahan saat satu AZ gagal. Bertahan dari kegagalan adalah pilar Reliability.",
+    "optionExplanations": {
+      "A": "Performance efficiency adalah tentang memilih dan menentukan ukuran resource. Multi-AZ terutama tentang bertahan dari kegagalan.",
+      "B": "Benar. Multi-AZ meningkatkan reliability lewat redundansi dan failover.",
+      "C": "Multi-AZ menambah biaya, sehingga tidak mendukung cost optimization.",
+      "D": "Security adalah tentang melindungi data dan sistem. Multi-AZ adalah tentang ketersediaan."
+    },
+    "keyConcept": "Deployment Multi-AZ mendukung pilar Reliability.",
+    "translatedFromVersion": "5970545a0216"
+  },
+  "d1-0135": {
+    "explanation": "Saat menjalankan aplikasi di AWS, pelanggan mengelola perangkat lunak aplikasi, termasuk pembaruannya. AWS mengelola perangkat keras fisik, hypervisor, dan akses ke data center.",
+    "optionExplanations": {
+      "A": "AWS memiliki dan mengelola perangkat keras fisik di data center-nya.",
+      "B": "AWS memperbarui dan mengamankan hypervisor yang menjalankan instance Anda.",
+      "C": "AWS mengontrol akses ke data center. Pelanggan tidak menyediakan daftar.",
+      "D": "Benar. Pembaruan perangkat lunak aplikasi adalah tanggung jawab pelanggan."
+    },
+    "keyConcept": "Pelanggan mengelola perangkat lunak aplikasi dan pembaruannya; AWS mengelola perangkat keras dan hypervisor.",
+    "translatedFromVersion": "b1305137f25b"
+  },
+  "d1-0136": {
+    "explanation": "Agility adalah kemampuan meluncurkan resource dengan cepat dan merilis perubahan dalam langkah-langkah kecil. Tim dapat mencoba fitur baru dan merilisnya secara iteratif, sehingga waktu menuju pasar menjadi sependek mungkin.",
+    "optionExplanations": {
+      "A": "Elasticity menyesuaikan kapasitas dengan permintaan. Ini tidak mempersingkat waktu membangun dan merilis fungsionalitas baru.",
+      "B": "High availability menjaga aplikasi tetap berjalan saat komponen gagal. Ini tidak mempercepat pengiriman fitur baru.",
+      "C": "Benar. Agility memungkinkan perusahaan mengirim fungsionalitas secara iteratif dan memangkas waktu menuju pasar.",
+      "D": "Reliability adalah tentang pulih dari kegagalan dan memberikan layanan yang konsisten. Ini tidak memperpendek siklus rilis."
+    },
+    "keyConcept": "Agility memungkinkan organisasi merilis fungsionalitas baru secara iteratif dan mempersingkat waktu menuju pasar.",
+    "translatedFromVersion": "86d5579f5693"
+  },
+  "d1-0137": {
+    "explanation": "Elasticity adalah kemampuan menambah resource saat permintaan naik dan menguranginya saat permintaan turun. Menskalakan instance EC2 secara horizontal mengikuti permintaan adalah contoh langsungnya, dan Anda hanya membayar kapasitas yang dipakai.",
+    "optionExplanations": {
+      "A": "Economy of scale berarti volume besar AWS membawa harga lebih rendah bagi pelanggan. Ini tentang harga dan tidak menggambarkan perubahan ukuran kapasitas.",
+      "B": "Benar. Menskalakan kapasitas EC2 keluar dan masuk mengikuti permintaan adalah elasticity.",
+      "C": "High availability berarti aplikasi tetap berjalan saat terjadi kegagalan. Menambah instance untuk beban tidak sama dengan bertahan dari kegagalan.",
+      "D": "Agility adalah seberapa cepat Anda menyediakan resource dan mencoba ide. Ini tidak menggambarkan kapasitas yang mengikuti permintaan."
+    },
+    "keyConcept": "Elasticity adalah menskalakan resource keluar dan masuk secara otomatis saat permintaan berubah.",
+    "translatedFromVersion": "8d2f8361cc94"
+  },
+  "d1-0138": {
+    "explanation": "Loose coupling berarti komponen berinteraksi lewat antarmuka yang jelas atau perantara, sehingga perubahan atau kegagalan di satu komponen tidak menjalar ke yang lain. Merancang sistem IT untuk mengurangi interdependensi adalah prinsip ini.",
+    "optionExplanations": {
+      "A": "Scalability adalah kemampuan menaikkan atau menurunkan kapasitas seiring workload. Ini tentang kapasitas, bukan membatasi dependensi antar komponen.",
+      "B": "Benar. Loose coupling mengurangi interdependensi sehingga kegagalan tidak menjalar.",
+      "C": "Automation mengganti langkah manual dengan skrip dan tools. Ini mempercepat operasi dan tidak mengurangi dependensi antar komponen.",
+      "D": "Automatic scaling menambah atau mengurangi kapasitas saat permintaan berubah. Ini menangani beban dan tidak mengisolasi komponen satu sama lain."
+    },
+    "keyConcept": "Loose coupling mengurangi interdependensi agar kegagalan dan perubahan tidak menjalar.",
+    "translatedFromVersion": "a504deb975c6"
+  },
+  "d1-0139": {
+    "explanation": "Elasticity berarti resource menyesuaikan diri secara otomatis dengan permintaan, sehingga kapasitas komputasi sesuai dengan workload dan performa tetap konsisten sementara Anda hanya membayar yang dipakai.",
+    "optionExplanations": {
+      "A": "Menyebarkan trafik web ke beberapa Regions ditangani oleh layanan seperti Route 53 dan Global Accelerator, bukan oleh elasticity.",
+      "B": "Mengarsipkan log secara otomatis adalah fitur siklus hidup storage.",
+      "C": "AWS tidak memilihkan layanan untuk Anda secara otomatis. Anda yang memilihnya.",
+      "D": "Benar. Elasticity menyesuaikan kapasitas komputasi untuk menjaga performa tetap konsisten."
+    },
+    "keyConcept": "Elasticity menyesuaikan kapasitas secara otomatis mengikuti permintaan untuk menjaga performa tetap konsisten.",
+    "translatedFromVersion": "2b701881b610"
+  },
+  "d1-0140": {
+    "explanation": "AWS sudah beberapa kali menurunkan harga karena skalanya yang besar menekan biaya per unitnya, dan AWS membagikan penghematan itu kepada pelanggan. Inilah economies of scale.",
+    "optionExplanations": {
+      "A": "Pay-as-you-go menjelaskan cara Anda ditagih. Ini tidak menjelaskan penurunan harga.",
+      "B": "Infrastruktur global memberi jangkauan dan ketersediaan. Ini bukan penyebab penurunan harga.",
+      "C": "Benar. Economies of scale menurunkan biaya AWS, sehingga harga ikut turun.",
+      "D": "Harga reserved storage adalah opsi diskon dan tidak menjelaskan penurunan harga yang terus-menerus."
+    },
+    "keyConcept": "Economies of scale mendorong penurunan harga AWS yang terus-menerus.",
+    "translatedFromVersion": "268cc2d104f2"
+  },
+  "d1-0141": {
+    "explanation": "AWS Cost Explorer adalah alat untuk melihat dan menganalisis biaya dan pemakaian aktual dari waktu ke waktu, termasuk perkiraan. A salah karena Pricing Calculator memperkirakan biaya resource yang berencana Anda pakai, bukan menampilkan pengeluaran aktual di masa lalu. C salah karena Trusted Advisor memberi rekomendasi best practice dan tidak membuat grafik pengeluaran per layanan. D salah karena CloudWatch melacak metrik performa dan log, bukan grafik riwayat tagihan per layanan.",
+    "optionExplanations": {
+      "A": "Pricing Calculator memperkirakan biaya resource yang berencana Anda pakai. Alat ini tidak menampilkan pengeluaran aktual Anda di masa lalu.",
+      "B": "Benar. Cost Explorer memvisualisasikan pengeluaran dan pemakaian di masa lalu dengan filter, dan dapat memperkirakan biaya ke depan.",
+      "C": "Trusted Advisor memberi rekomendasi best practice. Layanan ini tidak membuat grafik pengeluaran per layanan.",
+      "D": "CloudWatch melacak metrik performa dan log, bukan grafik riwayat tagihan per layanan."
+    },
+    "keyConcept": "AWS Cost Explorer: grafik pengeluaran aktual dan perkiraan biaya",
+    "translatedFromVersion": "dcbe88b6e85c"
+  },
+  "d1-0142": {
+    "explanation": "Untuk bantuan tagihan dan mengaktifkan kembali akun yang ditangguhkan, buka kasus akun dan tagihan di AWS Support. Dukungan akun dan tagihan tersedia untuk semua akun, termasuk yang memakai paket Basic.",
+    "optionExplanations": {
+      "A": "Forum dukungan adalah bantuan dari komunitas, dan staf tidak bisa mengaktifkan kembali akun Anda.",
+      "B": "AWS Abuse menangani laporan penyalahgunaan AWS, bukan bantuan tagihan.",
+      "C": "Solutions Architect memberi saran tentang desain dan tidak dapat menangani pengaktifan kembali akun.",
+      "D": "Benar. Kasus akun dan tagihan diajukan ke AWS Support."
+    },
+    "keyConcept": "Buka kasus akun dan tagihan di AWS Support untuk bantuan tagihan atau pengaktifan kembali akun.",
+    "translatedFromVersion": "8345bb5b82a0"
+  },
+  "d1-0143": {
+    "explanation": "Elasticity dan agility berarti Anda dapat menskalakan secara dinamis sesuai permintaan, bukan menebak kapasitas. Menskalakan sesuai permintaan pemakaian, termasuk predictive scaling, menerapkan hal ini secara langsung. Menyediakan kapasitas untuk puncak teoretis dan membangun data center tidak demikian.",
+    "optionExplanations": {
+      "A": "Menyediakan kapasitas berdasarkan pemakaian lampau dan puncak teoretis adalah pendekatan tradisional dan memboroskan kapasitas.",
+      "B": "Benar. Menskalakan secara dinamis dan prediktif sesuai permintaan memanfaatkan elasticity dan agility.",
+      "C": "Membangun di data center dengan akses fisik adalah model tradisional, bukan cloud.",
+      "D": "Loose coupling adalah praktik yang baik, tetapi tidak memanfaatkan elasticity atau agility."
+    },
+    "keyConcept": "Skalakan secara dinamis sesuai permintaan pemakaian untuk memanfaatkan elasticity dan agility cloud.",
+    "translatedFromVersion": "8cf1d124a116"
+  },
+  "d1-0144": {
+    "explanation": "Membayar hanya yang Anda pakai adalah model pay-as-you-go, yang menghindari pembayaran untuk kapasitas menganggur dan menurunkan biaya. Membeli perangkat keras di muka, provisioning manual, dan menentukan ukuran untuk beban maksimum sama-sama memboroskan uang.",
+    "optionExplanations": {
+      "A": "Benar. Pay-as-you-go berarti Anda hanya membayar resource yang dipakai.",
+      "B": "Membeli perangkat keras lebih awal berarti membayar kapasitas yang tidak terpakai.",
+      "C": "Provisioning manual lambat dan tidak mengurangi biaya. Otomatisasi lebih disarankan.",
+      "D": "Membeli untuk beban maksimum membuat sebagian besar kapasitas menganggur."
+    },
+    "keyConcept": "Membayar hanya yang dipakai mengoptimalkan biaya di cloud.",
+    "translatedFromVersion": "5a63a52ae8cf"
+  },
+  "d1-0145": {
+    "explanation": "Pilar Security mencakup kemampuan penelusuran (traceability): memantau, memberi peringatan, dan mengaudit tindakan serta perubahan pada lingkungan Anda. AWS Config merekam dan mengevaluasi perubahan konfigurasi resource, yang mendukung hal ini.",
+    "optionExplanations": {
+      "A": "Benar. Merekam, mengaudit, dan mengevaluasi perubahan untuk traceability adalah prinsip pilar Security.",
+      "B": "Operational Excellence adalah tentang menjalankan dan memperbaiki operasi. Traceability perubahan untuk audit adalah prinsip Security.",
+      "C": "Performance Efficiency adalah tentang memilih resource secara efisien, bukan mengaudit perubahan.",
+      "D": "Cost Optimization adalah tentang menghindari biaya yang tidak perlu."
+    },
+    "keyConcept": "Aktifkan traceability dengan layanan seperti AWS Config di bawah pilar Security.",
+    "translatedFromVersion": "af2020796c82"
+  },
+  "d1-0146": {
+    "explanation": "Regions adalah area geografis yang terpisah, sehingga mereplikasi data antar Regions melindungi dari bencana yang menimpa satu area. Akun, AZs, dan edge locations tidak memberi pemisahan geografis.",
+    "optionExplanations": {
+      "A": "Akun AWS adalah batas administratif, bukan area geografis.",
+      "B": "Benar. Regions adalah area geografis terpisah yang cocok untuk disaster recovery.",
+      "C": "AZs berada di area geografis yang sama (Region), sehingga satu bencana regional dapat memengaruhi semuanya.",
+      "D": "Edge locations untuk pengiriman konten, bukan untuk mereplikasi data aplikasi antar area geografis."
+    },
+    "keyConcept": "Replikasikan data antar AWS Regions untuk disaster recovery geografis.",
+    "translatedFromVersion": "764eb600c599"
+  },
+  "d1-0147": {
+    "explanation": "AWS Pricing Calculator memungkinkan Anda memodelkan resource EC2, RDS, dan S3 dari arsitektur yang direncanakan dan memberi perkiraan bulanan sebelum apa pun di-deploy. Simple Monthly Calculator dan TCO Calculator yang lama sudah dihentikan dan digantikan olehnya.",
+    "optionExplanations": {
+      "A": "Cost Explorer menampilkan dan memperkirakan pengeluaran yang sudah terjadi. Belum ada yang di-deploy, sehingga tidak ada data untuk dianalisis.",
+      "B": "AWS Budgets memberi peringatan saat pengeluaran aktual atau perkiraan melewati ambang batas yang Anda tetapkan. Layanan ini tidak membuat perkiraan untuk sebuah desain.",
+      "C": "Benar. Pricing Calculator memperkirakan biaya bulanan untuk layanan yang Anda konfigurasi sebelum deployment.",
+      "D": "Cost and Usage Report menyajikan rincian pemakaian dan biaya yang sudah tercatat di akun Anda. Laporan ini tidak bisa menghitung harga arsitektur yang masih direncanakan."
+    },
+    "keyConcept": "Perkirakan biaya arsitektur yang direncanakan dengan AWS Pricing Calculator sebelum deployment.",
+    "translatedFromVersion": "a771873eab68"
+  },
+  "d1-0148": {
+    "explanation": "Redundansi dan fault tolerance tertinggi didapat dengan men-deploy di beberapa Availability Zones pada lebih dari satu Region. Ini bertahan dari hilangnya satu AZ atau seluruh Region, dan menempatkan aplikasi global lebih dekat ke penggunanya.",
+    "optionExplanations": {
+      "A": "Satu AZ di satu Region adalah single point of failure.",
+      "B": "Network interface di subnets yang berbeda membantu jaringan, tetapi semuanya berada di AZ atau Region yang sama, sehingga kegagalan tetap menjatuhkan semuanya.",
+      "C": "Beberapa AZs di satu Region melindungi dari kegagalan AZ tetapi tidak dari kegagalan seluruh Region, sehingga redundansinya lebih rendah daripada dua Regions.",
+      "D": "Benar. Beberapa AZs di dua Regions memberi redundansi dan fault tolerance tertinggi."
+    },
+    "keyConcept": "Beberapa AZs di beberapa Regions memberi redundansi dan fault tolerance tertinggi.",
+    "translatedFromVersion": "2935e8fc3b99"
+  },
+  "d1-0149": {
+    "explanation": "AWS Health Dashboard punya tampilan akun yang mencantumkan event AWS yang memengaruhi resource Anda, termasuk event yang sedang berlangsung dan perubahan terjadwal. Dashboard ini juga dapat memberi notifikasi lewat Amazon EventBridge, sehingga Anda bisa merencanakan pemeliharaan.",
+    "optionExplanations": {
+      "A": "Dashboard Trusted Advisor menampilkan hasil pemeriksaan biaya, keamanan, dan performa. Dashboard ini tidak melaporkan event layanan atau pemeliharaan di sisi AWS.",
+      "B": "Benar. AWS Health Dashboard menampilkan event layanan dan pemeliharaan terjadwal yang memengaruhi akun Anda dan dapat memberi tahu Anda.",
+      "C": "Dashboard CloudWatch menampilkan metrik dan log dari resource Anda sendiri. Dashboard ini menunjukkan perilaku resource Anda, bukan event layanan AWS atau pemeliharaan terencana.",
+      "D": "Event history CloudTrail mencatat panggilan API di akun Anda. Ini mengaudit siapa melakukan apa, dan tidak mengumumkan pemeliharaan AWS yang akan datang."
+    },
+    "keyConcept": "Tampilan akun AWS Health Dashboard memberi tahu Anda tentang event AWS yang memengaruhi resource Anda.",
+    "translatedFromVersion": "8cc1ea4ec0c6"
+  },
+  "d1-0150": {
+    "explanation": "Provisioning yang lebih cepat dan pengeluaran sesuai pemakaian adalah dua manfaat utama pindah ke cloud: keduanya meningkatkan agility dan mengubah pembelian perangkat keras di muka menjadi biaya variabel. A salah karena dalam shared responsibility model, AWS mengamankan infrastruktur cloud, tetapi pelanggan tetap mengamankan aplikasi dan datanya. C salah karena AWS tidak bisa menjamin biaya lebih rendah untuk setiap desain. Penghematan bergantung pada pemakaian dan desain yang baik, seperti mematikan environment yang menganggur. D salah karena konektivitas tetap harus direncanakan, misalnya dengan VPN atau AWS Direct Connect, dan itu bukan yang ditunjukkan skenario ini.",
+    "optionExplanations": {
+      "A": "Dalam shared responsibility model, AWS mengamankan infrastruktur cloud, tetapi pelanggan tetap mengamankan aplikasi dan datanya.",
+      "B": "Benar. Provisioning on-demand mempercepat eksperimen, dan harga pay-as-you-go menggantikan pembelian perangkat keras di muka.",
+      "C": "AWS tidak bisa menjamin biaya lebih rendah untuk setiap desain. Penghematan bergantung pada pemakaian dan desain yang baik, seperti mematikan environment yang menganggur.",
+      "D": "Konektivitas tetap harus direncanakan, misalnya dengan VPN atau AWS Direct Connect. Itu bukan yang ditunjukkan skenario ini."
+    },
+    "keyConcept": "Manfaat bisnis dari migrasi ke AWS",
+    "translatedFromVersion": "3f5b4cb6d452"
+  },
+  "d1-0151": {
+    "explanation": "Memakai sistem on-premises bersama resource cloud yang saling terhubung adalah deployment hybrid. AWS Direct Connect menyediakan koneksi privatnya. B salah karena all-in berarti semua workload berjalan di cloud, sedangkan bank ini menyimpan sebagian di on-premises. C salah karena on-premises only tidak memakai resource cloud, padahal bank memakai AWS untuk front end. D salah karena VPN adalah jenis koneksi, bukan model deployment, dan bank ini memakai Direct Connect, bukan VPN.",
+    "optionExplanations": {
+      "A": "Benar. Deployment hybrid menghubungkan infrastruktur on-premises dengan resource cloud dan memakai keduanya bersama-sama.",
+      "B": "All-in berarti semua workload berjalan di cloud. Bank ini menyimpan sebagian di on-premises.",
+      "C": "On-premises only tidak memakai resource cloud. Bank ini memakai AWS untuk front end.",
+      "D": "VPN adalah jenis koneksi, bukan model deployment. Bank ini juga memakai Direct Connect, bukan VPN."
+    },
+    "keyConcept": "Deployment hybrid cloud",
+    "translatedFromVersion": "52137e1d4c98"
+  },
+  "d1-0152": {
+    "explanation": "Fault tolerance adalah kemampuan aplikasi tetap berfungsi saat komponen gagal, yang dicapai lewat redundansi bawaan pada komponennya. Menangani pertumbuhan adalah scalability, dan pemulihan data berkaitan dengan backup dan recovery objective.",
+    "optionExplanations": {
+      "A": "Menampung pertumbuhan tanpa mengubah desain adalah scalability.",
+      "B": "Seberapa baik dan seberapa cepat data yang hilang dapat dipulihkan adalah recoverability (RPO dan RTO).",
+      "C": "Seberapa aman aplikasi berkaitan dengan keamanan, bukan fault tolerance.",
+      "D": "Benar. Fault tolerance adalah redundansi bawaan yang menjaga aplikasi tetap berfungsi saat terjadi kegagalan."
+    },
+    "keyConcept": "Fault tolerance adalah redundansi bawaan yang menjaga aplikasi tetap berjalan saat komponen gagal.",
+    "translatedFromVersion": "198d07dd7c63"
+  },
+  "d1-0153": {
+    "explanation": "AWS Config terus-menerus merekam konfigurasi resource Anda dan mengevaluasinya terhadap aturan yang Anda tetapkan. Layanan ini menandai resource yang tidak patuh dan dapat memberi notifikasi lewat Amazon SNS saat konfigurasi berubah.",
+    "optionExplanations": {
+      "A": "Trusted Advisor memeriksa akun Anda terhadap best practice dan memberi rekomendasi. Layanan ini tidak menyimpan riwayat konfigurasi resource atau memberi tahu Anda tiap perubahan.",
+      "B": "Benar. AWS Config mengaudit konfigurasi resource terhadap aturan, menampilkan resource yang tidak patuh, dan mengirim notifikasi saat ada perubahan.",
+      "C": "AWS Resource Access Manager membagikan resource seperti subnets ke akun lain. Layanan ini tidak mengaudit konfigurasi.",
+      "D": "AWS Systems Manager bekerja pada instance Anda, misalnya untuk patching dan menjalankan perintah. Layanan ini tidak mengevaluasi kepatuhan resource dari waktu ke waktu."
+    },
+    "keyConcept": "AWS Config merekam konfigurasi resource, mengevaluasinya terhadap aturan, dan memberi tahu Anda tentang perubahan.",
+    "translatedFromVersion": "ab85d5a9daec"
+  },
+  "d1-0154": {
+    "explanation": "Loose coupling adalah prinsip arsitektur bahwa komponen sebaiknya saling bergantung sesedikit mungkin. Komponen berkomunikasi lewat perantara seperti queue, sehingga satu komponen yang lambat atau gagal tidak menjatuhkan yang lain.",
+    "optionExplanations": {
+      "A": "Scalability adalah kemampuan menambah atau mengurangi kapasitas saat workload berubah. Prinsip ini tidak membahas bagaimana komponen saling bergantung.",
+      "B": "Services, not servers berarti memakai layanan terkelola, seperti Lambda atau DynamoDB, alih-alih menjalankan server sendiri. Ini mengurangi pekerjaan operasional dan bukan tentang interdependensi.",
+      "C": "Removing single points of failure berarti menambah redundansi agar satu komponen yang gagal tidak menghentikan sistem. Tujuannya berkaitan, tetapi prinsip yang mengurangi interdependensi adalah loose coupling.",
+      "D": "Benar. Loose coupling adalah prinsip untuk mengurangi interdependensi."
+    },
+    "keyConcept": "Loose coupling adalah prinsip mengurangi interdependensi antar komponen.",
+    "translatedFromVersion": "89d8f9d4589d"
+  },
+  "d1-0155": {
+    "explanation": "Akun anggota hanya bisa keluar dari organisasi jika bisa beroperasi sebagai akun mandiri (standalone), artinya memiliki informasi yang diperlukan seperti metode pembayaran, dan sudah menyetujui AWS Customer Agreement. Persyaratan SOC dan kasus dukungan tidak diperlukan.",
+    "optionExplanations": {
+      "A": "Tidak ada persyaratan kepatuhan SOC untuk melepas sebuah akun.",
+      "B": "Kasus dukungan tidak diwajibkan untuk sebagian besar penghapusan, dan akun dapat melakukannya lewat Organizations.",
+      "C": "Benar. Akun harus memiliki informasi yang dibutuhkan agar dapat berfungsi sebagai akun mandiri.",
+      "D": "Akun management (payer) dapat menghapus sebuah akun, tetapi itu hanya satu cara, dan akun juga bisa keluar sendiri. Itu bukan persyaratannya."
+    },
+    "keyConcept": "Akun anggota dapat dilepas setelah memenuhi persyaratan akun mandiri.",
+    "translatedFromVersion": "80c4c2739370"
+  },
+  "d1-0156": {
+    "explanation": "Elasticity adalah kemampuan menskalakan resource naik dan turun mengikuti permintaan yang bervariasi, sehingga Anda hanya membayar yang dibutuhkan aplikasi setiap saat. Scalability menggambarkan kemampuan bertumbuh, sedangkan elasticity juga mencakup mengecil kembali.",
+    "optionExplanations": {
+      "A": "Benar. Elasticity berarti kapasitas bertambah dan berkurang mengikuti permintaan yang bervariasi.",
+      "B": "Agility adalah kecepatan Anda menyediakan resource dan berinovasi. Ini tidak menggambarkan kapasitas yang berubah mengikuti permintaan.",
+      "C": "Security adalah perlindungan data dan sistem. Ini tidak berkaitan dengan perubahan kapasitas mengikuti permintaan.",
+      "D": "Scalability adalah kemampuan menangani pertumbuhan dengan menambah kapasitas. Pertanyaan ini menanyakan penskalaan naik dan turun untuk permintaan yang bervariasi, yaitu elasticity."
+    },
+    "keyConcept": "Elasticity adalah menskalakan kapasitas naik dan turun untuk mengikuti permintaan yang bervariasi.",
+    "translatedFromVersion": "272b96ca15aa"
+  },
+  "d1-0157": {
+    "explanation": "Opsi B benar. Berjalan di dua Availability Zones memberi high availability di dalam Region, dan AWS Region kedua yang terpisah memberi disaster recovery. Regions saling terisolasi, sehingga gangguan Regional tidak memengaruhi situs DR.",
+    "optionExplanations": {
+      "A": "Salah. Availability Zones tambahan berada di Region yang sama dengan workload. Gangguan layanan Regional dapat memengaruhi semuanya, sehingga ini tidak melindungi dari kegagalan Regional.",
+      "B": "Benar. Dua Availability Zones memberi high availability, dan AWS Region yang berbeda menyimpan salinan workload yang tetap hidup saat seluruh Region utama gagal.",
+      "C": "Salah. Region 'lokal' adalah Region yang sama dengan tempat workload sudah berjalan. Tanpa Region lain yang terpisah, tidak ada perlindungan dari gangguan Regional.",
+      "D": "Salah. Satu Availability Zone tidak highly available, dan backup di Availability Zone yang sama hilang bersamanya. Opsi ini juga tidak punya Region kedua."
+    },
+    "keyConcept": "Manfaat Cloud: berjalan di dua Availability Zones pada satu AWS Region, dengan AWS Region lain sebagai situs disaster recovery",
+    "translatedFromVersion": "64218cf03aee"
+  },
+  "d1-0158": {
+    "explanation": "\"Perform operations as code\" adalah prinsip desain pilar Operational Excellence. Mendefinisikan infrastruktur dan prosedur sebagai kode membuat operasi dapat diulang dan mengurangi kesalahan manusia.",
+    "optionExplanations": {
+      "A": "Prinsip Performance Efficiency mencakup memakai arsitektur serverless dan lebih sering bereksperimen.",
+      "B": "Benar. Menjalankan operasi sebagai kode adalah prinsip Operational Excellence.",
+      "C": "Prinsip Reliability mencakup pemulihan otomatis dari kegagalan dan pengujian prosedur pemulihan.",
+      "D": "Prinsip Security mencakup menerapkan fondasi identitas yang kuat dan mengaktifkan traceability."
+    },
+    "keyConcept": "Menjalankan operasi sebagai kode adalah prinsip desain Operational Excellence.",
+    "translatedFromVersion": "8b51e4be62a3"
+  },
+  "d1-0159": {
+    "explanation": "Pilar reliability mencakup prinsip desain menguji prosedur pemulihan. Dengan mensimulasikan kegagalan dan berlatih pemulihan sebelum insiden nyata, Anda mempelajari cara workload gagal dan memastikan pemulihan berhasil.",
+    "optionExplanations": {
+      "A": "Vertical scaling membuat satu resource lebih besar. Pilar reliability menyarankan scaling horizontal untuk menghilangkan single point of failure.",
+      "B": "Pemulihan kegagalan manual lambat dan rawan kesalahan. Pilar reliability menyarankan pemulihan otomatis dari kegagalan.",
+      "C": "Benar. Menguji prosedur pemulihan adalah prinsip desain reliability.",
+      "D": "Mengubah infrastruktur secara manual menimbulkan kesalahan dan drift. Pilar reliability menyarankan mengelola perubahan lewat otomatisasi."
+    },
+    "keyConcept": "Pilar reliability mencakup menguji prosedur pemulihan sebelum kegagalan nyata terjadi.",
+    "translatedFromVersion": "6f5186aa5bfc"
+  },
+  "d1-0160": {
+    "explanation": "Rehost dan Relocate sama-sama memindahkan workload yang ada tanpa perubahan. Strategi lain mengubah aplikasi (Refactor), menggantinya (Repurchase), atau menghapusnya (Retire). A salah karena refactor menulis ulang atau mendesain ulang aplikasi, sehingga kode berubah. C salah karena repurchase mengganti aplikasi dengan produk lain, biasanya SaaS, sehingga aplikasi tidak dipindahkan apa adanya. E salah karena retire mematikan aplikasi dan tidak ada yang dipindahkan ke AWS.",
+    "optionExplanations": {
+      "A": "Refactor menulis ulang atau mendesain ulang aplikasi, sehingga kode memang berubah.",
+      "B": "Benar. Rehost menyalin server ke AWS apa adanya, sehingga tidak perlu mengubah kode atau sistem operasi.",
+      "C": "Repurchase mengganti aplikasi dengan produk lain, biasanya SaaS, sehingga aplikasi tidak dipindahkan apa adanya.",
+      "D": "Benar. Relocate memindahkan virtual machine, misalnya VMware, ke AWS tanpa mengubahnya atau aplikasi di atasnya.",
+      "E": "Retire mematikan aplikasi. Tidak ada yang dipindahkan ke AWS."
+    },
+    "keyConcept": "Strategi migrasi tanpa perubahan aplikasi: Rehost dan Relocate",
+    "translatedFromVersion": "202d7a71c6a3"
+  },
+  "d1-0161": {
+    "explanation": "AWS Pricing Calculator memungkinkan Anda menambahkan EC2, Elastic Load Balancing, dan RDS beserta ukuran dan pemakaiannya, lalu langsung memberi perkiraan bulanan. Cara ini lebih cepat dan lebih kecil kemungkinan salah daripada mengumpulkan daftar harga sendiri.",
+    "optionExplanations": {
+      "A": "AWS Support menangani masalah teknis dan akun, dan tidak menyusun perkiraan biaya dari usulan arsitektur. Alat swalayan memberi jawaban langsung.",
+      "B": "Menjumlahkan harga yang dipublikasikan secara manual pada prinsipnya bisa dilakukan, tetapi lambat dan mudah salah untuk berbagai tipe instance, storage, dan data transfer. Calculator mengotomatiskan hal ini.",
+      "C": "Benar. Pricing Calculator menghasilkan perkiraan bulanan dari layanan dan konfigurasi yang Anda masukkan.",
+      "D": "Migration Evaluator memperkirakan biaya AWS untuk memigrasikan server on-premises yang ada berdasarkan data pemakaiannya. Desain ini baru, sehingga tidak ada inventaris on-premises untuk dianalisis."
+    },
+    "keyConcept": "AWS Pricing Calculator adalah cara swalayan untuk menghitung harga arsitektur baru.",
+    "translatedFromVersion": "b9c8cb8a0c8a"
+  },
+  "d1-0162": {
+    "explanation": "Elasticity memungkinkan workload menskalakan kapasitas naik dan turun mengikuti permintaan, dan Anda hanya membayar yang dipakai. Ini mengatasi resource yang kurang terpakai, yang di on-premises menganggur setelah ukurannya ditentukan untuk beban puncak.",
+    "optionExplanations": {
+      "A": "High availability menjaga aplikasi tetap berjalan saat terjadi kegagalan. Ini tidak mengubah seberapa banyak kapasitas yang menganggur.",
+      "B": "Benar. Elasticity menyesuaikan kapasitas dengan permintaan, sehingga resource yang tidak terpakai dilepas.",
+      "C": "Security melindungi data dan akses. Ini tidak mengatasi kapasitas yang menganggur.",
+      "D": "Loose coupling mengurangi dependensi antar komponen. Ini tidak mengubah seberapa banyak kapasitas yang tidak terpakai."
+    },
+    "keyConcept": "Elasticity mengatasi resource yang kurang terpakai dengan menyesuaikan kapasitas terhadap permintaan.",
+    "translatedFromVersion": "2ee0c7886403"
+  },
+  "d1-0163": {
+    "explanation": "Mereplikasi infrastruktur ke beberapa AWS Regions melindungi dari gangguan lingkungan yang memengaruhi seluruh area geografis, seperti bencana alam. Setiap Region terisolasi dari yang lain, sehingga Region kedua dapat menjaga bisnis tetap berjalan.",
+    "optionExplanations": {
+      "A": "Edge locations menyimpan konten di cache dekat dengan penonton untuk CloudFront. Lokasi ini tidak menampung salinan infrastruktur yang dapat mengambil alih.",
+      "B": "Availability Zones melindungi dari hilangnya satu data center, tetapi semua zona dalam sebuah Region berada di area geografis yang sama. Gangguan regional dapat memengaruhi semuanya sekaligus.",
+      "C": "Benar. Regions terpisah secara geografis, sehingga Region kedua bertahan saat Region pertama terganggu.",
+      "D": "Amazon Route 53 adalah layanan DNS yang dapat mengarahkan pengguna ke Region yang sehat. Layanan ini tidak mereplikasi infrastrukturnya sendiri."
+    },
+    "keyConcept": "Replikasikan ke berbagai Regions agar bertahan dari gangguan yang memengaruhi seluruh area geografis.",
+    "translatedFromVersion": "a99e871c3ae7"
+  },
+  "d1-0164": {
+    "explanation": "Prinsip desain reliability mencakup menguji prosedur pemulihan dan memulihkan diri secara otomatis dari kegagalan. Arsitektur monolitik, mengukur efisiensi, dan model konsumsi termasuk prinsip lain atau justru mengurangi reliability.",
+    "optionExplanations": {
+      "A": "Arsitektur monolitik mengikat komponen secara erat (tight coupling), yang menurunkan reliability.",
+      "B": "Mengukur efisiensi keseluruhan adalah prinsip Sustainability.",
+      "C": "Benar. Menguji prosedur pemulihan membuktikan bahwa pemulihan akan berhasil.",
+      "D": "Mengadopsi model konsumsi adalah prinsip Cost Optimization.",
+      "E": "Benar. Pemulihan otomatis mengembalikan layanan tanpa menunggu tindakan manual."
+    },
+    "keyConcept": "Untuk meningkatkan reliability, uji prosedur pemulihan dan pulihkan dari kegagalan secara otomatis.",
+    "translatedFromVersion": "aa18f3bc71ba"
+  },
+  "d1-0165": {
+    "explanation": "Availability Zones yang terpisah gagal secara independen. Menyebarkan instance di antaranya menghilangkan single point of failure yang menyebabkan gangguan. A salah karena lebih banyak instance di satu Availability Zone tetap gagal bersama saat Availability Zone itu mengalami gangguan. B salah karena satu instance di satu Availability Zone adalah single point of failure. C salah karena Auto Scaling dapat mengganti instance yang gagal, tetapi bila seluruh Availability Zone mati, tetap tidak ada kapasitas.",
+    "optionExplanations": {
+      "A": "Lebih banyak instance di satu Availability Zone tetap gagal bersama saat Availability Zone itu mengalami gangguan.",
+      "B": "Satu instance di satu Availability Zone adalah single point of failure.",
+      "C": "Auto Scaling dapat mengganti instance yang gagal, tetapi bila seluruh Availability Zone mati, tetap tidak ada kapasitas.",
+      "D": "Benar. Availability Zones adalah lokasi yang terpisah, sehingga saat satu gagal, instance di yang lain tetap melayani pengunjung."
+    },
+    "keyConcept": "Deployment Multi-AZ untuk high availability",
+    "translatedFromVersion": "a7cd3bb43a4a"
+  },
+  "d1-0166": {
+    "explanation": "Economies of scale berarti AWS menggabungkan pemakaian sangat banyak pelanggan dan membeli dalam volume besar. Hal itu menurunkan biaya per unit, dan AWS meneruskan penghematan kepada pelanggan sebagai harga variabel yang lebih rendah.",
+    "optionExplanations": {
+      "A": "Harga pay-as-you-go berarti Anda hanya membayar yang dipakai. Ini menjelaskan cara Anda ditagih, bukan alasan AWS bisa menawarkan harga lebih rendah.",
+      "B": "High availability menjaga aplikasi tetap berjalan saat terjadi kegagalan. Ini bukan manfaat harga.",
+      "C": "Global reach adalah kemampuan men-deploy di Regions di seluruh dunia. Ini bukan tentang harga.",
+      "D": "Benar. Volume pembelian yang tinggi menghasilkan economies of scale dan biaya variabel yang lebih rendah."
+    },
+    "keyConcept": "Economies of scale memungkinkan AWS meneruskan biaya variabel yang lebih rendah kepada pelanggan berkat volume pembeliannya yang tinggi.",
+    "translatedFromVersion": "89fc6e76d6b2"
+  }
+}

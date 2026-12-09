@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
-import { allQuestions } from '../lib/questionService'
+import { useAuth } from '../context/useAuth'
+import { useQuestions } from '../hooks/useQuestions'
+import { ErrorState } from '../components/LoadState'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 
 interface AdminOverview {
@@ -165,6 +166,9 @@ function formatRelativeTime(dateStr?: string | null): string {
 
 export default function DevDashboard() {
   const { user: currentAdmin } = useAuth()
+  const questionsState = useQuestions('all')
+  const loadedQuestions = questionsState.questions
+  const questionById = useMemo(() => new Map(loadedQuestions.map((q) => [q.id, q])), [loadedQuestions])
   const [tab, setTab] = useState<'monitor' | 'visitors' | 'users'>('monitor')
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -288,7 +292,7 @@ export default function DevDashboard() {
   }
 
   useEffect(() => {
-    loadData()
+    queueMicrotask(() => { void loadData() })
   }, [])
 
   // Auto-refresh polling for visitor monitoring
@@ -474,7 +478,7 @@ export default function DevDashboard() {
   const attemptQuestionList = useMemo(() => {
     const qids = Object.keys(parsedAnswers)
     return qids.map((qid, idx) => {
-      const qObj = allQuestions.find((q) => q.id === qid)
+      const qObj = questionById.get(qid)
       const selected = parsedAnswers[qid] ?? []
       const correctOptions = qObj?.correctOptionIds ?? []
       const isCorrect =
@@ -491,7 +495,7 @@ export default function DevDashboard() {
         isCorrect,
       }
     })
-  }, [parsedAnswers])
+  }, [parsedAnswers, questionById])
 
   const wrongCount = useMemo(() => attemptQuestionList.filter((x) => !x.isCorrect).length, [attemptQuestionList])
   const correctCount = useMemo(() => attemptQuestionList.filter((x) => x.isCorrect).length, [attemptQuestionList])
@@ -503,10 +507,15 @@ export default function DevDashboard() {
   }, [attemptQuestionList, reviewFilter])
 
   // Visitor analytics computed properties
+  const recentVisitors = visitorStats?.recent_visitors
+  const dailyTrend = visitorStats?.daily_trend
+  const deviceList = visitorStats?.devices
+  const browserList = visitorStats?.browsers
+  const osList = visitorStats?.operating_systems
   const filteredVisitors = useMemo(() => {
-    if (!visitorStats?.recent_visitors) return []
+    if (!recentVisitors) return []
     const q = visitorQuery.trim().toLowerCase()
-    return visitorStats.recent_visitors.filter((v) => {
+    return recentVisitors.filter((v) => {
       if (visitorFilter === 'active' && !v.is_active) return false
       if (visitorFilter === 'members' && !v.user_id) return false
       if (visitorFilter === 'guests' && v.user_id) return false
@@ -524,44 +533,44 @@ export default function DevDashboard() {
       }
       return true
     })
-  }, [visitorStats?.recent_visitors, visitorFilter, visitorQuery])
+  }, [recentVisitors, visitorFilter, visitorQuery])
 
   const maxTrendValue = useMemo(() => {
-    if (!visitorStats?.daily_trend?.length) return 10
+    if (!dailyTrend?.length) return 10
     return Math.max(
-      ...visitorStats.daily_trend.map((d) => Math.max(d.visitors, d.page_views)),
+      ...dailyTrend.map((d) => Math.max(d.visitors, d.page_views)),
       1
     )
-  }, [visitorStats?.daily_trend])
+  }, [dailyTrend])
 
   const totalDeviceVisits = useMemo(() => {
-    if (!visitorStats?.devices?.length) return 0
-    return visitorStats.devices.reduce((acc, d) => acc + d.count, 0)
-  }, [visitorStats?.devices])
+    if (!deviceList?.length) return 0
+    return deviceList.reduce((acc, d) => acc + d.count, 0)
+  }, [deviceList])
 
   const totalBrowserVisits = useMemo(() => {
-    if (!visitorStats?.browsers?.length) return 0
-    return visitorStats.browsers.reduce((acc, b) => acc + b.count, 0)
-  }, [visitorStats?.browsers])
+    if (!browserList?.length) return 0
+    return browserList.reduce((acc, b) => acc + b.count, 0)
+  }, [browserList])
 
   const totalOsVisits = useMemo(() => {
-    if (!visitorStats?.operating_systems?.length) return 0
-    return visitorStats.operating_systems.reduce((acc, o) => acc + o.count, 0)
-  }, [visitorStats?.operating_systems])
+    if (!osList?.length) return 0
+    return osList.reduce((acc, o) => acc + o.count, 0)
+  }, [osList])
 
   return (
     <div className="grid gap-6">
       {/* Header */}
-      <div className="fade-up flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="rounded bg-amber-100 border border-amber-300 px-2 py-0.5 text-[10px] font-mono font-bold text-amber-900 tracking-wider">
+            <span className="rounded bg-amber-100 border border-amber-300 px-2 py-0.5 text-xs font-mono font-bold text-amber-900 tracking-wider">
               DEVELOPER CONTROL CONSOLE
             </span>
             <span className="text-xs text-[var(--muted)]">v2.1</span>
           </div>
           <h1 className="h1 text-[var(--color-forest-ink)]">Developer & Platform Console</h1>
-          <p className="text-sm text-[var(--color-forest-ink)]/70 mt-1">
+          <p className="text-sm text-[var(--muted)] mt-1">
             Monitor real-time student practice performance, examine simulation metrics, and maintain user accounts.
           </p>
         </div>
@@ -590,7 +599,7 @@ export default function DevDashboard() {
             className="btn-outline !py-1.5 !px-3.5 !text-xs font-semibold no-underline inline-flex items-center gap-1"
           >
             <span>Questions Audit</span>
-            <span className="text-[10px]">→</span>
+            <span className="text-xs">→</span>
           </Link>
         </div>
       </div>
@@ -605,6 +614,10 @@ export default function DevDashboard() {
         >
           {bannerMsg.text}
         </div>
+      )}
+
+      {questionsState.status === 'error' && (
+        <ErrorState onRetry={questionsState.retry} error={questionsState.error} />
       )}
 
       {error && (
@@ -630,7 +643,7 @@ export default function DevDashboard() {
           </svg>
           <span>Activity Monitor</span>
           {overview && (
-            <span className="rounded-full bg-[var(--surface-2)] px-2 py-0.2 text-[10px] font-mono font-bold text-[var(--color-forest-ink)]">
+            <span className="rounded-full bg-[var(--surface-2)] px-2 py-0.2 text-xs font-mono font-bold text-[var(--color-forest-ink)]">
               {overview.summary.total_attempts} exams
             </span>
           )}
@@ -657,7 +670,7 @@ export default function DevDashboard() {
           </div>
           <span>Visitor Monitoring</span>
           {visitorStats && (
-            <span className="rounded-full bg-emerald-100 border border-emerald-300 px-2 py-0.2 text-[10px] font-mono font-bold text-emerald-900">
+            <span className="rounded-full bg-emerald-100 border border-emerald-300 px-2 py-0.2 text-xs font-mono font-bold text-emerald-900">
               {visitorStats.summary.active_now} active
             </span>
           )}
@@ -676,7 +689,7 @@ export default function DevDashboard() {
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
           <span>User Maintenance</span>
-          <span className="rounded-full bg-[var(--surface-2)] px-2 py-0.2 text-[10px] font-mono font-bold text-[var(--color-forest-ink)]">
+          <span className="rounded-full bg-[var(--surface-2)] px-2 py-0.2 text-xs font-mono font-bold text-[var(--color-forest-ink)]">
             {users.length}
           </span>
         </button>
@@ -693,44 +706,44 @@ export default function DevDashboard() {
           {/* Stat Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div className="card !p-4 flex flex-col justify-between">
-              <span className="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">Registered Students</span>
+              <span className="text-xs font-bold text-[var(--muted)]">Registered Students</span>
               <div className="mt-2 flex items-baseline gap-2">
                 <span className="text-2xl sm:text-3xl font-extrabold text-[var(--color-forest-ink)]">
                   {overview.summary.total_users}
                 </span>
-                <span className="text-[11px] text-[var(--muted)]">accounts</span>
+                <span className="text-xs text-[var(--muted)]">accounts</span>
               </div>
             </div>
 
             <div className="card !p-4 flex flex-col justify-between">
-              <span className="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">Exams Taken</span>
+              <span className="text-xs font-bold text-[var(--muted)]">Exams Taken</span>
               <div className="mt-2 flex items-baseline gap-2">
                 <span className="text-2xl sm:text-3xl font-extrabold text-[var(--color-forest-ink)]">
                   {overview.summary.total_attempts}
                 </span>
-                <span className="rounded bg-emerald-100 border border-emerald-300 px-1.5 py-0.2 text-[10px] font-mono font-bold text-emerald-800">
+                <span className="rounded bg-emerald-100 border border-emerald-300 px-1.5 py-0.2 text-xs font-mono font-bold text-emerald-800">
                   {overview.summary.pass_rate_pct}% pass rate
                 </span>
               </div>
             </div>
 
             <div className="card !p-4 flex flex-col justify-between">
-              <span className="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">Average Score</span>
+              <span className="text-xs font-bold text-[var(--muted)]">Average Score</span>
               <div className="mt-2 flex items-baseline gap-2">
                 <span className="text-2xl sm:text-3xl font-extrabold text-[var(--color-forest-ink)]">
                   {overview.summary.avg_score_pct}%
                 </span>
-                <span className="text-[11px] text-[var(--muted)]">across all tests</span>
+                <span className="text-xs text-[var(--muted)]">across all tests</span>
               </div>
             </div>
 
             <div className="card !p-4 flex flex-col justify-between">
-              <span className="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">Mistakes Logged</span>
+              <span className="text-xs font-bold text-[var(--muted)]">Mistakes Logged</span>
               <div className="mt-2 flex items-baseline gap-2">
                 <span className="text-2xl sm:text-3xl font-extrabold text-[var(--color-forest-ink)]">
                   {overview.summary.total_mistakes}
                 </span>
-                <span className="text-[11px] text-[var(--muted)]">flagged items</span>
+                <span className="text-xs text-[var(--muted)]">flagged items</span>
               </div>
             </div>
           </div>
@@ -742,7 +755,7 @@ export default function DevDashboard() {
                 <h2 className="text-base font-bold text-[var(--color-forest-ink)]">Domain Performance Benchmarks</h2>
                 <p className="text-xs text-[var(--muted)]">Aggregate student accuracy across the 4 CLF-C02 official domains.</p>
               </div>
-              <span className="chip !text-[11px] font-mono">Exam Weights</span>
+              <span className="chip !text-xs font-mono">Exam Weights</span>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -755,7 +768,7 @@ export default function DevDashboard() {
                   <div key={d.domain} className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3.5 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-[10px] font-mono font-bold uppercase text-[var(--muted)]">
+                        <span className="text-xs font-mono font-bold uppercase text-[var(--muted)]">
                           Domain {d.domain}
                         </span>
                         <span className="font-mono text-xs font-extrabold text-[var(--color-forest-ink)]">
@@ -774,7 +787,7 @@ export default function DevDashboard() {
                           style={{ width: `${Math.min(100, Math.max(0, acc))}%` }}
                         />
                       </div>
-                      <p className="mt-1.5 text-[10px] text-[var(--muted)] font-mono">
+                      <p className="mt-1.5 text-xs text-[var(--muted)] font-mono">
                         {d.total_questions} questions answered
                       </p>
                     </div>
@@ -821,25 +834,25 @@ export default function DevDashboard() {
                           <tr key={att.id} className="hover:bg-[var(--surface-2)]/40 transition-colors">
                             <td className="py-2.5 pr-3">
                               <div className="flex items-center gap-2">
-                                <span className="grid h-6 w-6 place-items-center rounded-full bg-[var(--accent)] font-mono font-bold text-[10px] text-[var(--color-forest-ink)] border border-[var(--border)]">
+                                <span className="grid h-6 w-6 place-items-center rounded-full bg-[var(--accent)] font-mono font-bold text-xs text-[var(--color-forest-ink)] border border-[var(--border)]">
                                   {(att.username ? att.username[0] : att.email[0]).toUpperCase()}
                                 </span>
                                 <div>
                                   <div className="font-bold text-[var(--color-forest-ink)]">
                                     {att.username ? `@${att.username}` : att.email.split('@')[0]}
                                   </div>
-                                  <div className="text-[10px] text-[var(--muted)]">{att.email}</div>
+                                  <div className="text-xs text-[var(--muted)]">{att.email}</div>
                                 </div>
                               </div>
                             </td>
                             <td className="py-2.5 px-3 font-mono">
                               <span className="font-bold text-[var(--color-forest-ink)]">{att.score}</span>
                               <span className="text-[var(--muted)]">/{att.total}</span>
-                              <span className="text-[11px] text-[var(--muted)] ml-1.5">({pct}%)</span>
+                              <span className="text-xs text-[var(--muted)] ml-1.5">({pct}%)</span>
                             </td>
                             <td className="py-2.5 px-3">
                               <span
-                                className={`rounded px-1.5 py-0.5 text-[10px] font-mono font-bold ${
+                                className={`rounded px-1.5 py-0.5 text-xs font-mono font-bold ${
                                   isPass
                                     ? 'bg-emerald-100 border border-emerald-300 text-emerald-900'
                                     : 'bg-rose-100 border border-rose-300 text-rose-900'
@@ -848,7 +861,7 @@ export default function DevDashboard() {
                                 {isPass ? 'PASSED' : 'FAILED'}
                               </span>
                             </td>
-                            <td className="py-2.5 px-3 text-[11px] text-[var(--muted)] font-mono whitespace-nowrap">
+                            <td className="py-2.5 px-3 text-xs text-[var(--muted)] font-mono whitespace-nowrap">
                               {att.finished_at ? new Date(att.finished_at).toLocaleDateString() : '—'}
                             </td>
                             <td className="py-2.5 pl-3 text-right">
@@ -856,7 +869,7 @@ export default function DevDashboard() {
                                 <button
                                   type="button"
                                   onClick={() => openAttemptReview(att)}
-                                  className="btn !py-1 !px-2.5 !text-[11px] font-semibold text-emerald-900 border-emerald-300 hover:bg-emerald-50"
+                                  className="btn !py-1 !px-2.5 !text-xs font-semibold text-emerald-900 border-emerald-300 hover:bg-emerald-50"
                                   title="Review exam questions and student mistakes"
                                 >
                                   Review
@@ -864,7 +877,7 @@ export default function DevDashboard() {
                                 <button
                                   type="button"
                                   onClick={() => handleInspectUser(att.user_id)}
-                                  className="btn !py-1 !px-2 !text-[11px] font-semibold"
+                                  className="btn !py-1 !px-2 !text-xs font-semibold"
                                   title="Inspect student profile"
                                 >
                                   User
@@ -896,7 +909,7 @@ export default function DevDashboard() {
               ) : (
                 <div className="space-y-2.5">
                   {overview.top_missed.map((item, idx) => {
-                    const qObj = allQuestions.find((q) => q.id === item.question_id)
+                    const qObj = questionById.get(item.question_id)
 
                     return (
                       <div
@@ -905,26 +918,26 @@ export default function DevDashboard() {
                       >
                         <div className="flex items-center justify-between gap-1 mb-1">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-[10px] font-black text-[var(--muted)]">
+                            <span className="font-mono text-xs font-black text-[var(--muted)]">
                               #{idx + 1}
                             </span>
-                            <span className="rounded bg-white border border-[var(--border)] px-1.5 py-0.2 font-mono text-[10px] font-bold text-[var(--color-forest-ink)]">
+                            <span className="rounded bg-white border border-[var(--border)] px-1.5 py-0.2 font-mono text-xs font-bold text-[var(--color-forest-ink)]">
                               {item.question_id}
                             </span>
                             {qObj && (
-                              <span className="chip !text-[9px] !py-0.2">
+                              <span className="chip !text-xs !py-0.2">
                                 Domain {qObj.domain}
                               </span>
                             )}
                           </div>
-                          <span className="rounded bg-rose-100 border border-rose-300 px-1.5 py-0.2 text-[10px] font-mono font-bold text-rose-900">
+                          <span className="rounded bg-rose-100 border border-rose-300 px-1.5 py-0.2 text-xs font-mono font-bold text-rose-900">
                             {item.times_wrong}x wrong
                           </span>
                         </div>
-                        <p className="line-clamp-2 text-[11px] font-medium text-[var(--color-forest-ink)]">
+                        <p className="line-clamp-2 text-xs font-medium text-[var(--color-forest-ink)]">
                           {qObj ? qObj.question : 'Question definition'}
                         </p>
-                        <div className="mt-1 flex items-center justify-between text-[10px] text-[var(--muted)] font-mono">
+                        <div className="mt-1 flex items-center justify-between text-xs text-[var(--muted)] font-mono">
                           <span>{item.student_count} students affected</span>
                           <Link
                             to={`/browse?q=${item.question_id}`}
@@ -962,11 +975,11 @@ export default function DevDashboard() {
                   <h2 className="text-sm font-bold text-[var(--color-forest-ink)]">
                     Site Traffic & Live Telemetry
                   </h2>
-                  <span className="rounded bg-emerald-100 border border-emerald-300 px-1.5 py-0.2 text-[10px] font-mono font-bold text-emerald-900">
+                  <span className="rounded bg-emerald-100 border border-emerald-300 px-1.5 py-0.2 text-xs font-mono font-bold text-emerald-900">
                     {visitorStats?.summary.active_now ?? 0} CURRENTLY ACTIVE
                   </span>
                 </div>
-                <p className="text-[11px] text-[var(--muted)]">
+                <p className="text-xs text-[var(--muted)]">
                   Live presence heartbeat sent every 45s while visitor has active tab open.
                 </p>
               </div>
@@ -1001,7 +1014,7 @@ export default function DevDashboard() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div className="card !p-4 flex flex-col justify-between border-l-4 border-l-emerald-500">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">
+                <span className="text-xs font-bold text-[var(--muted)]">
                   Currently Visiting
                 </span>
                 <span className="relative flex h-2.5 w-2.5">
@@ -1017,55 +1030,55 @@ export default function DevDashboard() {
                 <span className="text-3xl sm:text-4xl font-extrabold text-[var(--color-forest-ink)] font-mono">
                   {visitorStats?.summary.active_now ?? 0}
                 </span>
-                <span className="text-[11px] text-emerald-800 font-bold">active now</span>
+                <span className="text-xs text-emerald-800 font-bold">active now</span>
               </div>
-              <p className="mt-1 text-[10px] text-[var(--muted)]">
+              <p className="mt-1 text-xs text-[var(--muted)]">
                 Active within the last 5 minutes
               </p>
             </div>
 
             <div className="card !p-4 flex flex-col justify-between border-l-4 border-l-blue-500">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">
+                <span className="text-xs font-bold text-[var(--muted)]">
                   Total Site Visitors
                 </span>
-                <span className="chip !text-[10px] !py-0.2">Unique</span>
+                <span className="chip !text-xs !py-0.2">Unique</span>
               </div>
               <div className="mt-2 flex items-baseline gap-2">
                 <span className="text-3xl sm:text-4xl font-extrabold text-[var(--color-forest-ink)] font-mono">
                   {visitorStats?.summary.total_visitors ?? 0}
                 </span>
-                <span className="text-[11px] text-[var(--muted)]">visitors</span>
+                <span className="text-xs text-[var(--muted)]">visitors</span>
               </div>
-              <p className="mt-1 text-[10px] text-[var(--muted)]">
+              <p className="mt-1 text-xs text-[var(--muted)]">
                 <strong>+{visitorStats?.summary.visitors_today ?? 0}</strong> today · <strong>{visitorStats?.summary.visitors_7d ?? 0}</strong> in last 7d
               </p>
             </div>
 
             <div className="card !p-4 flex flex-col justify-between border-l-4 border-l-purple-500">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">
+                <span className="text-xs font-bold text-[var(--muted)]">
                   Total Page Views
                 </span>
-                <span className="chip !text-[10px] !py-0.2">Impressions</span>
+                <span className="chip !text-xs !py-0.2">Impressions</span>
               </div>
               <div className="mt-2 flex items-baseline gap-2">
                 <span className="text-3xl sm:text-4xl font-extrabold text-[var(--color-forest-ink)] font-mono">
                   {visitorStats?.summary.total_page_views ?? 0}
                 </span>
-                <span className="text-[11px] text-[var(--muted)]">views</span>
+                <span className="text-xs text-[var(--muted)]">views</span>
               </div>
-              <p className="mt-1 text-[10px] text-[var(--muted)]">
+              <p className="mt-1 text-xs text-[var(--muted)]">
                 <strong>+{visitorStats?.summary.views_today ?? 0}</strong> views recorded today
               </p>
             </div>
 
             <div className="card !p-4 flex flex-col justify-between border-l-4 border-l-amber-500">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider">
+                <span className="text-xs font-bold text-[var(--muted)]">
                   Returning Visitors
                 </span>
-                <span className="chip !text-[10px] !py-0.2">Loyalty</span>
+                <span className="chip !text-xs !py-0.2">Loyalty</span>
               </div>
               <div className="mt-2 flex items-baseline gap-2">
                 <span className="text-3xl sm:text-4xl font-extrabold text-[var(--color-forest-ink)] font-mono">
@@ -1073,9 +1086,9 @@ export default function DevDashboard() {
                     ? Math.round((visitorStats.summary.returning_visitors / visitorStats.summary.total_visitors) * 100)
                     : 0}%
                 </span>
-                <span className="text-[11px] text-[var(--muted)]">repeat users</span>
+                <span className="text-xs text-[var(--muted)]">repeat users</span>
               </div>
-              <p className="mt-1 text-[10px] text-[var(--muted)]">
+              <p className="mt-1 text-xs text-[var(--muted)]">
                 {visitorStats?.summary.returning_visitors ?? 0} users with &gt; 1 visits
               </p>
             </div>
@@ -1118,7 +1131,7 @@ export default function DevDashboard() {
                     return (
                       <div key={day.date} className="flex-1 flex flex-col items-center h-full justify-end group relative">
                         {/* Hover Tooltip */}
-                        <div className="opacity-0 group-hover:opacity-100 pointer-events-none absolute -top-12 z-20 transition-opacity bg-[#0a192f] text-white text-[10px] font-mono py-1 px-2 rounded-md shadow-lg whitespace-nowrap">
+                        <div className="opacity-0 group-hover:opacity-100 pointer-events-none absolute -top-12 z-20 transition-opacity bg-[#0a192f] text-white text-xs font-mono py-1 px-2 rounded-md shadow-lg whitespace-nowrap">
                           <p className="font-bold">{day.label}</p>
                           <p>{day.visitors} visitors · {day.page_views} views</p>
                         </div>
@@ -1143,7 +1156,7 @@ export default function DevDashboard() {
                 {/* Date Labels */}
                 <div className="flex gap-1.5 sm:gap-3 mt-2">
                   {visitorStats.daily_trend.map((day) => (
-                    <div key={day.date} className="flex-1 text-center font-mono text-[9px] sm:text-[10px] text-[var(--muted)] truncate">
+                    <div key={day.date} className="flex-1 text-center font-mono text-xs sm:text-xs text-[var(--muted)] truncate">
                       {day.label.split(' ')[1]}
                     </div>
                   ))}
@@ -1197,7 +1210,7 @@ export default function DevDashboard() {
                             <td className="py-2.5 px-3 text-right font-mono text-[var(--muted)]">
                               {p.unique_visitors}
                             </td>
-                            <td className="py-2.5 pl-3 text-right font-mono text-[11px] text-[var(--muted)]">
+                            <td className="py-2.5 pl-3 text-right font-mono text-xs text-[var(--muted)]">
                               <div className="flex items-center justify-end gap-2">
                                 <div className="h-1.5 w-12 rounded-full bg-[var(--border)] overflow-hidden hidden sm:block">
                                   <div className="h-full bg-[var(--color-forest-ink)] rounded-full" style={{ width: `${pct}%` }} />
@@ -1218,7 +1231,7 @@ export default function DevDashboard() {
             <div className="grid gap-4">
               {/* Device Types */}
               <div className="card !p-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--muted)] mb-3">
+                <h3 className="text-xs font-bold text-[var(--muted)] mb-3">
                   Device Categories
                 </h3>
                 <div className="space-y-2.5">
@@ -1246,7 +1259,7 @@ export default function DevDashboard() {
               {/* Operating Systems & Browsers */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="card !p-3.5">
-                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] mb-2">
+                  <h3 className="text-xs font-bold text-[var(--muted)] mb-2">
                     Browsers
                   </h3>
                   <div className="space-y-1.5 text-xs">
@@ -1263,7 +1276,7 @@ export default function DevDashboard() {
                 </div>
 
                 <div className="card !p-3.5">
-                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] mb-2">
+                  <h3 className="text-xs font-bold text-[var(--muted)] mb-2">
                     Operating Systems
                   </h3>
                   <div className="space-y-1.5 text-xs">
@@ -1347,7 +1360,7 @@ export default function DevDashboard() {
                         <tr key={v.visitor_id} className="hover:bg-[var(--surface-2)]/40 transition-colors">
                           <td className="py-2.5 px-3">
                             <div className="flex items-center gap-2">
-                              <span className={`grid h-6 w-6 place-items-center rounded-full font-mono font-bold text-[10px] border border-[var(--border)] ${
+                              <span className={`grid h-6 w-6 place-items-center rounded-full font-mono font-bold text-xs border border-[var(--border)] ${
                                 isMember ? 'bg-[var(--accent)] text-[var(--color-forest-ink)]' : 'bg-slate-200 text-slate-700'
                               }`}>
                                 {initial}
@@ -1358,20 +1371,20 @@ export default function DevDashboard() {
                                     <span className="font-bold text-[var(--color-forest-ink)]">
                                       {v.username ? `@${v.username}` : v.email?.split('@')[0]}
                                     </span>
-                                    <span className="rounded bg-sky-100 border border-sky-300 px-1 py-0.2 text-[9px] font-mono font-bold text-sky-800">
+                                    <span className="rounded bg-sky-100 border border-sky-300 px-1 py-0.2 text-xs font-mono font-bold text-sky-800">
                                       {v.role?.toUpperCase() || 'STUDENT'}
                                     </span>
                                   </div>
                                 ) : (
                                   <div className="flex items-center gap-1.5">
                                     <span className="font-semibold text-[var(--color-forest-ink)]">Guest Visitor</span>
-                                    <span className="text-[10px] font-mono text-[var(--muted)]">
+                                    <span className="text-xs font-mono text-[var(--muted)]">
                                       #{v.visitor_id.substring(0, 8)}
                                     </span>
                                   </div>
                                 )}
                                 {v.email && (
-                                  <div className="text-[10px] text-[var(--muted)] truncate max-w-[150px]">{v.email}</div>
+                                  <div className="text-xs text-[var(--muted)] truncate max-w-[150px]">{v.email}</div>
                                 )}
                               </div>
                             </div>
@@ -1379,7 +1392,7 @@ export default function DevDashboard() {
 
                           <td className="py-2.5 px-3">
                             {v.is_active ? (
-                              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 border border-emerald-300 px-2 py-0.5 text-[10px] font-mono font-bold text-emerald-900">
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 border border-emerald-300 px-2 py-0.5 text-xs font-mono font-bold text-emerald-900">
                                 <span className="relative flex h-2 w-2">
                                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -1387,14 +1400,14 @@ export default function DevDashboard() {
                                 Active Now
                               </span>
                             ) : (
-                              <span className="text-[11px] text-[var(--muted)] font-mono">
+                              <span className="text-xs text-[var(--muted)] font-mono">
                                 {formatRelativeTime(v.last_seen)}
                               </span>
                             )}
                           </td>
 
                           <td className="py-2.5 px-3">
-                            <span className="rounded bg-[var(--surface-2)] border border-[var(--border)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--color-forest-ink)]">
+                            <span className="rounded bg-[var(--surface-2)] border border-[var(--border)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--color-forest-ink)]">
                               {v.last_path || '/'}
                             </span>
                           </td>
@@ -1403,7 +1416,7 @@ export default function DevDashboard() {
                             <div className="font-medium text-[var(--color-forest-ink)]">
                               {v.os} · {v.browser}
                             </div>
-                            <div className="text-[10px] text-[var(--muted)] capitalize">
+                            <div className="text-xs text-[var(--muted)] capitalize">
                               {v.device}
                             </div>
                           </td>
@@ -1412,7 +1425,7 @@ export default function DevDashboard() {
                             {v.visit_count}
                           </td>
 
-                          <td className="py-2.5 px-3 text-right font-mono text-[11px] text-[var(--muted)] whitespace-nowrap">
+                          <td className="py-2.5 px-3 text-right font-mono text-xs text-[var(--muted)] whitespace-nowrap">
                             {new Date(v.last_seen).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </td>
                         </tr>
@@ -1532,15 +1545,15 @@ export default function DevDashboard() {
                                     {u.username ? `@${u.username}` : u.email.split('@')[0]}
                                   </span>
                                   {isSelf && (
-                                    <span className="rounded bg-sky-100 border border-sky-300 px-1 text-[9px] font-mono font-bold text-sky-800">
+                                    <span className="rounded bg-sky-100 border border-sky-300 px-1 text-xs font-mono font-bold text-sky-800">
                                       YOU
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-[11px] text-[var(--muted)] truncate max-w-[200px]">
+                                <div className="text-xs text-[var(--muted)] truncate max-w-[200px]">
                                   {u.email}
                                 </div>
-                                <div className="text-[10px] text-[var(--muted)]/70 font-mono">
+                                <div className="text-xs text-[var(--muted)]/70 font-mono">
                                   Joined {new Date(u.created_at).toLocaleDateString()}
                                 </div>
                               </div>
@@ -1549,7 +1562,7 @@ export default function DevDashboard() {
 
                           <td className="py-3 px-3">
                             <span
-                              className={`rounded px-1.5 py-0.5 text-[10px] font-mono font-bold ${
+                              className={`rounded px-1.5 py-0.5 text-xs font-mono font-bold ${
                                 u.role === 'admin'
                                   ? 'bg-amber-100 border border-amber-300 text-amber-900'
                                   : 'bg-[var(--surface-2)] border border-[var(--border)] text-[var(--color-forest-ink)]'
@@ -1577,7 +1590,7 @@ export default function DevDashboard() {
                             {u.mistakes_count}
                           </td>
 
-                          <td className="py-3 px-3 font-mono text-[11px] text-[var(--muted)] whitespace-nowrap">
+                          <td className="py-3 px-3 font-mono text-xs text-[var(--muted)] whitespace-nowrap">
                             {u.last_active ? new Date(u.last_active).toLocaleDateString() : 'Never'}
                           </td>
 
@@ -1586,7 +1599,7 @@ export default function DevDashboard() {
                               <button
                                 type="button"
                                 onClick={() => handleInspectUser(u.id)}
-                                className="btn !py-1 !px-2.5 !text-[11px] font-semibold"
+                                className="btn !py-1 !px-2.5 !text-xs font-semibold"
                                 title="Inspect this student's exam and test data"
                               >
                                 Inspect
@@ -1597,7 +1610,7 @@ export default function DevDashboard() {
                                   <button
                                     type="button"
                                     onClick={() => handleToggleRole(u)}
-                                    className="btn !py-1 !px-2 !text-[11px]"
+                                    className="btn !py-1 !px-2 !text-xs"
                                     title={u.role === 'admin' ? 'Demote to user' : 'Promote to admin'}
                                   >
                                     {u.role === 'admin' ? 'Demote' : 'Promote'}
@@ -1606,7 +1619,7 @@ export default function DevDashboard() {
                                   <button
                                     type="button"
                                     onClick={() => handleResetUserData(u)}
-                                    className="btn !py-1 !px-2 !text-[11px] text-amber-800 hover:border-amber-400"
+                                    className="btn !py-1 !px-2 !text-xs text-amber-800 hover:border-amber-400"
                                     title="Reset all test and progress data"
                                   >
                                     Reset
@@ -1615,7 +1628,7 @@ export default function DevDashboard() {
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteUser(u)}
-                                    className="btn !py-1 !px-2 !text-[11px] text-rose-700 hover:border-rose-400"
+                                    className="btn !py-1 !px-2 !text-xs text-rose-700 hover:border-rose-400"
                                     title="Delete user account"
                                   >
                                     Delete
@@ -1679,7 +1692,7 @@ export default function DevDashboard() {
                           {inspectData.user.username ? `@${inspectData.user.username}` : inspectData.user.email.split('@')[0]}
                         </h2>
                         <span
-                          className={`rounded px-1.5 py-0.2 text-[10px] font-mono font-bold ${
+                          className={`rounded px-1.5 py-0.2 text-xs font-mono font-bold ${
                             inspectData.user.role === 'admin'
                               ? 'bg-amber-100 border border-amber-300 text-amber-900'
                               : 'bg-[var(--surface-2)] border border-[var(--border)] text-[var(--color-forest-ink)]'
@@ -1689,7 +1702,7 @@ export default function DevDashboard() {
                         </span>
                       </div>
                       <p className="text-xs text-[var(--muted)]">{inspectData.user.email}</p>
-                      <p className="text-[10px] text-[var(--muted)] font-mono mt-0.5">
+                      <p className="text-xs text-[var(--muted)] font-mono mt-0.5">
                         ID: {inspectData.user.id} · Registered {new Date(inspectData.user.created_at).toLocaleString()}
                       </p>
                     </div>
@@ -1718,25 +1731,25 @@ export default function DevDashboard() {
                 {/* Quick Metrics Bar */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3 text-center">
-                    <span className="text-[10px] uppercase font-bold text-[var(--muted)]">Exams Taken</span>
+                    <span className="text-xs uppercase font-bold text-[var(--muted)]">Exams Taken</span>
                     <p className="text-xl font-extrabold text-[var(--color-forest-ink)] mt-1 font-mono">
                       {inspectData.attempts.length}
                     </p>
                   </div>
                   <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3 text-center">
-                    <span className="text-[10px] uppercase font-bold text-[var(--muted)]">Exams Passed</span>
+                    <span className="text-xs uppercase font-bold text-[var(--muted)]">Exams Passed</span>
                     <p className="text-xl font-extrabold text-emerald-700 mt-1 font-mono">
                       {inspectData.attempts.filter((a) => a.passed || (a.total > 0 && a.score / a.total >= 0.7)).length}
                     </p>
                   </div>
                   <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3 text-center">
-                    <span className="text-[10px] uppercase font-bold text-[var(--muted)]">Mistakes Bank</span>
+                    <span className="text-xs uppercase font-bold text-[var(--muted)]">Mistakes Bank</span>
                     <p className="text-xl font-extrabold text-[var(--color-forest-ink)] mt-1 font-mono">
                       {inspectData.mistakes.length}
                     </p>
                   </div>
                   <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3 text-center">
-                    <span className="text-[10px] uppercase font-bold text-[var(--muted)]">Bookmarked</span>
+                    <span className="text-xs uppercase font-bold text-[var(--muted)]">Bookmarked</span>
                     <p className="text-xl font-extrabold text-[var(--color-forest-ink)] mt-1 font-mono">
                       {inspectData.bookmarks.length}
                     </p>
@@ -1801,7 +1814,7 @@ export default function DevDashboard() {
                               <div>
                                 <div className="flex items-center gap-2 mb-1">
                                   <span
-                                    className={`rounded px-1.5 py-0.2 text-[10px] font-mono font-bold ${
+                                    className={`rounded px-1.5 py-0.2 text-xs font-mono font-bold ${
                                       passed
                                         ? 'bg-emerald-100 border border-emerald-300 text-emerald-900'
                                         : 'bg-rose-100 border border-rose-300 text-rose-900'
@@ -1813,7 +1826,7 @@ export default function DevDashboard() {
                                     {att.score} / {att.total} ({pct}%)
                                   </span>
                                 </div>
-                                <p className="text-[11px] text-[var(--muted)] font-mono">
+                                <p className="text-xs text-[var(--muted)] font-mono">
                                   {att.finished_at ? new Date(att.finished_at).toLocaleString() : 'Date missing'}
                                 </p>
                               </div>
@@ -1828,7 +1841,7 @@ export default function DevDashboard() {
                                     email: inspectData.user.email,
                                   })
                                 }
-                                className="btn !py-1 !px-3 !text-[11px] font-semibold text-emerald-900 border-emerald-300 hover:bg-emerald-50 self-start sm:self-auto"
+                                className="btn !py-1 !px-3 !text-xs font-semibold text-emerald-900 border-emerald-300 hover:bg-emerald-50 self-start sm:self-auto"
                               >
                                 Review Questions & Mistakes →
                               </button>
@@ -1849,7 +1862,7 @@ export default function DevDashboard() {
                     ) : (
                       <div className="space-y-2 max-h-80 overflow-y-auto no-scrollbar">
                         {inspectData.mistakes.map((m) => {
-                          const qObj = allQuestions.find((q) => q.id === m.question_id)
+                          const qObj = questionById.get(m.question_id)
 
                           return (
                             <div
@@ -1862,10 +1875,10 @@ export default function DevDashboard() {
                                     {m.question_id}
                                   </span>
                                   {qObj && (
-                                    <span className="chip !text-[10px]">Domain {qObj.domain}</span>
+                                    <span className="chip !text-xs">Domain {qObj.domain}</span>
                                   )}
                                 </div>
-                                <span className="rounded bg-rose-100 border border-rose-300 px-1.5 py-0.2 font-mono text-[10px] font-bold text-rose-900">
+                                <span className="rounded bg-rose-100 border border-rose-300 px-1.5 py-0.2 font-mono text-xs font-bold text-rose-900">
                                   Failed {m.times_wrong} times
                                 </span>
                               </div>
@@ -1889,7 +1902,7 @@ export default function DevDashboard() {
                     ) : (
                       <div className="space-y-2 max-h-80 overflow-y-auto no-scrollbar">
                         {inspectData.bookmarks.map((b) => {
-                          const qObj = allQuestions.find((q) => q.id === b.question_id)
+                          const qObj = questionById.get(b.question_id)
 
                           return (
                             <div
@@ -1901,7 +1914,7 @@ export default function DevDashboard() {
                                   {b.question_id}
                                 </span>
                                 {qObj && (
-                                  <span className="chip !text-[10px]">Domain {qObj.domain}</span>
+                                  <span className="chip !text-xs">Domain {qObj.domain}</span>
                                 )}
                               </div>
                               <p className="text-xs text-[var(--color-forest-ink)] mt-1">
@@ -1957,7 +1970,7 @@ export default function DevDashboard() {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="rounded bg-sky-100 border border-sky-300 px-2 py-0.5 text-[10px] font-mono font-bold text-sky-900">
+                        <span className="rounded bg-sky-100 border border-sky-300 px-2 py-0.5 text-xs font-mono font-bold text-sky-900">
                           ATTEMPT REVIEW
                         </span>
                         <span className="text-xs text-[var(--muted)] font-mono">
@@ -1977,7 +1990,7 @@ export default function DevDashboard() {
                         <div className="font-mono text-xl font-black text-[var(--color-forest-ink)]">
                           {reviewedAttempt.score} / {reviewedAttempt.total}
                         </div>
-                        <div className="text-[11px] font-mono text-[var(--muted)]">
+                        <div className="text-xs font-mono text-[var(--muted)]">
                           {reviewedAttempt.total > 0 ? Math.round((reviewedAttempt.score / reviewedAttempt.total) * 100) : 0}% Score
                         </div>
                       </div>
@@ -2003,7 +2016,7 @@ export default function DevDashboard() {
                         const acc = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0
                         return (
                           <div key={dNum} className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/40 p-2 text-center">
-                            <span className="text-[10px] font-mono font-bold text-[var(--muted)] block truncate">
+                            <span className="text-xs font-mono font-bold text-[var(--muted)] block truncate">
                               D{dNum}: {DOMAIN_NAMES[dNum] || `Domain ${dNum}`}
                             </span>
                             <p className="text-xs font-mono font-black text-[var(--color-forest-ink)] mt-0.5">
@@ -2082,14 +2095,14 @@ export default function DevDashboard() {
                                 Question #{item.index} · {item.qid}
                               </span>
                               {qObj && (
-                                <span className="chip !text-[10px]">
+                                <span className="chip !text-xs">
                                   Domain {qObj.domain}
                                 </span>
                               )}
                             </div>
 
                             <span
-                              className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold ${
+                              className={`rounded px-2 py-0.5 font-mono text-xs font-bold ${
                                 item.isCorrect
                                   ? 'bg-emerald-100 border border-emerald-300 text-emerald-900'
                                   : 'bg-rose-100 border border-rose-300 text-rose-900'
@@ -2116,14 +2129,14 @@ export default function DevDashboard() {
                                 if (isSelected && !isAnswer) {
                                   optStyle = 'border-rose-400 bg-rose-100/60 text-rose-950 font-medium'
                                   optBadge = (
-                                    <span className="rounded bg-rose-200 border border-rose-300 text-rose-900 px-1.5 py-0.2 text-[9px] font-mono font-bold shrink-0">
+                                    <span className="rounded bg-rose-200 border border-rose-300 text-rose-900 px-1.5 py-0.2 text-xs font-mono font-bold shrink-0">
                                       STUDENT CHOSE (INCORRECT)
                                     </span>
                                   )
                                 } else if (isAnswer) {
                                   optStyle = 'border-emerald-400 bg-emerald-100/60 text-emerald-950 font-medium'
                                   optBadge = (
-                                    <span className="rounded bg-emerald-200 border border-emerald-300 text-emerald-900 px-1.5 py-0.2 text-[9px] font-mono font-bold shrink-0">
+                                    <span className="rounded bg-emerald-200 border border-emerald-300 text-emerald-900 px-1.5 py-0.2 text-xs font-mono font-bold shrink-0">
                                       {isSelected ? '✓ CORRECT (STUDENT SELECTED)' : '✓ CORRECT ANSWER (MISSED)'}
                                     </span>
                                   )
@@ -2152,7 +2165,7 @@ export default function DevDashboard() {
                           {/* Explanation */}
                           {qObj?.explanation && (
                             <div className="mt-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/70 p-3 text-xs leading-relaxed text-[var(--color-forest-ink)]">
-                              <strong className="block text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] mb-1">
+                              <strong className="block text-xs font-mono text-[var(--muted)] mb-1">
                                 Official AWS Explanation:
                               </strong>
                               {qObj.explanation}

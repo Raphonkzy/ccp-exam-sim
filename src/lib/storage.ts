@@ -5,14 +5,19 @@ export const STORAGE_KEY = 'clf02:v1'
 export function defaultData(): AppData {
   return {
     version: 1,
-    settings: { lang: 'en', showEnglish: false, theme: 'system', palette: 'oxford-navy' },
+    settings: { lang: 'en', showEnglish: false, theme: 'system', palette: 'oxford-navy', dailyGoal: 10, showIndonesian: false },
     answers: {},
+    flashReviews: {},
     bookmarks: [],
     confusing: [],
     sessions: [],
     activeExam: null,
     activePractice: null,
   }
+}
+
+function isPlainObject<T>(v: T | undefined): v is T {
+  return !!v && typeof v === 'object' && !Array.isArray(v)
 }
 
 /** Merge unknown stored data over defaults so older/partial saves never crash the app. */
@@ -28,8 +33,14 @@ export function normalizeData(raw: unknown): AppData {
       showEnglish: false,
       theme: s.theme === 'light' || s.theme === 'dark' ? s.theme : 'system',
       palette: typeof s.palette === 'string' ? s.palette : 'oxford-navy',
+      dailyGoal:
+        typeof s.dailyGoal === 'number' && Number.isInteger(s.dailyGoal) && s.dailyGoal >= 0 && s.dailyGoal <= 200
+          ? s.dailyGoal
+          : 10,
+      showIndonesian: typeof s.showIndonesian === 'boolean' ? s.showIndonesian : false,
     },
-    answers: r.answers && typeof r.answers === 'object' ? r.answers : {},
+    answers: isPlainObject(r.answers) ? r.answers : {},
+    flashReviews: isPlainObject(r.flashReviews) ? r.flashReviews : {},
     bookmarks: Array.isArray(r.bookmarks) ? r.bookmarks : [],
     confusing: Array.isArray(r.confusing) ? r.confusing : [],
     sessions: Array.isArray(r.sessions) ? r.sessions : [],

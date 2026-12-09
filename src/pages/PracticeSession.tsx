@@ -1,13 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { useApp } from '../context/AppContext'
+import { useApp } from '../context/useApp'
 import { useT } from '../i18n'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { QuestionCard } from '../components/QuestionCard'
 import { ReviewPanel } from '../components/ReviewPanel'
-import { getQuestion } from '../lib/questionService'
+import { ErrorState, LoadingState } from '../components/LoadState'
+import { useQuestions } from '../hooks/useQuestions'
 import { isCorrect, summarize } from '../lib/scoring'
-import type { Question } from '../types/question'
 
 export default function PracticeSession() {
   const { t } = useT()
@@ -19,12 +19,15 @@ export default function PracticeSession() {
   const [confirmDiscard, setConfirmDiscard] = useState(false)
   const [isEnding, setIsEnding] = useState(false)
 
-  const questions = useMemo(
-    () => (practice?.questionIds ?? []).map(getQuestion).filter((q): q is Question => !!q),
-    [practice?.questionIds],
-  )
+  const { status, questions, error, retry } = useQuestions({ ids: practice?.questionIds ?? [] })
 
-  if (!practice || questions.length === 0) {
+  if (!practice) {
+    if (isEnding) return null
+    return <Navigate to="/practice" replace />
+  }
+  if (status === 'loading') return <LoadingState />
+  if (status === 'error') return <ErrorState onRetry={retry} error={error} />
+  if (questions.length === 0) {
     if (isEnding) return null
     return <Navigate to="/practice" replace />
   }
@@ -78,14 +81,14 @@ export default function PracticeSession() {
   return (
     <div className="mx-auto grid max-w-3xl gap-4">
       {practice.checked.length > 0 && (
-        <div className="card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-l-4 border-l-[var(--color-forest-ink)] !py-3">
+        <div className="card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 !py-3">
           <div>
             <p className="font-semibold text-sm text-[var(--color-forest-ink)]">Resuming practice session</p>
-            <p className="text-xs text-[var(--color-forest-ink)]/70 mt-0.5">
+            <p className="text-sm text-[var(--muted)] mt-0.5">
               {practice.checked.length}/{questions.length} answered · pick up where you left off
             </p>
           </div>
-          <button type="button" className="btn btn-sm text-xs shrink-0 text-[var(--color-terracotta)]" onClick={() => setConfirmDiscard(true)}>
+          <button type="button" className="btn btn-sm shrink-0 text-[var(--bad-text)]" onClick={() => setConfirmDiscard(true)}>
             {t('practice.discard')}
           </button>
         </div>
@@ -93,7 +96,7 @@ export default function PracticeSession() {
 
       <div className="flex items-center gap-3">
         <div
-          className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--surface-2)] border border-[var(--color-pencil-gray)]/50"
+          className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--surface-2)] border border-[var(--border)]"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={questions.length}
@@ -106,12 +109,12 @@ export default function PracticeSession() {
         </div>
         <button
           type="button"
-          className="btn btn-sm text-xs text-[var(--color-terracotta)]"
+          className="btn btn-sm text-[var(--bad-text)]"
           onClick={() => setConfirmDiscard(true)}
         >
           {t('practice.discard')}
         </button>
-        <button type="button" className="btn btn-sm text-xs" onClick={() => setConfirmEnd(true)}>
+        <button type="button" className="btn btn-sm" onClick={() => setConfirmEnd(true)}>
           {t('practice.endEarly')}
         </button>
       </div>
@@ -131,7 +134,7 @@ export default function PracticeSession() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         {!isChecked ? (
           <>
-            <p className="text-xs text-[var(--color-forest-ink)]/70 font-mono" role="status">
+            <p className="text-sm text-[var(--muted)]" role="status">
               {sel.length !== need ? t('practice.selectToCheck') : ''}
             </p>
             <button type="button" className="btn-primary" disabled={sel.length !== need} onClick={check}>

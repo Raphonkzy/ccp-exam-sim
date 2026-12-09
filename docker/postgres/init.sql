@@ -87,8 +87,10 @@ CREATE TABLE IF NOT EXISTS user_progress (
   answers     JSONB NOT NULL DEFAULT '{}',
   confusing   JSONB NOT NULL DEFAULT '[]',
   settings    JSONB NOT NULL DEFAULT '{}',
+  flash_reviews JSONB NOT NULL DEFAULT '{}',
   updated_at  TIMESTAMPTZ DEFAULT now()
 );
+ALTER TABLE user_progress ADD COLUMN IF NOT EXISTS flash_reviews JSONB NOT NULL DEFAULT '{}';
 
 -- ── Auto-update updated_at ────────────────────────────────────────────────────
 CREATE OR REPLACE FUNCTION update_updated_at()
